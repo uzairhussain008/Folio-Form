@@ -1,0 +1,816 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { matchRoute } from './router.ts';
+import { sanitizeRichHtml, sanitizeSlug, estimateReadingTimeMinutes } from './sanitize.ts';
+import { flattenTaxonomyToCategoryRecords } from './categoriesTaxonomy.ts';
+import { buildRobotsTxt, buildSitemapXml, resolvePageSeoMeta } from './seo.ts';
+import { DEFAULT_SITE_CONFIG } from '../config/site.ts';
+
+test('router matches all requested public and admin routes accurately', () => {
+  assert.deepEqual(matchRoute('/'), { kind: 'home' });
+  assert.deepEqual(matchRoute('/blog'), { kind: 'blog' });
+  assert.deepEqual(matchRoute('/blog/swiss-grid-systems'), { kind: 'article', slug: 'swiss-grid-systems' });
+  assert.deepEqual(matchRoute('/inspiration'), { kind: 'category', categorySlug: 'inspiration' });
+  assert.deepEqual(matchRoute('/inspiration/typography-inspiration/'), {
+    kind: 'subcategory',
+    categorySlug: 'inspiration',
+    subcategorySlug: 'typography-inspiration',
+  });
+  assert.deepEqual(matchRoute('/free-resources'), { kind: 'category', categorySlug: 'free-resources' });
+  assert.deepEqual(matchRoute('/premium-resources'), { kind: 'category', categorySlug: 'premium-resources' });
+  assert.deepEqual(matchRoute('/design-tools'), { kind: 'category', categorySlug: 'design-tools' });
+  assert.deepEqual(matchRoute('/creator-tools'), { kind: 'category', categorySlug: 'creator-tools' });
+  assert.deepEqual(matchRoute('/tutorials-guides'), { kind: 'category', categorySlug: 'tutorials-guides' });
+  assert.deepEqual(matchRoute('/about'), { kind: 'about' });
+  assert.deepEqual(matchRoute('/privacy-policy'), { kind: 'privacy' });
+  assert.deepEqual(matchRoute('/affiliate-disclosure'), { kind: 'affiliate_disclosure' });
+  assert.deepEqual(matchRoute('/admin'), { kind: 'admin', section: 'overview' });
+  assert.deepEqual(matchRoute('/admin/articles/new'), { kind: 'admin', section: 'article_new' });
+  assert.equal(matchRoute('/non-existent-route').kind, 'not_found');
+});
+
+test('sanitizeRichHtml strips scripts, event handlers, and javascript URLs', () => {
+  const dirty =
+    '<p onclick="alert(1)">Hello <strong>Studio</strong></p><script>evil()</script><a href="javascript:alert(2)">Bad</a><a href="https://example.com">Good</a>';
+  const clean = sanitizeRichHtml(dirty);
+  assert.ok(!clean.includes('<script'));
+  assert.ok(!clean.includes('onclick'));
+  assert.ok(!clean.includes('javascript:'));
+  assert.ok(clean.includes('<strong>Studio</strong>'));
+  assert.ok(clean.includes('<a href="https://example.com" rel="noopener noreferrer">Good</a>'));
+});
+
+test('sanitizeSlug and reading time handle edge cases', () => {
+  assert.equal(sanitizeSlug('  Swiss Grid & Type! 2026  '), 'swiss-grid-type-2026');
+  assert.equal(estimateReadingTimeMinutes('<p>One two three</p>'), 1);
+});
+
+test('Section 4 taxonomy contains 6 main categories and 40 subcategories', () => {
+  const flat = flattenTaxonomyToCategoryRecords();
+  const mains = flat.filter((c) => c.parentId === null);
+  const subs = flat.filter((c) => c.parentId !== null);
+  assert.equal(mains.length, 6);
+  assert.equal(subs.length, 40);
+});
+
+test('SEO helpers mark admin noindex, missing article 404, and build robots/sitemap', () => {
+  const adminMeta = resolvePageSeoMeta({ kind: 'admin', section: 'overview' }, DEFAULT_SITE_CONFIG);
+  assert.equal(adminMeta.robots, 'noindex, nofollow');
+  assert.equal(adminMeta.httpStatus, 200);
+
+  const missingArticle = resolvePageSeoMeta(
+    { kind: 'article', slug: 'missing' },
+    DEFAULT_SITE_CONFIG,
+    [],
+  );
+  assert.equal(missingArticle.httpStatus, 404);
+
+  const robots = buildRobotsTxt('https://folioandform.press');
+  assert.ok(robots.includes('Disallow: /admin'));
+  assert.ok(robots.includes('Sitemap: https://folioandform.press/sitemap.xml'));
+
+  const categories = flattenTaxonomyToCategoryRecords();
+  const sitemap = buildSitemapXml('https://folioandform.press', categories, [], []);
+  assert.ok(sitemap.includes('<loc>https://folioandform.press/inspiration/typography-inspiration</loc>'));
+  assert.ok(!sitemap.includes('/admin'));
+});
+
+test('Unsplash helpers apply UTM attribution, responsive sizing, and query normalization', async () => {
+  const {
+    addUnsplashUtmParams,
+    buildUnsplashImageUrl,
+    buildUnsplashSrcSet,
+    normalizeUnsplashSearchQuery,
+  } = await import('./unsplash.ts');
+
+  const attributed = addUnsplashUtmParams('https://unsplash.com/@studioartist');
+  assert.ok(attributed.includes('utm_source=Folio+and+Form'));
+  assert.ok(attributed.includes('utm_medium=referral'));
+
+  const sized = buildUnsplashImageUrl('https://images.unsplash.com/photo-123', {
+    width: 1200,
+    aspectRatio: '16:9',
+  });
+  assert.ok(sized.includes('w=1200'));
+  assert.ok(sized.includes('ar=16%3A9'));
+  assert.ok(sized.includes('auto=format'));
+
+  const srcSet = buildUnsplashSrcSet('https://images.unsplash.com/photo-123', {
+    widths: [480, 1200],
+  });
+  assert.ok(srcSet?.includes('480w'));
+  assert.ok(srcSet?.includes('1200w'));
+
+  assert.equal(
+    normalizeUnsplashSearchQuery('  Swiss Grids  ', ['typography', 'print', '']),
+    'Swiss Grids typography print',
+  );
+});
+
+test('sanitizeRichHtml preserves img dimensions and enforces lazy loading', () => {
+  const cleaned = sanitizeRichHtml(
+    '<figure><img src="https://images.unsplash.com/photo-1?w=1000" alt="Studio desk" width="1000" height="667" onclick="evil()" /><figcaption>Photo by <a href="https://unsplash.com/@a" target="_blank">Artist</a></figcaption></figure>',
+  );
+  assert.ok(cleaned.includes('loading="lazy"'));
+  assert.ok(cleaned.includes('width="1000" height="667"'));
+  assert.ok(cleaned.includes('rel="noopener noreferrer"'));
+  assert.ok(!cleaned.includes('onclick'));
+});
+
+test('router matches /resources index cleanly and sitemap includes lastmod', () => {
+  assert.deepEqual(matchRoute('/resources'), { kind: 'resources_index' });
+  assert.deepEqual(matchRoute('/resources/open-font-kit'), {
+    kind: 'resource',
+    slug: 'open-font-kit',
+  });
+
+  const categories = flattenTaxonomyToCategoryRecords();
+  const sitemap = buildSitemapXml(
+    'https://folioandform.press',
+    categories,
+    [
+      {
+        id: 'art-1',
+        title: 'Published Guide',
+        slug: 'published-guide',
+        subtitle: '',
+        excerpt: 'Summary',
+        bodyHtml: '<p>Body</p>',
+        coverImageUrl: '',
+        coverImageAlt: '',
+        categorySlug: 'inspiration',
+        subcategorySlug: null,
+        tags: [],
+        authorId: 'u1',
+        authorName: 'Editor',
+        status: 'published',
+        isFeatured: false,
+        isEditorPick: false,
+        readingTimeMinutes: 3,
+        seoTitle: '',
+        seoDescription: '',
+        publishedAt: '2026-06-01T10:00:00.000Z',
+        createdAt: '2026-06-01T10:00:00.000Z',
+        updatedAt: '2026-06-02T12:00:00.000Z',
+      },
+      {
+        id: 'art-draft',
+        title: 'Secret Draft',
+        slug: 'secret-draft',
+        subtitle: '',
+        excerpt: 'Summary',
+        bodyHtml: '<p>Draft</p>',
+        coverImageUrl: '',
+        coverImageAlt: '',
+        categorySlug: 'inspiration',
+        subcategorySlug: null,
+        tags: [],
+        authorId: 'u1',
+        authorName: 'Editor',
+        status: 'draft',
+        isFeatured: false,
+        isEditorPick: false,
+        readingTimeMinutes: 2,
+        seoTitle: '',
+        seoDescription: '',
+        publishedAt: null,
+        createdAt: '2026-06-01T10:00:00.000Z',
+        updatedAt: '2026-06-01T10:00:00.000Z',
+      },
+    ],
+    [],
+  );
+
+  assert.ok(sitemap.includes('<loc>https://folioandform.press/resources</loc>'));
+  assert.ok(sitemap.includes('<loc>https://folioandform.press/blog/published-guide</loc>'));
+  assert.ok(sitemap.includes('<lastmod>2026-06-02</lastmod>'));
+  assert.ok(!sitemap.includes('secret-draft'));
+});
+
+test('editorial helpers extract TOC headings, block affiliate placeholders, and build 301 redirect paths', async () => {
+  const {
+    buildPinterestCopyPack,
+    buildSlugRedirectPaths,
+    extractTocAndDecorateHtml,
+    isAffiliateReadyForPublic,
+    toPublicAffiliateRecommendation,
+  } = await import('./editorial.ts');
+
+  const { htmlWithAnchors, toc } = extractTocAndDecorateHtml(
+    '<h2>First Section</h2><p>Intro</p><h3>Sub Point</h3><h2>First Section</h2>',
+  );
+  assert.equal(toc.length, 3);
+  assert.equal(toc[0].id, 'first-section');
+  assert.equal(toc[1].level, 3);
+  assert.equal(toc[2].id, 'first-section-2');
+  assert.ok(htmlWithAnchors.includes('<h2 id="first-section">First Section</h2>'));
+  assert.ok(htmlWithAnchors.includes('<h2 id="first-section-2">First Section</h2>'));
+
+  assert.equal(
+    isAffiliateReadyForPublic({
+      id: 'a1',
+      platform: 'Adobe',
+      merchantName: 'Adobe',
+      productName: 'Creative Cloud',
+      productCategory: 'Software',
+      standardUrl: 'https://www.adobe.com',
+      affiliateUrl: '[INSERT ADOBE AFFILIATE LINK]',
+      description: 'Desc',
+      ctaText: 'View',
+      placement: 'in-article',
+      disclosureText: 'Disclosure',
+      approvalStatus: 'approved',
+      lastVerifiedDate: '',
+    }),
+    false,
+  );
+
+  const publicRec = toPublicAffiliateRecommendation({
+    id: 'a2',
+    platform: 'Hostinger',
+    merchantName: 'Hostinger',
+    productName: 'Portfolio Hosting',
+    productCategory: 'Hosting',
+    standardUrl: 'https://hostinger.com',
+    affiliateUrl: 'https://hostinger.com/?ref=studio',
+    description: 'Clean web hosting',
+    ctaText: 'Explore Hosting',
+    placement: 'footer-resource',
+    disclosureText: 'Commission disclosure',
+    approvalStatus: 'approved',
+    lastVerifiedDate: '2026-06-01',
+    notes: 'CONFIDENTIAL INTERNAL NOTE',
+  });
+  assert.ok(publicRec !== null);
+  assert.equal('notes' in publicRec, false);
+  assert.equal(publicRec.affiliateUrl, 'https://hostinger.com/?ref=studio');
+
+  assert.deepEqual(buildSlugRedirectPaths('old-slug', 'new-slug'), {
+    fromPath: '/blog/old-slug',
+    toPath: '/blog/new-slug',
+  });
+  assert.equal(buildSlugRedirectPaths('same-slug', 'same-slug'), null);
+
+  const pin = buildPinterestCopyPack(
+    {
+      title: 'Title',
+      slug: 'my-guide',
+      excerpt: 'Short excerpt',
+      pinterestTitle: 'Pin Title',
+      pinterestDescription: 'Pin Desc',
+      pinterestKeywords: ['fonts', 'branding'],
+      pinterestOverlayText: 'Overlay Text',
+      pinterestImageUrl: 'https://images.unsplash.com/photo-1',
+      pinterestImageCreditName: 'Jane Doe',
+      pinterestImageCreditUrl: 'https://unsplash.com/@jane',
+      pinterestImageUnsplashUrl: 'https://unsplash.com/photos/1',
+    },
+    'https://folioandform.press',
+  );
+  assert.equal(pin.destinationUrl, 'https://folioandform.press/blog/my-guide');
+  assert.ok(pin.photographerCredit.includes('utm_source=Folio+and+Form'));
+});
+
+test('INITIAL_LAUNCH_DRAFTS includes all 5 required starter drafts in draft status', async () => {
+  const { INITIAL_LAUNCH_DRAFTS } = await import('./initialLaunchDrafts.ts');
+  assert.equal(INITIAL_LAUNCH_DRAFTS.length, 5);
+  const slugs = new Set<string>();
+  for (const draft of INITIAL_LAUNCH_DRAFTS) {
+    assert.equal(draft.payload.status, 'draft');
+    assert.ok(draft.payload.title.length > 10);
+    assert.ok(draft.payload.slug.length > 5);
+    assert.ok(!slugs.has(draft.payload.slug));
+    slugs.add(draft.payload.slug);
+  }
+});
+
+test('parsePageNumberFromSearch handles valid, invalid, and out-of-range page numbers safely', async () => {
+  const { parsePageNumberFromSearch } = await import('./router.ts');
+  assert.equal(parsePageNumberFromSearch('/blog'), 1);
+  assert.equal(parsePageNumberFromSearch('/blog?page=3'), 3);
+  assert.equal(parsePageNumberFromSearch('?page=0'), 1);
+  assert.equal(parsePageNumberFromSearch('?page=-2'), 1);
+  assert.equal(parsePageNumberFromSearch('?page=abc'), 1);
+  assert.equal(parsePageNumberFromSearch('?page=9999'), 1);
+});
+
+test('Part 3 SEO helpers emit paginated canonicals, GSC tag, robots extra rules, and single head JSON-LD script', async () => {
+  const { renderSeoHeadTags } = await import('./seo.ts');
+  const meta = resolvePageSeoMeta(
+    { kind: 'blog' },
+    DEFAULT_SITE_CONFIG,
+    [],
+    [],
+    [],
+    {
+      id: 'global',
+      brandName: 'Folio & Form',
+      tagline: 'Independent Publication',
+      description: 'Desc',
+      accentColor: '#1B3B6F',
+      editorialEmail: 'ed@folio.example',
+      heroHeadline: 'Hero',
+      heroSubheadline: 'Sub',
+      seoTitleSuffix: 'Folio Studio',
+      googleSiteVerification: 'gsc-verify-token-123',
+      updatedAt: '',
+    },
+    2,
+  );
+  assert.equal(meta.title, 'Latest Articles — Page 2 — Folio Studio');
+  assert.equal(meta.canonicalPath, '/blog?page=2');
+
+  const headHtml = renderSeoHeadTags(meta, 'https://folioandform.press', {
+    '@context': 'https://schema.org',
+    '@graph': [{ '@type': 'Organization', name: 'Folio & Form' }],
+  });
+  assert.ok(headHtml.includes('<link rel="canonical" href="https://folioandform.press/blog?page=2" />'));
+  assert.ok(headHtml.includes('<meta name="google-site-verification" content="gsc-verify-token-123" />'));
+  assert.equal(headHtml.match(/folio-structured-data/g)?.length, 1);
+
+  const robots = buildRobotsTxt('https://folioandform.press', 'Disallow: /search');
+  assert.ok(robots.includes('Disallow: /search'));
+  assert.ok(robots.includes('Sitemap: https://folioandform.press/sitemap.xml'));
+});
+
+test('Schema.org JSON-LD builder generates accurate BreadcrumbList, BlogPosting, HowTo, conditional FAQPage, CreativeWork, and null for admin/404', async () => {
+  const { buildBreadcrumbsForRoute, buildJsonLdGraphForRoute } = await import('./schema.ts');
+  const categories = flattenTaxonomyToCategoryRecords();
+
+  const sampleArticle = {
+    id: 'art-how-to',
+    title: 'Grid Systems for Editorial Magazines',
+    slug: 'grid-systems-editorial',
+    subtitle: 'Modular typography in practice',
+    excerpt: 'How baseline grids organize complex studio layouts.',
+    bodyHtml: '<h2>Set Modular Margins</h2><p>Measure margins.</p><h2>Define Baseline Leads</h2><p>Align type.</p>',
+    coverImageUrl: 'https://images.unsplash.com/photo-grid?w=1400',
+    coverImageAlt: 'Grid layout notebook on studio desk',
+    coverImageWidth: 1400,
+    coverImageHeight: 788,
+    categorySlug: 'tutorials-guides',
+    subcategorySlug: 'graphic-design-tutorials',
+    tags: ['grids', 'typography'],
+    focusKeyword: 'editorial grid systems',
+    authorId: 'u1',
+    authorName: 'Clara Vance',
+    authorProfile: 'Editorial Typographer',
+    status: 'published' as const,
+    isFeatured: true,
+    isEditorPick: false,
+    readingTimeMinutes: 6,
+    seoTitle: 'Editorial Grid Systems Guide',
+    seoDescription: 'Step-by-step guide to baseline grids.',
+    schemaType: 'HowTo' as const,
+    faqItems: [{ question: 'What is a baseline grid?', answer: 'A horizontal rhythm unit aligning text.' }],
+    sourceReferences: [
+      { label: 'Swiss Style Principles', publisher: 'Design Archive', url: 'https://example.org/swiss' },
+    ],
+    publishedAt: '2026-06-01T10:00:00.000Z',
+    createdAt: '2026-06-01T10:00:00.000Z',
+    updatedAt: '2026-06-05T10:00:00.000Z',
+  };
+
+  const payload = {
+    configured: true,
+    databaseStatus: 'connected' as const,
+    siteSettings: null,
+    categories,
+    articles: [sampleArticle],
+    resources: [],
+    approvedAffiliates: [],
+  };
+
+  const crumbs = buildBreadcrumbsForRoute(
+    { kind: 'article', slug: 'grid-systems-editorial' },
+    payload.articles,
+    payload.resources,
+    payload.categories,
+  );
+  assert.equal(crumbs.length, 4);
+  assert.equal(crumbs[0].path, '/');
+  assert.equal(crumbs[3].path, '/blog/grid-systems-editorial');
+
+  const graphDoc = buildJsonLdGraphForRoute(
+    { kind: 'article', slug: 'grid-systems-editorial' },
+    DEFAULT_SITE_CONFIG,
+    payload,
+    'https://folioandform.press',
+  );
+  assert.ok(graphDoc !== null);
+  const graph = graphDoc['@graph'] as Array<Record<string, unknown>>;
+  assert.ok(graph.some((n) => n['@type'] === 'Organization'));
+  assert.ok(graph.some((n) => n['@type'] === 'WebSite'));
+  assert.ok(graph.some((n) => n['@type'] === 'BreadcrumbList'));
+  assert.ok(graph.some((n) => n['@type'] === 'HowTo'));
+  assert.ok(graph.some((n) => n['@type'] === 'BlogPosting'));
+  assert.ok(graph.some((n) => n['@type'] === 'FAQPage'));
+
+  // Zero fake ratings or prices
+  const serialized = JSON.stringify(graphDoc);
+  assert.ok(!serialized.includes('aggregateRating'));
+
+  assert.equal(
+    buildJsonLdGraphForRoute({ kind: 'admin', section: 'overview' }, DEFAULT_SITE_CONFIG, payload, 'https://folioandform.press'),
+    null,
+  );
+  assert.equal(
+    buildJsonLdGraphForRoute({ kind: 'not_found', path: '/nope' }, DEFAULT_SITE_CONFIG, payload, 'https://folioandform.press'),
+    null,
+  );
+});
+
+test('Internal linking & Content Health engine detects orphans, broken links, missing alt text, and duplicate Pinterest image', async () => {
+  const { auditContentHealth, suggestRelatedArticles } = await import('./internalLinks.ts');
+  const categories = flattenTaxonomyToCategoryRecords();
+
+  const pubA = {
+    id: 'a1',
+    title: 'Type Pairing Notes',
+    slug: 'type-pairing-notes',
+    subtitle: '',
+    excerpt: 'Guide to serif & sans pairing.',
+    bodyHtml: '<p>See our <a href="/blog/missing-article">broken link</a>.</p>',
+    coverImageUrl: 'https://images.unsplash.com/photo-a',
+    coverImageAlt: '',
+    pinterestImageUrl: 'https://images.unsplash.com/photo-a',
+    categorySlug: 'inspiration',
+    subcategorySlug: 'typography-inspiration',
+    tags: ['typography'],
+    focusKeyword: 'typography',
+    authorId: 'u1',
+    authorName: 'Editor',
+    status: 'published' as const,
+    isFeatured: false,
+    isEditorPick: false,
+    readingTimeMinutes: 4,
+    seoTitle: '',
+    seoDescription: '',
+    publishedAt: '2026-06-01T00:00:00.000Z',
+    createdAt: '2026-06-01T00:00:00.000Z',
+    updatedAt: '2026-06-01T00:00:00.000Z',
+  };
+
+  const pubB = {
+    ...pubA,
+    id: 'a2',
+    title: 'Swiss Grid Hierarchy',
+    slug: 'swiss-grid-hierarchy',
+    bodyHtml: '<p>Clean link to <a href="/inspiration">Inspiration</a>.</p>',
+    coverImageUrl: 'https://images.unsplash.com/photo-b',
+    coverImageAlt: 'Printed Swiss grid poster on studio wall',
+    pinterestImageUrl: 'https://images.unsplash.com/photo-pin-b',
+    pinterestTitle: 'Swiss Grid Guide',
+    pinterestDescription: 'Pin description',
+    pinterestKeywords: ['swiss grid'],
+    seoTitle: 'Swiss Grid Hierarchy',
+    seoDescription: 'Balanced layout proportions.',
+    quickAnswer: 'Start with a 12-column grid.',
+    relatedArticleSlugs: [],
+  };
+
+  const report = auditContentHealth([pubA, pubB], [], categories);
+  assert.equal(report.summary.totalArticles, 2);
+  assert.equal(report.summary.publishedArticles, 2);
+  assert.equal(report.summary.brokenLinksCount, 1);
+  assert.equal(report.summary.orphanPublishedCount, 2);
+  assert.equal(report.summary.pinterestReadyCount, 1);
+
+  const suggestions = suggestRelatedArticles(pubA, [pubA, pubB], 3);
+  assert.equal(suggestions.length, 1);
+  assert.equal(suggestions[0].slug, 'swiss-grid-hierarchy');
+});
+
+test('Analytics helpers validate GA4 measurement IDs strictly and detect Pinterest traffic', async () => {
+  const { extractPinterestAttribution, isValidGa4MeasurementId, resolveMeasurementId } = await import(
+    './analytics.ts'
+  );
+  assert.equal(isValidGa4MeasurementId('G-1234ABCD'), true);
+  assert.equal(isValidGa4MeasurementId('UA-12345-1'), false);
+  assert.equal(isValidGa4MeasurementId(''), false);
+
+  assert.equal(resolveMeasurementId(null), null);
+  assert.equal(
+    resolveMeasurementId({
+      id: 'global',
+      brandName: 'Folio & Form',
+      tagline: '',
+      description: '',
+      accentColor: '#1B3B6F',
+      editorialEmail: '',
+      heroHeadline: '',
+      heroSubheadline: '',
+      gaMeasurementId: 'G-TEST9988',
+      updatedAt: '',
+    }),
+    'G-TEST9988',
+  );
+
+  const pinAttr = extractPinterestAttribution('?utm_source=pinterest&utm_medium=social', '');
+  assert.equal(pinAttr.isPinterestTraffic, true);
+  assert.equal(pinAttr.utmSource, 'pinterest');
+
+  const organicAttr = extractPinterestAttribution('', 'https://www.google.com/');
+  assert.equal(organicAttr.isPinterestTraffic, false);
+});
+
+test('sanitizeRichHtml and extractTocAndDecorateHtml preserve pre-existing heading IDs', async () => {
+  const { extractTocAndDecorateHtml } = await import('./editorial.ts');
+  const raw =
+    '<h2 id="how-to-choose">How to Choose Fonts</h2><p>Compare glyphs and contrast.</p><h3 id="pairing-rules">Pairing Rules</h3><script>evil()</script>';
+  const cleaned = sanitizeRichHtml(raw);
+  assert.ok(cleaned.includes('<h2 id="how-to-choose">How to Choose Fonts</h2>'));
+  assert.ok(cleaned.includes('<h3 id="pairing-rules">Pairing Rules</h3>'));
+  assert.ok(!cleaned.includes('<script'));
+
+  const { htmlWithAnchors, toc } = extractTocAndDecorateHtml(cleaned);
+  assert.equal(toc.length, 2);
+  assert.deepEqual(toc[0], { id: 'how-to-choose', text: 'How to Choose Fonts', level: 2 });
+  assert.deepEqual(toc[1], { id: 'pairing-rules', text: 'Pairing Rules', level: 3 });
+  assert.ok(htmlWithAnchors.includes('<h2 id="how-to-choose">How to Choose Fonts</h2>'));
+});
+
+test('isSafePublicHttpsUrl blocks localhost, private IPs, metadata endpoints, and http while allowing public HTTPS', async () => {
+  const { isSafePublicHttpsUrl } = await import('./bulkImport.ts');
+
+  assert.equal(isSafePublicHttpsUrl('https://fonts.google.com/specimen/Inter').ok, true);
+  assert.equal(isSafePublicHttpsUrl('http://fonts.google.com/specimen/Inter').ok, false);
+  assert.equal(isSafePublicHttpsUrl('https://localhost/admin').ok, false);
+  assert.equal(isSafePublicHttpsUrl('https://127.0.0.1/').ok, false);
+  assert.equal(isSafePublicHttpsUrl('https://169.254.169.254/latest/meta-data/').ok, false);
+  assert.equal(isSafePublicHttpsUrl('https://10.0.0.5/').ok, false);
+  assert.equal(isSafePublicHttpsUrl('https://192.168.1.1/').ok, false);
+  assert.equal(isSafePublicHttpsUrl('https://172.16.0.1/').ok, false);
+  assert.equal(isSafePublicHttpsUrl('https://[::1]/').ok, false);
+  assert.equal(isSafePublicHttpsUrl('https://[::ffff:127.0.0.1]/').ok, false);
+});
+
+test('validateAndNormalizeBulkImportPayload validates real JSON structure, maps resources, rejects unknown fields & CJ Affiliate', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { resolve } = await import('node:path');
+  const { validateAndNormalizeBulkImportPayload } = await import('./bulkImport.ts');
+  const categories = flattenTaxonomyToCategoryRecords();
+
+  const rawJson = JSON.parse(
+    readFileSync(
+      resolve(process.cwd(), 'public/assets/aistudio/folio-form-articles-batch-01_c122747a.json'),
+      'utf8',
+    ),
+  );
+
+  const parsed = validateAndNormalizeBulkImportPayload(rawJson, categories);
+  assert.equal(parsed.errors.length, 0);
+  assert.equal(parsed.articles.length, 1);
+
+  const art = parsed.articles[0];
+  assert.equal(art.status, 'in_review');
+  assert.equal(art.schemaType, 'BlogPosting');
+  assert.equal(art.categorySlug, 'free-resources');
+  assert.equal(art.subcategorySlug, 'free-fonts');
+  assert.equal(art.affiliateDrafts.length, 2);
+  assert.equal(art.affiliateDrafts[0].platform, 'Envato');
+  assert.equal(art.affiliateDrafts[0].affiliateUrl, '');
+  assert.equal(art.affiliateDrafts[0].approvalStatus, 'pending');
+  assert.ok(art.urlsToCheck.length >= 25);
+  assert.ok(art.unsplashSearchTerms?.hero?.length);
+  assert.ok(art.unsplashSearchTerms?.supporting?.length);
+  assert.ok(art.unsplashSearchTerms?.pinterest?.length);
+  assert.ok(art.unmappedFields.some((u) => u.field === 'imageNotes'));
+  assert.ok(art.unmappedFields.some((u) => u.field === 'adminNotes'));
+
+  // Resource mapping + strict unknown field rejection + CJ Affiliate rejection
+  const customBatch = {
+    articles: [],
+    resources: [
+      {
+        title: 'Editorial Baseline Grid Calculator Kit',
+        slug: 'editorial-baseline-grid-kit',
+        category: 'free-resources',
+        description: 'A clean modular grid checklist and scale guide for editorial layout systems.',
+        'resource type': 'Guide & Checklist',
+        'free or premium': 'free',
+        'external destination URL': 'https://type-scale.com/',
+        tags: ['grids', 'typography'],
+        'related article slugs': ['25-beautiful-free-fonts-for-creative-projects'],
+        seoTitle: 'Baseline Grid Kit',
+        seoDescription: 'Modular editorial grid guide.',
+        'affiliate relationship': {
+          platform: 'Adobe',
+          merchantName: 'Adobe',
+          productName: 'Adobe Creative Cloud',
+          affiliateUrl: '',
+        },
+      },
+    ],
+  };
+
+  const resParsed = validateAndNormalizeBulkImportPayload(customBatch, categories);
+  assert.equal(resParsed.errors.length, 0);
+  assert.equal(resParsed.resources.length, 1);
+  assert.equal(resParsed.resources[0].status, 'draft');
+  assert.equal(resParsed.resources[0].pricingTier, 'free');
+  assert.equal(resParsed.resources[0].affiliateDraft?.approvalStatus, 'pending');
+
+  const badBatch = validateAndNormalizeBulkImportPayload(
+    {
+      articles: [
+        {
+          title: 'Invalid Test',
+          slug: 'invalid-test',
+          excerpt: 'Valid length excerpt here',
+          bodyHtml: '<p>Valid length body html here</p>',
+          categorySlug: 'free-resources',
+          authorName: 'Editor',
+          unexpectedField: 'nope',
+        },
+      ],
+    },
+    categories,
+  );
+  assert.ok(badBatch.errors.some((e) => e.message.includes('unknown field')));
+
+  const cjBatch = validateAndNormalizeBulkImportPayload(
+    {
+      articles: [
+        {
+          title: 'CJ Rejected Test',
+          slug: 'cj-rejected-test',
+          excerpt: 'Valid length excerpt here',
+          bodyHtml: '<p>Valid length body html here</p>',
+          categorySlug: 'free-resources',
+          authorName: 'Editor',
+          affiliateRecommendations: [
+            {
+              platform: 'CJ Affiliate',
+              merchant: 'Some Brand',
+              productName: 'Some Offer',
+            },
+          ],
+        },
+      ],
+    },
+    categories,
+  );
+  assert.ok(cjBatch.errors.some((e) => e.message.includes('unsupported')));
+});
+
+test('validateArticlePublishEligibility enforces approved hero + alt, zero broken URLs, and valid approved affiliates', async () => {
+  const { validateArticlePublishEligibility } = await import('./bulkImport.ts');
+
+  const baseArticle = {
+    id: 'art-1',
+    title: 'Font Guide',
+    coverImageUrl: 'https://images.unsplash.com/photo-1?w=1400',
+    coverImageAlt: 'Editorial font specimens arranged cleanly on a desk',
+    flaggedBrokenUrls: [],
+    affiliateIds: ['aff-1'],
+  };
+
+  const approvedHero = [
+    { articleId: 'art-1', slot: 'hero' as const, approvalStatus: 'approved' as const, altText: 'Hero alt' },
+  ];
+  const pendingHero = [
+    { articleId: 'art-1', slot: 'hero' as const, approvalStatus: 'pending' as const, altText: 'Hero alt' },
+  ];
+  const validAff = [
+    {
+      id: 'aff-1',
+      merchantName: 'Envato',
+      productName: 'Envato Elements',
+      affiliateUrl: 'https://elements.envato.com/?ref=studio',
+      approvalStatus: 'approved' as const,
+    },
+  ];
+  const badApprovedAff = [
+    {
+      id: 'aff-1',
+      merchantName: 'Envato',
+      productName: 'Envato Elements',
+      affiliateUrl: '',
+      approvalStatus: 'approved' as const,
+    },
+  ];
+
+  // Happy path
+  assert.equal(validateArticlePublishEligibility(baseArticle, approvedHero, validAff).eligible, true);
+
+  // Fails if hero is only pending or alt missing
+  assert.equal(validateArticlePublishEligibility(baseArticle, pendingHero, validAff).eligible, false);
+  assert.equal(
+    validateArticlePublishEligibility({ ...baseArticle, coverImageAlt: '' }, approvedHero, validAff).eligible,
+    false,
+  );
+
+  // Fails if flagged broken URL exists
+  assert.equal(
+    validateArticlePublishEligibility(
+      {
+        ...baseArticle,
+        flaggedBrokenUrls: [{ url: 'https://fonts.google.com/specimen/Nope', status: 404, checkedAt: '2026-11-20T00:00:00Z' }],
+      },
+      approvedHero,
+      validAff,
+    ).eligible,
+    false,
+  );
+
+  // Fails if linked affiliate is approved with empty/placeholder URL
+  assert.equal(validateArticlePublishEligibility(baseArticle, approvedHero, badApprovedAff).eligible, false);
+});
+
+test('autoApproveMedia cleans alt text, skips empty/font/brand/tool descriptions, prefers topic match, and keeps Pinterest distinct from hero', async () => {
+  const {
+    evaluateAndFormatUnsplashAltText,
+    selectBestPendingMediaForArticle,
+  } = await import('./autoApproveMedia.ts');
+
+  // Empty or placeholder descriptions must be skipped
+  assert.equal(evaluateAndFormatUnsplashAltText('').usable, false);
+  assert.equal(evaluateAndFormatUnsplashAltText('   ').usable, false);
+  assert.equal(evaluateAndFormatUnsplashAltText('Editorial studio photograph').usable, false);
+
+  // Specific font / software / tool names must be skipped
+  assert.equal(evaluateAndFormatUnsplashAltText('Poster printed in Helvetica typeface').usable, false);
+  assert.equal(evaluateAndFormatUnsplashAltText('Designer editing layout in Figma on screen').usable, false);
+  assert.equal(evaluateAndFormatUnsplashAltText('Adobe Photoshop open on a monitor').usable, false);
+
+  // Hardware brand nouns generalize cleanly to plain visual description without naming product/brand
+  const cleanedMac = evaluateAndFormatUnsplashAltText('silver MacBook Pro next to notebook on wooden desk');
+  assert.equal(cleanedMac.usable, true);
+  if (cleanedMac.usable) {
+    assert.ok(!/macbook/i.test(cleanedMac.altText));
+    assert.ok(cleanedMac.altText.includes('laptop'));
+  }
+
+  const makeMedia = (
+    id: string,
+    slot: 'hero' | 'supporting' | 'pinterest',
+    unsplashPhotoId: string,
+    altText: string,
+    width = 1600,
+    height = 1000,
+  ) => ({
+    id,
+    articleId: 'art-fonts',
+    slot,
+    unsplashPhotoId,
+    imageUrl: `https://images.unsplash.com/photo-${unsplashPhotoId}`,
+    downloadLocation: `https://api.unsplash.com/photos/${unsplashPhotoId}/download`,
+    photographerName: 'Studio Author',
+    photographerUrl: 'https://unsplash.com/@author',
+    unsplashPhotoUrl: `https://unsplash.com/photos/${unsplashPhotoId}`,
+    altText,
+    width,
+    height,
+    aspectRatio: slot === 'pinterest' ? '2:3' : '16:9',
+    approvalStatus: 'pending' as const,
+    downloadTriggered: false,
+    createdBy: 'admin',
+    createdAt: '',
+    updatedAt: '',
+  });
+
+  const result = selectBestPendingMediaForArticle(
+    {
+      id: 'art-fonts',
+      title: '25 Beautiful Free Fonts for Creative Projects',
+      focusKeyword: 'typography serif lettering editorial',
+      tags: ['fonts', 'typography', 'editorial'],
+      secondaryKeywords: ['type specimens', 'book design'],
+      categorySlug: 'free-resources',
+      subcategorySlug: 'free-fonts',
+      unsplashSearchTerms: {
+        hero: ['typography book editorial studio'],
+        supporting: ['letterpress type specimen paper'],
+        pinterest: ['minimal typography poster vertical'],
+      },
+      coverImageUrl: '',
+    },
+    [
+      makeMedia('h1', 'hero', 'h1-empty', ''),
+      makeMedia('h2', 'hero', 'h2-generic', 'coffee cup on white table'),
+      makeMedia('h3', 'hero', 'h3-topic', 'open editorial book showing typography and serif lettering on studio desk'),
+      makeMedia('p1', 'pinterest', 'h3-topic', 'minimal typography editorial lettering poster vertical specimen', 1000, 1500),
+      makeMedia('p2', 'pinterest', 'p2-distinct', 'vertical paper notebook with hand lettering on linen', 1000, 1500),
+      makeMedia('s1', 'supporting', 's1-brand', 'Designer using Adobe Illustrator on tablet'),
+      makeMedia('s2', 'supporting', 's2-good', 'metal letterpress blocks arranged neatly in wooden tray'),
+      makeMedia('s3', 'supporting', 's3-good', 'printed editorial layout pages spread on warm desk'),
+      makeMedia('s4', 'supporting', 's4-good', 'pen sketching clean serif letterforms on grid paper'),
+      makeMedia('s5', 'supporting', 's5-extra', 'stack of art magazines beside soft window light'),
+    ],
+  );
+
+  assert.equal(result.chosenHero?.media.unsplashPhotoId, 'h3-topic');
+  assert.equal(result.chosenPinterest?.media.unsplashPhotoId, 'p2-distinct');
+  assert.notEqual(
+    result.chosenPinterest?.media.unsplashPhotoId,
+    result.chosenHero?.media.unsplashPhotoId,
+  );
+  assert.equal(result.chosenSupporting.length, 3);
+  assert.ok(result.skipped.some((s) => s.unsplashPhotoId === 'h1-empty'));
+  assert.ok(result.skipped.some((s) => s.unsplashPhotoId === 's1-brand'));
+  assert.ok(result.skipped.some((s) => s.unsplashPhotoId === 'h3-topic' && s.slot === 'pinterest'));
+});
+
+
+

@@ -1,0 +1,331 @@
+{
+  "entities": {
+    "Article": {
+      "title": "Article",
+      "description": "An editorial article, tutorial, tool review, or inspiration essay.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 140, "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+        "subtitle": { "type": "string", "maxLength": 260 },
+        "excerpt": { "type": "string", "minLength": 10, "maxLength": 500 },
+        "introduction": { "type": "string", "maxLength": 2000 },
+        "bodyHtml": { "type": "string", "minLength": 10, "maxLength": 120000 },
+        "coverImageUrl": { "type": "string", "maxLength": 1000 },
+        "coverImageAlt": { "type": "string", "maxLength": 240 },
+        "coverImageCreditName": { "type": "string", "maxLength": 140 },
+        "coverImageCreditUrl": { "type": "string", "maxLength": 1000 },
+        "coverImageUnsplashUrl": { "type": "string", "maxLength": 1000 },
+        "coverImageWidth": { "type": "number" },
+        "coverImageHeight": { "type": "number" },
+        "supportingImages": { "type": "array", "description": "Up to 6 approved Unsplash supporting photos with attribution" },
+        "pinterestImageUrl": { "type": "string", "maxLength": 1000 },
+        "pinterestImageAlt": { "type": "string", "maxLength": 240 },
+        "pinterestImageCreditName": { "type": "string", "maxLength": 140 },
+        "pinterestImageCreditUrl": { "type": "string", "maxLength": 1000 },
+        "pinterestImageUnsplashUrl": { "type": "string", "maxLength": 1000 },
+        "pinterestTitle": { "type": "string", "maxLength": 140 },
+        "pinterestDescription": { "type": "string", "maxLength": 500 },
+        "pinterestKeywords": { "type": "array", "description": "Up to 10 Pinterest keywords" },
+        "pinterestOverlayText": { "type": "string", "maxLength": 160 },
+        "categorySlug": { "type": "string", "minLength": 2, "maxLength": 120, "pattern": "^[a-z0-9-]+$" },
+        "subcategorySlug": { "type": "string", "maxLength": 120 },
+        "tags": { "type": "array", "description": "Up to 10 topic tags" },
+        "focusKeyword": { "type": "string", "maxLength": 140 },
+        "secondaryKeywords": { "type": "array", "description": "Up to 10 secondary keywords" },
+        "relatedTopics": { "type": "array", "description": "Up to 10 related editorial topics" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "authorProfile": { "type": "string", "maxLength": 320 },
+        "status": { "type": "string", "enum": ["draft", "in_review", "published", "archived"] },
+        "isFeatured": { "type": "boolean" },
+        "isEditorPick": { "type": "boolean" },
+        "readingTimeMinutes": { "type": "number" },
+        "seoTitle": { "type": "string", "maxLength": 180 },
+        "seoDescription": { "type": "string", "maxLength": 320 },
+        "canonicalUrl": { "type": "string", "maxLength": 500 },
+        "ogTitle": { "type": "string", "maxLength": 180 },
+        "ogDescription": { "type": "string", "maxLength": 320 },
+        "ogImage": { "type": "string", "maxLength": 1000 },
+        "quickAnswer": { "type": "string", "maxLength": 1000 },
+        "keyTakeaways": { "type": "array", "description": "Up to 8 key takeaway bullet points" },
+        "faqItems": { "type": "array", "description": "Up to 12 FAQ question/answer objects" },
+        "sourceReferences": { "type": "array", "description": "Up to 10 verified source citation references" },
+        "relatedArticleSlugs": { "type": "array", "description": "Up to 6 referenced article slugs" },
+        "relatedResourceSlugs": { "type": "array", "description": "Up to 6 referenced resource slugs" },
+        "affiliateIds": { "type": "array", "description": "Up to 4 referenced affiliate link IDs" },
+        "schemaType": { "type": "string", "enum": ["Article", "BlogPosting", "HowTo", "FAQPage", "Review"] },
+        "searchIntent": { "type": "string", "maxLength": 140 },
+        "researchSummary": { "type": "string", "maxLength": 2000 },
+        "outlinePlan": { "type": "string", "maxLength": 4000 },
+        "editorialReviewNotes": { "type": "string", "maxLength": 2000 },
+        "aiAssistedDraft": { "type": "boolean" },
+        "showAdPlacements": { "type": "boolean" },
+        "flaggedBrokenUrls": { "type": "array", "description": "Up to 50 flagged non-200 URL check entries" },
+        "manuallyVerifiedUrls": { "type": "array", "description": "Up to 50 manually verified URL overrides with note and verification date" },
+        "lastUrlCheckAt": { "type": "string", "format": "date-time" },
+        "unsplashSearchTerms": { "type": "object", "description": "Unsplash curation search term lists for hero, supporting, and pinterest" },
+        "publishedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "slug",
+        "excerpt",
+        "bodyHtml",
+        "categorySlug",
+        "tags",
+        "authorId",
+        "authorName",
+        "status",
+        "isFeatured",
+        "isEditorPick",
+        "readingTimeMinutes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Main editorial department or subcategory record.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 120, "pattern": "^[a-z0-9-]+$" },
+        "description": { "type": "string", "maxLength": 500 },
+        "parentId": { "type": "string", "maxLength": 128 },
+        "parentSlug": { "type": "string", "maxLength": 120 },
+        "sortOrder": { "type": "number" },
+        "isFeatured": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "description", "sortOrder", "isFeatured", "createdAt", "updatedAt"]
+    },
+    "Tag": {
+      "title": "Tag",
+      "description": "Topic taxonomy tag.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-z0-9-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "createdAt"]
+    },
+    "Resource": {
+      "title": "Resource",
+      "description": "Free or premium creative resource entry.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 140, "pattern": "^[a-z0-9-]+$" },
+        "summary": { "type": "string", "minLength": 5, "maxLength": 400 },
+        "descriptionHtml": { "type": "string", "maxLength": 50000 },
+        "categorySlug": { "type": "string", "enum": ["free-resources", "premium-resources", "design-tools", "creator-tools"] },
+        "subcategorySlug": { "type": "string", "maxLength": 120 },
+        "resourceType": { "type": "string", "maxLength": 80 },
+        "pricingTier": { "type": "string", "enum": ["free", "premium"] },
+        "licenseSummary": { "type": "string", "maxLength": 160 },
+        "externalUrl": { "type": "string", "maxLength": 1000 },
+        "affiliateId": { "type": "string", "maxLength": 128 },
+        "tags": { "type": "array", "description": "Up to 10 resource tags" },
+        "relatedArticleSlugs": { "type": "array", "description": "Up to 6 related article slugs" },
+        "coverImageUrl": { "type": "string", "maxLength": 1000 },
+        "coverImageAlt": { "type": "string", "maxLength": 240 },
+        "coverImageCreditName": { "type": "string", "maxLength": 140 },
+        "coverImageCreditUrl": { "type": "string", "maxLength": 1000 },
+        "coverImageUnsplashUrl": { "type": "string", "maxLength": 1000 },
+        "seoTitle": { "type": "string", "maxLength": 180 },
+        "seoDescription": { "type": "string", "maxLength": 320 },
+        "status": { "type": "string", "enum": ["draft", "in_review", "published", "archived"] },
+        "isFeatured": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "slug", "summary", "categorySlug", "pricingTier", "licenseSummary", "status", "isFeatured", "createdAt", "updatedAt"]
+    },
+    "AffiliateLink": {
+      "title": "AffiliateLink",
+      "description": "Centrally managed affiliate recommendation record (private admin notes stripped on server before public rendering).",
+      "type": "object",
+      "properties": {
+        "platform": { "type": "string", "enum": ["Adobe", "Elementor", "Envato", "ClickBank", "Hostinger"] },
+        "merchantName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "productName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "productCategory": { "type": "string", "maxLength": 120 },
+        "standardUrl": { "type": "string", "maxLength": 1000 },
+        "affiliateUrl": { "type": "string", "maxLength": 1000 },
+        "description": { "type": "string", "maxLength": 500 },
+        "ctaText": { "type": "string", "maxLength": 80 },
+        "placement": { "type": "string", "enum": ["in-article", "sidebar", "comparison-box", "footer-resource"] },
+        "disclosureText": { "type": "string", "maxLength": 400 },
+        "approvalStatus": { "type": "string", "enum": ["pending", "approved", "paused", "rejected"] },
+        "lastVerifiedDate": { "type": "string", "maxLength": 40 },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["platform", "merchantName", "productName", "affiliateUrl", "ctaText", "placement", "approvalStatus", "createdAt", "updatedAt"]
+    },
+    "Author": {
+      "title": "Author",
+      "description": "Editorial contributor profile.",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "role": { "type": "string", "maxLength": 120 },
+        "bio": { "type": "string", "maxLength": 1000 },
+        "avatarUrl": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["displayName", "role", "bio", "createdAt", "updatedAt"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Global publication brand, editorial, and ad placement settings.",
+      "type": "object",
+      "properties": {
+        "brandName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "tagline": { "type": "string", "maxLength": 240 },
+        "description": { "type": "string", "maxLength": 500 },
+        "accentColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "maxLength": 7 },
+        "editorialEmail": { "type": "string", "maxLength": 160 },
+        "heroHeadline": { "type": "string", "maxLength": 200 },
+        "heroSubheadline": { "type": "string", "maxLength": 500 },
+        "adsEnabled": { "type": "boolean" },
+        "adInContentEnabled": { "type": "boolean" },
+        "adLowerArticleEnabled": { "type": "boolean" },
+        "adDesktopRailEnabled": { "type": "boolean" },
+        "adgetPromoEnabled": { "type": "boolean" },
+        "adgetPromoUrl": { "type": "string", "maxLength": 500 },
+        "adgetPromoHeadline": { "type": "string", "maxLength": 160 },
+        "adgetPromoDescription": { "type": "string", "maxLength": 360 },
+        "adNetworkLabel": { "type": "string", "maxLength": 120 },
+        "canonicalBaseUrl": { "type": "string", "maxLength": 240 },
+        "seoTitleSuffix": { "type": "string", "maxLength": 120 },
+        "defaultOgImageUrl": { "type": "string", "maxLength": 1000 },
+        "googleSiteVerification": { "type": "string", "maxLength": 160 },
+        "gaMeasurementId": { "type": "string", "maxLength": 40 },
+        "analyticsConsentRequired": { "type": "boolean" },
+        "robotsExtraRules": { "type": "string", "maxLength": 1000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["brandName", "tagline", "description", "accentColor", "editorialEmail", "heroHeadline", "heroSubheadline", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Explicitly authorized administrator record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "role": { "type": "string", "enum": ["owner", "editor"] },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "displayName", "active", "createdAt"]
+    },
+    "Media": {
+      "title": "Media",
+      "description": "Hotlinked Unsplash image metadata linked to an editorial article.",
+      "type": "object",
+      "properties": {
+        "articleId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slot": { "type": "string", "enum": ["hero", "supporting", "pinterest"] },
+        "unsplashPhotoId": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "imageUrl": { "type": "string", "minLength": 8, "maxLength": 1000 },
+        "downloadLocation": { "type": "string", "minLength": 8, "maxLength": 1000 },
+        "photographerName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "photographerUrl": { "type": "string", "minLength": 8, "maxLength": 1000 },
+        "unsplashPhotoUrl": { "type": "string", "minLength": 8, "maxLength": 1000 },
+        "altText": { "type": "string", "maxLength": 240 },
+        "width": { "type": "number" },
+        "height": { "type": "number" },
+        "aspectRatio": { "type": "string", "maxLength": 20 },
+        "approvalStatus": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "downloadTriggered": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "articleId",
+        "slot",
+        "unsplashPhotoId",
+        "imageUrl",
+        "downloadLocation",
+        "photographerName",
+        "photographerUrl",
+        "unsplashPhotoUrl",
+        "altText",
+        "width",
+        "height",
+        "aspectRatio",
+        "approvalStatus",
+        "downloadTriggered",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Redirect": {
+      "title": "Redirect",
+      "description": "Managed 301/302 URL redirect rule.",
+      "type": "object",
+      "properties": {
+        "fromPath": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "toPath": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "statusCode": { "type": "number" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fromPath", "toPath", "statusCode", "active", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/articles/{articleId}": {
+      "schema": { "$ref": "#/entities/Article" },
+      "description": "Editorial articles; public visitors may only read documents with status == 'published'."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Publicly readable categories and subcategories; admin-only writes."
+    },
+    "/tags/{tagId}": {
+      "schema": { "$ref": "#/entities/Tag" },
+      "description": "Publicly readable topic tags; admin-only writes."
+    },
+    "/resources/{resourceId}": {
+      "schema": { "$ref": "#/entities/Resource" },
+      "description": "Creative resources; public visitors may only read documents with status == 'published'."
+    },
+    "/affiliateLinks/{linkId}": {
+      "schema": { "$ref": "#/entities/AffiliateLink" },
+      "description": "Admin-only affiliate link registry (never publicly readable; approved links exposed strictly without private notes via SSR payload)."
+    },
+    "/authors/{authorId}": {
+      "schema": { "$ref": "#/entities/Author" },
+      "description": "Publicly readable editorial author bios; admin-only writes."
+    },
+    "/siteSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Publicly readable publication brand & ad settings; admin-only writes."
+    },
+    "/adminUsers/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin records; readable only by self or active admin; admin-only writes."
+    },
+    "/media/{mediaId}": {
+      "schema": { "$ref": "#/entities/Media" },
+      "description": "Media asset metadata; approved images publicly readable and pending/writes admin-only."
+    },
+    "/redirects/{redirectId}": {
+      "schema": { "$ref": "#/entities/Redirect" },
+      "description": "Publicly readable active redirect rules; admin-only writes."
+    }
+  }
+}

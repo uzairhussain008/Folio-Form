@@ -1,0 +1,632 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Hardened Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedOwner() {
+      return isVerified() && request.auth.token.email == 'uzairmohammad051@gmail.com';
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        isBootstrappedOwner() ||
+        (
+          exists(/databases/$(database)/documents/adminUsers/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/adminUsers/$(request.auth.uid)).data.active == true
+        )
+      );
+    }
+
+    function isValidStatus(status) {
+      return status in ['draft', 'in_review', 'published', 'archived'];
+    }
+
+    function isValidStringList(listVal, maxLen, maxItemLen) {
+      return listVal is list
+        && listVal.size() <= maxLen
+        && (listVal.size() == 0 || (listVal[0] is string && listVal[0].size() >= 1 && listVal[0].size() <= maxItemLen));
+    }
+
+    function isValidTagsList(tags) {
+      return isValidStringList(tags, 10, 60);
+    }
+
+    function isValidSupportingImagesList(items) {
+      return items is list
+        && items.size() <= 6
+        && (
+          items.size() == 0 || (
+            items[0] is map
+            && items[0].url is string && items[0].url.size() <= 1000
+            && items[0].alt is string && items[0].alt.size() <= 240
+          )
+        );
+    }
+
+    function isValidFaqList(items) {
+      return items is list
+        && items.size() <= 12
+        && (
+          items.size() == 0 || (
+            items[0] is map
+            && items[0].question is string && items[0].question.size() <= 300
+            && items[0].answer is string && items[0].answer.size() <= 1500
+          )
+        );
+    }
+
+    function isValidSourceReferencesList(items) {
+      return items is list
+        && items.size() <= 10
+        && (
+          items.size() == 0 || (
+            items[0] is map
+            && items[0].label is string && items[0].label.size() >= 1 && items[0].label.size() <= 200
+            && items[0].url is string && items[0].url.size() >= 8 && items[0].url.size() <= 1000
+          )
+        );
+    }
+
+    function isValidIdList(items, maxLen) {
+      return items is list
+        && items.size() <= maxLen
+        && (items.size() == 0 || isValidId(items[0]));
+    }
+
+    function isValidFlaggedUrlsList(items) {
+      return items is list
+        && items.size() <= 50
+        && (
+          items.size() == 0 || (
+            items[0] is map
+            && items[0].url is string && items[0].url.size() <= 1000
+          )
+        );
+    }
+
+    function isValidManuallyVerifiedUrlsList(items) {
+      return items is list
+        && items.size() <= 50
+        && (
+          items.size() == 0 || (
+            items[0] is map
+            && items[0].url is string && items[0].url.size() >= 8 && items[0].url.size() <= 1000
+            && items[0].note is string && items[0].note.size() >= 1 && items[0].note.size() <= 400
+            && items[0].verifiedDate is string && items[0].verifiedDate.size() >= 4 && items[0].verifiedDate.size() <= 40
+          )
+        );
+    }
+
+    function isValidUnsplashSearchTerms(terms) {
+      return terms is map
+        && terms.keys().hasOnly(['hero', 'supporting', 'pinterest'])
+        && (!('hero' in terms) || isValidStringList(terms.hero, 5, 120))
+        && (!('supporting' in terms) || isValidStringList(terms.supporting, 8, 120))
+        && (!('pinterest' in terms) || isValidStringList(terms.pinterest, 5, 120));
+    }
+
+    // --- Validation Blueprints ---
+    function isValidArticle(data) {
+      return data.keys().hasAll([
+          'title', 'slug', 'subtitle', 'excerpt', 'bodyHtml', 'coverImageUrl',
+          'coverImageAlt', 'categorySlug', 'subcategorySlug', 'tags',
+          'authorId', 'authorName', 'status', 'isFeatured', 'isEditorPick',
+          'readingTimeMinutes', 'seoTitle', 'seoDescription', 'publishedAt',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'slug', 'subtitle', 'excerpt', 'introduction', 'bodyHtml',
+          'coverImageUrl', 'coverImageAlt', 'coverImageCreditName', 'coverImageCreditUrl',
+          'coverImageUnsplashUrl', 'coverImageWidth', 'coverImageHeight', 'supportingImages',
+          'pinterestImageUrl', 'pinterestImageAlt', 'pinterestImageCreditName',
+          'pinterestImageCreditUrl', 'pinterestImageUnsplashUrl',
+          'pinterestTitle', 'pinterestDescription', 'pinterestKeywords', 'pinterestOverlayText',
+          'categorySlug', 'subcategorySlug', 'tags', 'focusKeyword', 'secondaryKeywords', 'relatedTopics',
+          'authorId', 'authorName', 'authorProfile', 'status', 'isFeatured', 'isEditorPick',
+          'readingTimeMinutes', 'seoTitle', 'seoDescription', 'canonicalUrl',
+          'ogTitle', 'ogDescription', 'ogImage', 'quickAnswer', 'keyTakeaways', 'faqItems',
+          'sourceReferences', 'relatedArticleSlugs', 'relatedResourceSlugs', 'affiliateIds', 'schemaType',
+          'searchIntent', 'researchSummary', 'outlinePlan', 'editorialReviewNotes',
+          'aiAssistedDraft', 'showAdPlacements', 'flaggedBrokenUrls', 'manuallyVerifiedUrls', 'lastUrlCheckAt',
+          'unsplashSearchTerms', 'publishedAt', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 180
+        && data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 140 && data.slug.matches('^[a-z0-9]+(?:-[a-z0-9]+)*$')
+        && data.subtitle is string && data.subtitle.size() <= 260
+        && data.excerpt is string && data.excerpt.size() >= 10 && data.excerpt.size() <= 500
+        && (!('introduction' in data) || (data.introduction is string && data.introduction.size() <= 2000))
+        && data.bodyHtml is string && data.bodyHtml.size() >= 10 && data.bodyHtml.size() <= 120000
+        && data.coverImageUrl is string && data.coverImageUrl.size() <= 1000
+        && data.coverImageAlt is string && data.coverImageAlt.size() <= 240
+        && (!('coverImageCreditName' in data) || (data.coverImageCreditName is string && data.coverImageCreditName.size() <= 140))
+        && (!('coverImageCreditUrl' in data) || (data.coverImageCreditUrl is string && data.coverImageCreditUrl.size() <= 1000))
+        && (!('coverImageUnsplashUrl' in data) || (data.coverImageUnsplashUrl is string && data.coverImageUnsplashUrl.size() <= 1000))
+        && (!('coverImageWidth' in data) || (data.coverImageWidth is number && data.coverImageWidth >= 0 && data.coverImageWidth <= 20000))
+        && (!('coverImageHeight' in data) || (data.coverImageHeight is number && data.coverImageHeight >= 0 && data.coverImageHeight <= 20000))
+        && (!('supportingImages' in data) || isValidSupportingImagesList(data.supportingImages))
+        && (!('pinterestImageUrl' in data) || (data.pinterestImageUrl is string && data.pinterestImageUrl.size() <= 1000))
+        && (!('pinterestImageAlt' in data) || (data.pinterestImageAlt is string && data.pinterestImageAlt.size() <= 240))
+        && (!('pinterestImageCreditName' in data) || (data.pinterestImageCreditName is string && data.pinterestImageCreditName.size() <= 140))
+        && (!('pinterestImageCreditUrl' in data) || (data.pinterestImageCreditUrl is string && data.pinterestImageCreditUrl.size() <= 1000))
+        && (!('pinterestImageUnsplashUrl' in data) || (data.pinterestImageUnsplashUrl is string && data.pinterestImageUnsplashUrl.size() <= 1000))
+        && (!('pinterestTitle' in data) || (data.pinterestTitle is string && data.pinterestTitle.size() <= 140))
+        && (!('pinterestDescription' in data) || (data.pinterestDescription is string && data.pinterestDescription.size() <= 500))
+        && (!('pinterestKeywords' in data) || isValidStringList(data.pinterestKeywords, 10, 60))
+        && (!('pinterestOverlayText' in data) || (data.pinterestOverlayText is string && data.pinterestOverlayText.size() <= 160))
+        && data.categorySlug is string && data.categorySlug.size() >= 2 && data.categorySlug.size() <= 120 && data.categorySlug.matches('^[a-z0-9-]+$')
+        && (data.subcategorySlug == null || (data.subcategorySlug is string && data.subcategorySlug.size() >= 2 && data.subcategorySlug.size() <= 120 && data.subcategorySlug.matches('^[a-z0-9-]+$')))
+        && isValidTagsList(data.tags)
+        && (!('focusKeyword' in data) || (data.focusKeyword is string && data.focusKeyword.size() <= 140))
+        && (!('secondaryKeywords' in data) || isValidStringList(data.secondaryKeywords, 10, 80))
+        && (!('relatedTopics' in data) || isValidStringList(data.relatedTopics, 10, 80))
+        && isValidId(data.authorId)
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 120
+        && (!('authorProfile' in data) || (data.authorProfile is string && data.authorProfile.size() <= 320))
+        && isValidStatus(data.status)
+        && data.isFeatured is bool
+        && data.isEditorPick is bool
+        && data.readingTimeMinutes is number && data.readingTimeMinutes >= 1 && data.readingTimeMinutes <= 180
+        && data.seoTitle is string && data.seoTitle.size() <= 180
+        && data.seoDescription is string && data.seoDescription.size() <= 320
+        && (!('canonicalUrl' in data) || (data.canonicalUrl is string && data.canonicalUrl.size() <= 500))
+        && (!('ogTitle' in data) || (data.ogTitle is string && data.ogTitle.size() <= 180))
+        && (!('ogDescription' in data) || (data.ogDescription is string && data.ogDescription.size() <= 320))
+        && (!('ogImage' in data) || (data.ogImage is string && data.ogImage.size() <= 1000))
+        && (!('quickAnswer' in data) || (data.quickAnswer is string && data.quickAnswer.size() <= 1000))
+        && (!('keyTakeaways' in data) || isValidStringList(data.keyTakeaways, 8, 400))
+        && (!('faqItems' in data) || isValidFaqList(data.faqItems))
+        && (!('sourceReferences' in data) || isValidSourceReferencesList(data.sourceReferences))
+        && (!('relatedArticleSlugs' in data) || isValidStringList(data.relatedArticleSlugs, 6, 140))
+        && (!('relatedResourceSlugs' in data) || isValidStringList(data.relatedResourceSlugs, 6, 140))
+        && (!('affiliateIds' in data) || isValidIdList(data.affiliateIds, 4))
+        && (!('schemaType' in data) || (data.schemaType in ['Article', 'BlogPosting', 'HowTo', 'FAQPage', 'Review']))
+        && (!('searchIntent' in data) || (data.searchIntent is string && data.searchIntent.size() <= 140))
+        && (!('researchSummary' in data) || (data.researchSummary is string && data.researchSummary.size() <= 2000))
+        && (!('outlinePlan' in data) || (data.outlinePlan is string && data.outlinePlan.size() <= 4000))
+        && (!('editorialReviewNotes' in data) || (data.editorialReviewNotes is string && data.editorialReviewNotes.size() <= 2000))
+        && (!('aiAssistedDraft' in data) || data.aiAssistedDraft is bool)
+        && (!('showAdPlacements' in data) || data.showAdPlacements is bool)
+        && (!('flaggedBrokenUrls' in data) || isValidFlaggedUrlsList(data.flaggedBrokenUrls))
+        && (!('manuallyVerifiedUrls' in data) || isValidManuallyVerifiedUrlsList(data.manuallyVerifiedUrls))
+        && (!('lastUrlCheckAt' in data) || (data.lastUrlCheckAt is string && data.lastUrlCheckAt.size() <= 40))
+        && (!('unsplashSearchTerms' in data) || isValidUnsplashSearchTerms(data.unsplashSearchTerms))
+        && (data.publishedAt == null || data.publishedAt is timestamp || (data.publishedAt is string && data.publishedAt.size() <= 40))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCategory(data) {
+      return data.keys().hasAll(['name', 'slug', 'description', 'parentId', 'parentSlug', 'sortOrder', 'isFeatured', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'slug', 'description', 'parentId', 'parentSlug', 'sortOrder', 'isFeatured', 'createdAt', 'updatedAt'])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+        && data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 120 && data.slug.matches('^[a-z0-9-]+$')
+        && data.description is string && data.description.size() <= 500
+        && (data.parentId == null || isValidId(data.parentId))
+        && (data.parentSlug == null || (data.parentSlug is string && data.parentSlug.size() >= 2 && data.parentSlug.size() <= 120 && data.parentSlug.matches('^[a-z0-9-]+$')))
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000
+        && data.isFeatured is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTag(data) {
+      return data.keys().hasAll(['name', 'slug', 'createdAt'])
+        && data.keys().hasOnly(['name', 'slug', 'createdAt'])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 60
+        && data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 80 && data.slug.matches('^[a-z0-9-]+$')
+        && data.createdAt is timestamp;
+    }
+
+    function isValidResource(data) {
+      return data.keys().hasAll([
+          'title', 'slug', 'summary', 'descriptionHtml', 'categorySlug', 'subcategorySlug',
+          'pricingTier', 'licenseSummary', 'externalUrl', 'coverImageUrl', 'coverImageAlt',
+          'status', 'isFeatured', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'slug', 'summary', 'descriptionHtml', 'categorySlug', 'subcategorySlug',
+          'resourceType', 'pricingTier', 'licenseSummary', 'externalUrl', 'affiliateId',
+          'tags', 'relatedArticleSlugs', 'coverImageUrl', 'coverImageAlt',
+          'coverImageCreditName', 'coverImageCreditUrl', 'coverImageUnsplashUrl',
+          'seoTitle', 'seoDescription', 'status', 'isFeatured', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 180
+        && data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 140 && data.slug.matches('^[a-z0-9-]+$')
+        && data.summary is string && data.summary.size() >= 5 && data.summary.size() <= 400
+        && data.descriptionHtml is string && data.descriptionHtml.size() <= 50000
+        && data.categorySlug in ['free-resources', 'premium-resources', 'design-tools', 'creator-tools']
+        && (data.subcategorySlug == null || (data.subcategorySlug is string && data.subcategorySlug.size() <= 120))
+        && (!('resourceType' in data) || (data.resourceType is string && data.resourceType.size() <= 80))
+        && data.pricingTier in ['free', 'premium']
+        && data.licenseSummary is string && data.licenseSummary.size() <= 160
+        && data.externalUrl is string && data.externalUrl.size() <= 1000
+        && (!('affiliateId' in data) || (data.affiliateId is string && data.affiliateId.size() <= 128))
+        && (!('tags' in data) || isValidTagsList(data.tags))
+        && (!('relatedArticleSlugs' in data) || isValidStringList(data.relatedArticleSlugs, 6, 140))
+        && data.coverImageUrl is string && data.coverImageUrl.size() <= 1000
+        && data.coverImageAlt is string && data.coverImageAlt.size() <= 240
+        && (!('coverImageCreditName' in data) || (data.coverImageCreditName is string && data.coverImageCreditName.size() <= 140))
+        && (!('coverImageCreditUrl' in data) || (data.coverImageCreditUrl is string && data.coverImageCreditUrl.size() <= 1000))
+        && (!('coverImageUnsplashUrl' in data) || (data.coverImageUnsplashUrl is string && data.coverImageUnsplashUrl.size() <= 1000))
+        && (!('seoTitle' in data) || (data.seoTitle is string && data.seoTitle.size() <= 180))
+        && (!('seoDescription' in data) || (data.seoDescription is string && data.seoDescription.size() <= 320))
+        && isValidStatus(data.status)
+        && data.isFeatured is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAffiliateLink(data) {
+      return data.keys().hasAll([
+          'platform', 'merchantName', 'productName', 'productCategory', 'standardUrl',
+          'affiliateUrl', 'description', 'ctaText', 'placement', 'disclosureText',
+          'approvalStatus', 'lastVerifiedDate', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'platform', 'merchantName', 'productName', 'productCategory', 'standardUrl',
+          'affiliateUrl', 'description', 'ctaText', 'placement', 'disclosureText',
+          'approvalStatus', 'lastVerifiedDate', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.platform in ['Adobe', 'Elementor', 'Envato', 'ClickBank', 'Hostinger']
+        && data.merchantName is string && data.merchantName.size() >= 1 && data.merchantName.size() <= 140
+        && data.productName is string && data.productName.size() >= 1 && data.productName.size() <= 160
+        && data.productCategory is string && data.productCategory.size() <= 120
+        && data.standardUrl is string && data.standardUrl.size() <= 1000
+        && data.affiliateUrl is string && data.affiliateUrl.size() <= 1000 && (data.approvalStatus != 'approved' || (data.affiliateUrl.size() >= 8 && data.affiliateUrl.matches('^https://.*')))
+        && data.description is string && data.description.size() <= 500
+        && data.ctaText is string && data.ctaText.size() >= 1 && data.ctaText.size() <= 80
+        && data.placement in ['in-article', 'sidebar', 'comparison-box', 'footer-resource']
+        && data.disclosureText is string && data.disclosureText.size() <= 400
+        && data.approvalStatus in ['pending', 'approved', 'paused', 'rejected']
+        && data.lastVerifiedDate is string && data.lastVerifiedDate.size() <= 40
+        && data.notes is string && data.notes.size() <= 2000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAuthor(data) {
+      return data.keys().hasAll(['displayName', 'role', 'bio', 'avatarUrl', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['displayName', 'role', 'bio', 'avatarUrl', 'createdAt', 'updatedAt'])
+        && data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 120
+        && data.role is string && data.role.size() <= 120
+        && data.bio is string && data.bio.size() <= 1000
+        && data.avatarUrl is string && data.avatarUrl.size() <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSiteSettings(data) {
+      return data.keys().hasAll(['brandName', 'tagline', 'description', 'accentColor', 'editorialEmail', 'heroHeadline', 'heroSubheadline', 'updatedAt'])
+        && data.keys().hasOnly([
+          'brandName', 'tagline', 'description', 'accentColor', 'editorialEmail',
+          'heroHeadline', 'heroSubheadline', 'adsEnabled', 'adInContentEnabled',
+          'adLowerArticleEnabled', 'adDesktopRailEnabled', 'adgetPromoEnabled',
+          'adgetPromoUrl', 'adgetPromoHeadline', 'adgetPromoDescription',
+          'adNetworkLabel', 'canonicalBaseUrl', 'seoTitleSuffix', 'defaultOgImageUrl',
+          'googleSiteVerification', 'gaMeasurementId', 'analyticsConsentRequired',
+          'robotsExtraRules', 'updatedAt'
+        ])
+        && data.brandName is string && data.brandName.size() >= 2 && data.brandName.size() <= 120
+        && data.tagline is string && data.tagline.size() <= 240
+        && data.description is string && data.description.size() <= 500
+        && data.accentColor is string && data.accentColor.size() == 7 && data.accentColor.matches('^#[0-9a-fA-F]{6}$')
+        && data.editorialEmail is string && data.editorialEmail.size() <= 160
+        && data.heroHeadline is string && data.heroHeadline.size() <= 200
+        && data.heroSubheadline is string && data.heroSubheadline.size() <= 500
+        && (!('adsEnabled' in data) || data.adsEnabled is bool)
+        && (!('adInContentEnabled' in data) || data.adInContentEnabled is bool)
+        && (!('adLowerArticleEnabled' in data) || data.adLowerArticleEnabled is bool)
+        && (!('adDesktopRailEnabled' in data) || data.adDesktopRailEnabled is bool)
+        && (!('adgetPromoEnabled' in data) || data.adgetPromoEnabled is bool)
+        && (!('adgetPromoUrl' in data) || (data.adgetPromoUrl is string && data.adgetPromoUrl.size() <= 500))
+        && (!('adgetPromoHeadline' in data) || (data.adgetPromoHeadline is string && data.adgetPromoHeadline.size() <= 160))
+        && (!('adgetPromoDescription' in data) || (data.adgetPromoDescription is string && data.adgetPromoDescription.size() <= 360))
+        && (!('adNetworkLabel' in data) || (data.adNetworkLabel is string && data.adNetworkLabel.size() <= 120))
+        && (!('canonicalBaseUrl' in data) || (data.canonicalBaseUrl is string && data.canonicalBaseUrl.size() <= 240))
+        && (!('seoTitleSuffix' in data) || (data.seoTitleSuffix is string && data.seoTitleSuffix.size() <= 120))
+        && (!('defaultOgImageUrl' in data) || (data.defaultOgImageUrl is string && data.defaultOgImageUrl.size() <= 1000))
+        && (!('googleSiteVerification' in data) || (data.googleSiteVerification is string && data.googleSiteVerification.size() <= 160))
+        && (!('gaMeasurementId' in data) || (data.gaMeasurementId is string && data.gaMeasurementId.size() <= 40 && (data.gaMeasurementId == '' || data.gaMeasurementId.matches('^G-[A-Z0-9]{4,20}$'))))
+        && (!('analyticsConsentRequired' in data) || data.analyticsConsentRequired is bool)
+        && (!('robotsExtraRules' in data) || (data.robotsExtraRules is string && data.robotsExtraRules.size() <= 1000))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data, uid) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'displayName', 'active', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'role', 'displayName', 'active', 'createdAt'])
+        && isValidId(data.uid) && data.uid == uid
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.role in ['owner', 'editor']
+        && data.displayName is string && data.displayName.size() <= 120
+        && data.active is bool
+        && data.createdAt is timestamp;
+    }
+
+    function isValidMedia(data) {
+      return data.keys().hasAll([
+          'articleId', 'slot', 'unsplashPhotoId', 'imageUrl', 'downloadLocation',
+          'photographerName', 'photographerUrl', 'unsplashPhotoUrl', 'altText',
+          'width', 'height', 'aspectRatio', 'approvalStatus', 'downloadTriggered',
+          'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'articleId', 'slot', 'unsplashPhotoId', 'imageUrl', 'downloadLocation',
+          'photographerName', 'photographerUrl', 'unsplashPhotoUrl', 'altText',
+          'width', 'height', 'aspectRatio', 'approvalStatus', 'downloadTriggered',
+          'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.articleId)
+        && data.slot in ['hero', 'supporting', 'pinterest']
+        && data.unsplashPhotoId is string && data.unsplashPhotoId.size() >= 1 && data.unsplashPhotoId.size() <= 80
+        && data.imageUrl is string && data.imageUrl.size() >= 8 && data.imageUrl.size() <= 1000
+        && data.downloadLocation is string && data.downloadLocation.size() >= 8 && data.downloadLocation.size() <= 1000
+        && data.photographerName is string && data.photographerName.size() >= 1 && data.photographerName.size() <= 140
+        && data.photographerUrl is string && data.photographerUrl.size() >= 8 && data.photographerUrl.size() <= 1000
+        && data.unsplashPhotoUrl is string && data.unsplashPhotoUrl.size() >= 8 && data.unsplashPhotoUrl.size() <= 1000
+        && data.altText is string && data.altText.size() <= 240
+        && data.width is number && data.width >= 1 && data.width <= 20000
+        && data.height is number && data.height >= 1 && data.height <= 20000
+        && data.aspectRatio is string && data.aspectRatio.size() >= 1 && data.aspectRatio.size() <= 20
+        && data.approvalStatus in ['pending', 'approved', 'rejected']
+        && data.downloadTriggered is bool
+        && isValidId(data.createdBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRedirect(data) {
+      return data.keys().hasAll(['fromPath', 'toPath', 'statusCode', 'active', 'createdAt'])
+        && data.keys().hasOnly(['fromPath', 'toPath', 'statusCode', 'active', 'createdAt'])
+        && data.fromPath is string && data.fromPath.size() >= 1 && data.fromPath.size() <= 300
+        && data.toPath is string && data.toPath.size() >= 1 && data.toPath.size() <= 300
+        && data.statusCode in [301, 302]
+        && data.active is bool
+        && data.createdAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // Articles: Public only reads published; admins/owners manage all states
+    match /articles/{articleId} {
+      allow get: if isValidId(articleId) && (existing().status == 'published' || isAdmin());
+      allow list: if existing().status == 'published' || isBootstrappedOwner() || (isVerified() && existing().authorId == request.auth.uid);
+      allow create: if isValidId(articleId)
+        && isValidArticle(incoming())
+        && isAdmin()
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(articleId)
+        && isValidArticle(incoming())
+        && isAdmin()
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'slug', 'subtitle', 'excerpt', 'introduction', 'bodyHtml',
+            'coverImageUrl', 'coverImageAlt', 'coverImageCreditName', 'coverImageCreditUrl',
+            'coverImageUnsplashUrl', 'coverImageWidth', 'coverImageHeight', 'supportingImages',
+            'pinterestImageUrl', 'pinterestImageAlt', 'pinterestImageCreditName',
+            'pinterestImageCreditUrl', 'pinterestImageUnsplashUrl',
+            'pinterestTitle', 'pinterestDescription', 'pinterestKeywords', 'pinterestOverlayText',
+            'categorySlug', 'subcategorySlug', 'tags', 'focusKeyword', 'secondaryKeywords', 'relatedTopics',
+            'authorName', 'authorProfile', 'status', 'isFeatured', 'isEditorPick',
+            'readingTimeMinutes', 'seoTitle', 'seoDescription', 'canonicalUrl',
+            'ogTitle', 'ogDescription', 'ogImage', 'quickAnswer', 'keyTakeaways', 'faqItems',
+            'sourceReferences', 'relatedArticleSlugs', 'relatedResourceSlugs', 'affiliateIds', 'schemaType',
+            'searchIntent', 'researchSummary', 'outlinePlan', 'editorialReviewNotes',
+            'aiAssistedDraft', 'showAdPlacements', 'flaggedBrokenUrls', 'manuallyVerifiedUrls', 'lastUrlCheckAt',
+            'unsplashSearchTerms', 'publishedAt', 'updatedAt'
+          ])
+        );
+      allow delete: if isValidId(articleId) && isAdmin();
+    }
+
+    // Categories: Publicly readable; admin-only writes
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId);
+      allow list: if true;
+      allow create: if isValidId(categoryId)
+        && isValidCategory(incoming())
+        && isAdmin()
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(categoryId)
+        && isValidCategory(incoming())
+        && isAdmin()
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'slug', 'description', 'parentId', 'parentSlug', 'sortOrder', 'isFeatured', 'updatedAt'
+        ]);
+      allow delete: if isValidId(categoryId) && isAdmin();
+    }
+
+    // Tags: Publicly readable; admin-only writes
+    match /tags/{tagId} {
+      allow get: if isValidId(tagId);
+      allow list: if true;
+      allow create: if isValidId(tagId)
+        && isValidTag(incoming())
+        && isAdmin()
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(tagId)
+        && isValidTag(incoming())
+        && isAdmin()
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'slug']);
+      allow delete: if isValidId(tagId) && isAdmin();
+    }
+
+    // Resources: Public only reads published; admins manage all
+    match /resources/{resourceId} {
+      allow get: if isValidId(resourceId) && (existing().status == 'published' || isAdmin());
+      allow list: if existing().status == 'published' || isBootstrappedOwner();
+      allow create: if isValidId(resourceId)
+        && isValidResource(incoming())
+        && isAdmin()
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(resourceId)
+        && isValidResource(incoming())
+        && isAdmin()
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'slug', 'summary', 'descriptionHtml', 'categorySlug', 'subcategorySlug',
+          'resourceType', 'pricingTier', 'licenseSummary', 'externalUrl', 'affiliateId',
+          'tags', 'relatedArticleSlugs', 'coverImageUrl', 'coverImageAlt',
+          'coverImageCreditName', 'coverImageCreditUrl', 'coverImageUnsplashUrl',
+          'seoTitle', 'seoDescription', 'status', 'isFeatured', 'updatedAt'
+        ]);
+      allow delete: if isValidId(resourceId) && isAdmin();
+    }
+
+    // Affiliate Links: Admin-only (contains internal partner notes; never publicly readable)
+    match /affiliateLinks/{linkId} {
+      allow get: if isValidId(linkId) && isAdmin();
+      allow list: if isBootstrappedOwner();
+      allow create: if isValidId(linkId)
+        && isValidAffiliateLink(incoming())
+        && isAdmin()
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(linkId)
+        && isValidAffiliateLink(incoming())
+        && isAdmin()
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'platform', 'merchantName', 'productName', 'productCategory', 'standardUrl',
+          'affiliateUrl', 'description', 'ctaText', 'placement', 'disclosureText',
+          'approvalStatus', 'lastVerifiedDate', 'notes', 'updatedAt'
+        ]);
+      allow delete: if isValidId(linkId) && isAdmin();
+    }
+
+    // Authors: Publicly readable bios; admin-only writes
+    match /authors/{authorId} {
+      allow get: if isValidId(authorId);
+      allow list: if true;
+      allow create: if isValidId(authorId)
+        && isValidAuthor(incoming())
+        && isAdmin()
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(authorId)
+        && isValidAuthor(incoming())
+        && isAdmin()
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'role', 'bio', 'avatarUrl', 'updatedAt']);
+      allow delete: if isValidId(authorId) && isAdmin();
+    }
+
+    // Site Settings: Publicly readable; admin-only writes
+    match /siteSettings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if true;
+      allow create: if isValidId(settingId)
+        && isValidSiteSettings(incoming())
+        && isAdmin()
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(settingId)
+        && isValidSiteSettings(incoming())
+        && isAdmin()
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'brandName', 'tagline', 'description', 'accentColor', 'editorialEmail',
+          'heroHeadline', 'heroSubheadline', 'adsEnabled', 'adInContentEnabled',
+          'adLowerArticleEnabled', 'adDesktopRailEnabled', 'adgetPromoEnabled',
+          'adgetPromoUrl', 'adgetPromoHeadline', 'adgetPromoDescription',
+          'adNetworkLabel', 'canonicalBaseUrl', 'seoTitleSuffix', 'defaultOgImageUrl',
+          'googleSiteVerification', 'gaMeasurementId', 'analyticsConsentRequired',
+          'robotsExtraRules', 'updatedAt'
+        ]);
+      allow delete: if isValidId(settingId) && isAdmin();
+    }
+
+    // Admin Users: Strictly isolated; user can read ONLY own doc to check authorization; admins manage
+    match /adminUsers/{uid} {
+      allow get: if isValidId(uid) && isVerified() && (request.auth.uid == uid || isAdmin());
+      allow list: if isBootstrappedOwner();
+      allow create: if isValidId(uid)
+        && isValidAdminUser(incoming(), uid)
+        && isAdmin()
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(uid)
+        && isValidAdminUser(incoming(), uid)
+        && isAdmin()
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'role', 'displayName', 'active']);
+      allow delete: if isValidId(uid) && isAdmin() && uid != request.auth.uid;
+    }
+
+    // Media: Approved article-linked Unsplash assets are readable; pending/rejected and writes are admin-only
+    match /media/{mediaId} {
+      allow get: if isValidId(mediaId) && (existing().approvalStatus == 'approved' || isAdmin());
+      allow list: if existing().approvalStatus == 'approved' || isBootstrappedOwner() || (isVerified() && existing().createdBy == request.auth.uid);
+      allow create: if isValidId(mediaId)
+        && isValidMedia(incoming())
+        && isAdmin()
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(mediaId)
+        && isValidMedia(incoming())
+        && isAdmin()
+        && incoming().createdBy == existing().createdBy
+        && incoming().articleId == existing().articleId
+        && incoming().unsplashPhotoId == existing().unsplashPhotoId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'slot', 'imageUrl', 'altText', 'approvalStatus', 'downloadTriggered', 'updatedAt'
+        ]);
+      allow delete: if isValidId(mediaId) && isAdmin();
+    }
+
+    // Redirects: Publicly readable active rules; admin-only writes
+    match /redirects/{redirectId} {
+      allow get: if isValidId(redirectId) && (existing().active == true || isAdmin());
+      allow list: if existing().active == true || isBootstrappedOwner();
+      allow create: if isValidId(redirectId)
+        && isValidRedirect(incoming())
+        && isAdmin()
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(redirectId)
+        && isValidRedirect(incoming())
+        && isAdmin()
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['fromPath', 'toPath', 'statusCode', 'active']);
+      allow delete: if isValidId(redirectId) && isAdmin();
+    }
+  }
+}

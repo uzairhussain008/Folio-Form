@@ -1,0 +1,6 @@
+{
+  "name": "Folio & Form",
+  "description": "An independent creative design and resource editorial publication for graphic designers, freelancers, brand builders, and digital artists.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

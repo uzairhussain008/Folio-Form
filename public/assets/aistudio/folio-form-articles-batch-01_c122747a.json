@@ -1,0 +1,158 @@
+{
+  "schemaVersion": "1.0",
+  "note": "Bulk import file. Map fields by name to the existing article fields. Import every article with status 'review'. Never publish automatically.",
+  "articles": [
+    {
+      "title": "25 Beautiful Free Fonts for Creative Projects",
+      "slug": "25-beautiful-free-fonts-for-creative-projects",
+      "mainCategorySlug": "free-resources",
+      "subcategorySlug": "free-fonts",
+      "shortDescription": "25 free Google Fonts for logos, posters, websites and social graphics, grouped by style with pairing ideas and licensing basics.",
+      "introduction": "Choosing a font can slow a project down. This list gives you 25 free fonts from Google Fonts, grouped by style, with the kind of project each one suits, a font to pair it with, and the limits to watch for.",
+      "quickAnswer": "If you want a safe starting point, pair a headline font such as Playfair Display or DM Serif Display with a clean body font such as Inter or DM Sans. All 25 fonts here are on Google Fonts, which states that its fonts are free and can be used commercially, including in logos. Always read the license on the font’s page before you use it.",
+      "keyTakeaways": [
+        "All 25 fonts are on Google Fonts, which says its fonts are open source, free and can be used commercially.",
+        "Most layouts need only two fonts: one with personality for headlines and one calm font for body text.",
+        "Display and handwritten fonts work best for short text at large sizes.",
+        "Check each font’s license on its page, especially if you distribute font files inside a product."
+      ],
+      "contentHtml": "<h2 id=\"how-to-choose\">How to choose a free font for a creative project</h2>\n<p>Start with the job the font has to do. A headline font and a body font have very different requirements, so most good layouts use two fonts: one with personality and one that stays out of the way.</p>\n<ul><li><strong>Match the mood.</strong> Serifs feel editorial and established, geometric sans-serifs feel modern and friendly, and handwritten fonts feel personal.</li><li><strong>Check legibility.</strong> Test the font at the real size, on a phone screen and in print if needed.</li><li><strong>Limit the mix.</strong> Two fonts are usually enough, and three is the practical ceiling.</li><li><strong>Check the license.</strong> Open the font’s page and read the license before using it in a product you sell or distribute.</li></ul>\n<h2 id=\"elegant-serif-fonts\">Elegant serif fonts (7)</h2>\n<p>Serifs bring warmth, authority and a hand-crafted feel. Use them for headlines, editorial layouts, invitations and brands that want to feel established rather than techy.</p>\n<h3>1. Playfair Display</h3>\n<p>A high-contrast serif with delicate hairlines and heavy main strokes, which gives headlines a dramatic, fashion-magazine look.</p>\n<ul><li><strong>Best for:</strong> Editorial headlines, boutique and wedding branding, quote graphics.</li><li><strong>Pairs well with:</strong> Inter or DM Sans for body text.</li><li><strong>Watch out for:</strong> The hairlines get thin at small sizes, so keep it for large text.</li></ul>\n<p><a href=\"https://fonts.google.com/specimen/Playfair+Display\" rel=\"noopener noreferrer\" target=\"_blank\">View Playfair Display on Google Fonts</a></p>\n<h3>2. Lora</h3>\n<p>A well-balanced contemporary serif with calligraphic curves that stays comfortable over long paragraphs.</p>\n<ul><li><strong>Best for:</strong> Blog and article body text, e-books, newsletters, brand copy.</li><li><strong>Pairs well with:</strong> Montserrat for headings.</li><li><strong>Watch out for:</strong> It is a text face first, so it will not give you much drama in a headline.</li></ul>\n<p><a href=\"https://fonts.google.com/specimen/Lora\" rel=\"noopener noreferrer\" target=\"_blank\">View Lora on Google Fonts</a></p>\n<h3>3. Cormorant Garamond</h3>\n<p>A refined, light Garamond-style serif with an elegant, slightly old-world personality.</p>\n<ul><li><strong>Best for:</strong> Luxury packaging, invitations, large editorial headlines.</li><li><strong>Pairs well with:</strong> Work Sans for supporting text.</li><li><strong>Watch out for:</strong> Fine details disappear at small sizes, so avoid it for captions.</li></ul>\n<p><a href=\"https://fonts.google.com/specimen/Cormorant+Garamond\" rel=\"noopener noreferrer\" target=\"_blank\">View Cormorant Garamond on Google Fonts</a></p>\n<h3>4. DM Serif Display</h3>\n<p>A sturdy, friendly display serif with strong, rounded shapes that holds up well in logos and posters.</p>\n<ul><li><strong>Best for:</strong> Wordmarks, menus, posters, social media headlines.</li><li><strong>Pairs well with:</strong> DM Sans, its natural companion.</li><li><strong>Watch out for:</strong> It is made for display sizes, not paragraphs.</li></ul>\n<p><a href=\"https://fonts.google.com/specimen/DM+Serif+Display\" rel=\"noopener noreferrer\" target=\"_blank\">View DM Serif Display on Google Fonts</a></p>\n<h3>5. Fraunces</h3>\n<p>An expressive old-style serif with a warm, slightly quirky character that makes a brand feel handmade.</p>\n<ul><li><strong>Best for:</strong> Food, lifestyle and independent brands, big editorial headlines.</li><li><strong>Pairs well with:</strong> Hanken Grotesk for body text.</li><li><strong>Watch out for:</strong> Its personality is strong, so use it in one place per layout.</li></ul>\n<p><a href=\"https://fonts.google.com/specimen/Fraunces\" rel=\"noopener noreferrer\" target=\"_blank\">View Fraunces on Google Fonts</a></p>\n<h3>6. Instrument Serif</h3>\n<p>A condensed, elegant display serif that suits contemporary editorial and portfolio design.</p>\n<ul><li><strong>Best for:</strong> Large headlines, portfolio sites, magazine-style layouts.</li><li><strong>Pairs well with:</strong> Space Grotesk or Inter for contrast.</li><li><strong>Watch out for:</strong> It ships in only a few styles, so build hierarchy with size and spacing instead of weight.</li></ul>\n<p><a href=\"https://fonts.google.com/specimen/Instrument+Serif\" rel=\"noopener noreferrer\" target=\"_blank\">View Instrument Serif on Google Fonts</a></p>\n<h3>7. Libre Baskerville</h3>\n<p>A classic Baskerville-inspired serif tuned for comfortable reading on screens.</p>\n<ul><li><strong>Best for:</strong> Long-form articles, book-style layouts, traditional brands.</li><li><strong>Pairs well with:</strong> Josefin Sans for headings.</li><li><strong>Watch out for:</strong> It can feel formal, so it is not the first choice for playful brands.</li></ul>\n<p><a href=\"https://fonts.google.com/specimen/Libre+Baskerville\" rel=\"noopener noreferrer\" target=\"_blank\">View Libre Baskerville on Google Fonts</a></p>\n<h2 id=\"clean-sans-serif-fonts\">Clean sans-serif fonts (8)</h2>\n<p>Sans-serifs are the workhorses of creative projects. They keep websites, presentations and social graphics readable, and they let a more expressive font take the spotlight.</p>\n<h3>8. Inter</h3>\n<p>A neutral, highly legible sans-serif designed for screens, which makes it a safe default for interfaces and body text.</p>\n<ul><li><strong>Best for:</strong> Websites, dashboards, presentations, captions.</li><li><strong>Pairs well with:</strong> Playfair Display or Instrument Serif for headlines.</li><li><strong>Watch out for:</strong> It is neutral by design, so it will not add personality on its own.</li></ul>\n<p><a href=\"https://fonts.google.com/specimen/Inter\" rel=\"noopener noreferrer\" target=\"_blank\">View Inter on Google Fonts</a></p>\n<h3>9. DM Sans</h3>\n<p>A friendly geometric sans-serif with low contrast and clean shapes that works across many brand tones.</p>\n<ul><li><strong>Best for:</strong> Brand websites, social posts, decks, product pages.</li><li><strong>Pairs well with:</strong> DM Serif Display.</li><li><strong>Watch out for:</strong> Geometric sans-serifs can look generic if you use default settings everywhere.</li></ul>\n<p><a href=\"https://fonts.google.com/specimen/DM+Sans\" rel=\"noopener noreferrer\" target=\"_blank\">View DM Sans on Google Fonts</a></p>\n<h3>10. Poppins</h3>\n<p>A geometric sans-serif with round, open letterforms and a wide range of weights.</p>\n<ul><li><strong>Best for:</strong> Social media graphics, startup and small-business branding, buttons and headings.</li><li><strong>Pairs well with:</strong> Lora for longer text.</li><li><strong>Watch out for:</strong> It is very widely used, so it may not make a brand feel distinctive.</li></ul>\n<p><a href=\"https://fonts.google.com/specimen/Poppins\" rel=\"noopener noreferrer\" target=\"_blank\">View Poppins on Google Fonts</a></p>\n<h3>11. Montserrat</h3>\n<p>A wide, urban geometric sans-serif that gives headings a confident, modern presence.</p>\n<ul><li><strong>Best for:</strong> Headings, logos, posters, event graphics.</li><li><strong>Pairs well with:</strong> Lora or Merriweather for body text.</li><li><strong>Watch out for:</strong> Its wide letters take more horizontal space, so check long headings on mobile.</li></ul>\n<p><a href=\"https://fonts.google.com/specimen/Montserrat\" rel=\"noopener noreferrer\" target=\"_blank\">View Montserrat on Google Fonts</a></p>\n<h3>12. Work Sans</h3>\n<p>A practical sans-serif designed to work in both text and headings, with a slightly grotesque character.</p>\n<ul><li><strong>Best for:</strong> Presentations, reports, portfolio sites.</li><li><strong>Pairs well with:</strong> Cormorant Garamond.</li><li><strong>Watch out for:</strong> It is understated, so pair it with something expressive for headlines.</li></ul>\n<p><a href=\"https://fonts.google.com/specimen/Work+Sans\" rel=\"noopener noreferrer\" target=\"_blank\">View Work Sans on Google Fonts</a></p>\n<h3>13. Hanken Grotesk</h3>\n<p>A warm, neutral grotesque that reads well in body copy and feels contemporary without being cold.</p>\n<ul><li><strong>Best for:</strong> Blogs, brand systems, editorial body text.</li><li><strong>Pairs well with:</strong> Fraunces or Playfair Display.</li><li><strong>Watch out for:</strong> Check the available weights before you commit to a type scale.</li></ul>\n<p><a href=\"https://fonts.google.com/specimen/Hanken+Grotesk\" rel=\"noopener noreferrer\" target=\"_blank\">View Hanken Grotesk on Google Fonts</a></p>\n<h3>14. Space Grotesk</h3>\n<p>A geometric grotesque with a slightly quirky, technical personality.</p>\n<ul><li><strong>Best for:</strong> Creative portfolios, tech-leaning brands, posters.</li><li><strong>Pairs well with:</strong> Instrument Serif.</li><li><strong>Watch out for:</strong> Its quirks stand out in large sizes, so test it in long paragraphs before using it for body text.</li></ul>\n<p><a href=\"https://fonts.google.com/specimen/Space+Grotesk\" rel=\"noopener noreferrer\" target=\"_blank\">View Space Grotesk on Google Fonts</a></p>\n<h3>15. Josefin Sans</h3>\n<p>A geometric sans-serif with a vintage, elegant feel and a small x-height.</p>\n<ul><li><strong>Best for:</strong> Fashion and lifestyle headings, invitations, minimalist branding.</li><li><strong>Pairs well with:</strong> Libre Baskerville.</li><li><strong>Watch out for:</strong> The small x-height can hurt readability in small body text.</li></ul>\n<p><a href=\"https://fonts.google.com/specimen/Josefin+Sans\" rel=\"noopener noreferrer\" target=\"_blank\">View Josefin Sans on Google Fonts</a></p>\n<h2 id=\"bold-display-fonts\">Bold display fonts (5)</h2>\n<p>Display fonts are made to be seen at large sizes. Use them sparingly for posters, thumbnails, packaging and headlines, and keep supporting text simple.</p>\n<h3>16. Bebas Neue</h3>\n<p>A tall, condensed all-caps typeface with a strong poster and film-title feel.</p>\n<ul><li><strong>Best for:</strong> Posters, banners, event titles, bold wordmarks.</li><li><strong>Pairs well with:</strong> Inter or Work Sans.</li><li><strong>Watch out for:</strong> It is capital letters only, so long phrases get tiring to read.</li></ul>\n<p><a href=\"https://fonts.google.com/specimen/Bebas+Neue\" rel=\"noopener noreferrer\" target=\"_blank\">View Bebas Neue on Google Fonts</a></p>\n<h3>17. Abril Fatface</h3>\n<p>A heavy, high-contrast Didone-style display face that suits dramatic headlines.</p>\n<ul><li><strong>Best for:</strong> Magazine-style headlines, food and beverage packaging, announcements.</li><li><strong>Pairs well with:</strong> Lora or DM Sans.</li><li><strong>Watch out for:</strong> Use it large; the thin strokes break down at small sizes.</li></ul>\n<p><a href=\"https://fonts.google.com/specimen/Abril+Fatface\" rel=\"noopener noreferrer\" target=\"_blank\">View Abril Fatface on Google Fonts</a></p>\n<h3>18. Anton</h3>\n<p>A heavy condensed sans-serif that delivers impact in very little space.</p>\n<ul><li><strong>Best for:</strong> Thumbnails, banners, short punchy headlines.</li><li><strong>Pairs well with:</strong> Inter or Poppins.</li><li><strong>Watch out for:</strong> It is not suitable for paragraphs or small text.</li></ul>\n<p><a href=\"https://fonts.google.com/specimen/Anton\" rel=\"noopener noreferrer\" target=\"_blank\">View Anton on Google Fonts</a></p>\n<h3>19. Archivo Black</h3>\n<p>A heavy grotesque with a solid, confident look that works well for bold wordmarks.</p>\n<ul><li><strong>Best for:</strong> Merch graphics, logos, bold headings.</li><li><strong>Pairs well with:</strong> Inter.</li><li><strong>Watch out for:</strong> Its weight is heavy, so give it generous spacing.</li></ul>\n<p><a href=\"https://fonts.google.com/specimen/Archivo+Black\" rel=\"noopener noreferrer\" target=\"_blank\">View Archivo Black on Google Fonts</a></p>\n<h3>20. Syne</h3>\n<p>A distinctive, experimental family with a bold, creative-studio attitude.</p>\n<ul><li><strong>Best for:</strong> Portfolio sites, art and culture branding, event posters.</li><li><strong>Pairs well with:</strong> Inter or DM Sans.</li><li><strong>Watch out for:</strong> It is deliberately unusual, so test it with your real headline text.</li></ul>\n<p><a href=\"https://fonts.google.com/specimen/Syne\" rel=\"noopener noreferrer\" target=\"_blank\">View Syne on Google Fonts</a></p>\n<h2 id=\"handwritten-and-script-fonts\">Handwritten and script fonts (5)</h2>\n<p>Handwritten fonts add personality and a human touch, which is exactly why they pair well with hand-drawn logos and crafty brands. Use them for short phrases, not for long reading.</p>\n<h3>21. Pacifico</h3>\n<p>A casual, retro brush script with a friendly, surf-shop feel.</p>\n<ul><li><strong>Best for:</strong> Cafés, casual logos, social media accents.</li><li><strong>Pairs well with:</strong> Montserrat or Work Sans.</li><li><strong>Watch out for:</strong> It is a very recognisable style, so it can make a brand look dated if overused.</li></ul>\n<p><a href=\"https://fonts.google.com/specimen/Pacifico\" rel=\"noopener noreferrer\" target=\"_blank\">View Pacifico on Google Fonts</a></p>\n<h3>22. Caveat</h3>\n<p>A natural, quick handwriting style that feels like a note written on the spot.</p>\n<ul><li><strong>Best for:</strong> Annotations, quotes, packaging labels, personal touches.</li><li><strong>Pairs well with:</strong> Lora or Inter.</li><li><strong>Watch out for:</strong> Keep it short; long lines of handwriting are tiring to read.</li></ul>\n<p><a href=\"https://fonts.google.com/specimen/Caveat\" rel=\"noopener noreferrer\" target=\"_blank\">View Caveat on Google Fonts</a></p>\n<h3>23. Dancing Script</h3>\n<p>A lively, flowing casual script that is easier to read than many formal scripts.</p>\n<ul><li><strong>Best for:</strong> Invitations, greeting cards, small business names.</li><li><strong>Pairs well with:</strong> Josefin Sans or Lora.</li><li><strong>Watch out for:</strong> Avoid setting it in all caps, which hurts the letterforms and readability.</li></ul>\n<p><a href=\"https://fonts.google.com/specimen/Dancing+Script\" rel=\"noopener noreferrer\" target=\"_blank\">View Dancing Script on Google Fonts</a></p>\n<h3>24. Amatic SC</h3>\n<p>A thin, hand-drawn, condensed lettering style that suits a sketchbook or chalkboard look.</p>\n<ul><li><strong>Best for:</strong> Menus, chalkboard-style signs, hand-drawn brand elements.</li><li><strong>Pairs well with:</strong> Josefin Sans.</li><li><strong>Watch out for:</strong> The strokes are thin, so give it size and contrast.</li></ul>\n<p><a href=\"https://fonts.google.com/specimen/Amatic+SC\" rel=\"noopener noreferrer\" target=\"_blank\">View Amatic SC on Google Fonts</a></p>\n<h3>25. Permanent Marker</h3>\n<p>A bold, marker-pen style that reads as quick, informal and energetic.</p>\n<ul><li><strong>Best for:</strong> Stickers, posters, DIY and street-style graphics.</li><li><strong>Pairs well with:</strong> Inter.</li><li><strong>Watch out for:</strong> It is for short bursts only, never for body copy.</li></ul>\n<p><a href=\"https://fonts.google.com/specimen/Permanent+Marker\" rel=\"noopener noreferrer\" target=\"_blank\">View Permanent Marker on Google Fonts</a></p>\n<h2 id=\"editors-picks\">Editor’s picks: three places to start</h2>\n<p>If 25 options feels like too many, start here. These are editorial recommendations based on how versatile each font is, not the result of formal testing.</p>\n<ul><li><strong>Best all-rounder for body text: Inter.</strong> It is neutral and very legible, so it disappears behind your content on websites, decks and captions.</li><li><strong>Best for elegant headlines: Playfair Display.</strong> The strong contrast gives a headline instant character, as long as you keep it large.</li><li><strong>Best for a friendly brand voice: DM Serif Display with DM Sans.</strong> The pair share a design approach, so the combination feels consistent without extra effort.</li></ul>\n<h3>A ten-minute way to choose</h3>\n<p>Take a real headline from your own project and set it in three fonts from different groups at the same size. Shrink the preview to phone size and keep the one that is still easy to read. This simple test narrows a list like this faster than scrolling through specimens.</p>\n<h2 id=\"font-pairings\">Four font pairings to try</h2>\n<p>These are starting points based on contrast: one expressive font for headlines and one calm font for reading. Test each pairing with your own text before committing.</p>\n<ul><li><strong>Playfair Display + Inter:</strong> an elegant editorial headline with a clean, neutral body.</li><li><strong>DM Serif Display + DM Sans:</strong> a friendly, rounded brand voice from one design-minded pairing.</li><li><strong>Instrument Serif + Space Grotesk:</strong> a modern portfolio look with a slightly technical edge.</li><li><strong>Lora + Montserrat:</strong> a classic reading-friendly serif body under a confident geometric heading.</li></ul>\n<h2 id=\"free-font-licensing\">Free font licensing: what to check</h2>\n<p>Every font above is on Google Fonts. Google states that all of its fonts are open source and free, and that they can be used commercially, including in logos, print, websites and apps. The most common license is the SIL Open Font License, and some fonts use the Apache license or the Ubuntu Font License.</p>\n<ul><li>Open the font’s page and read the license it lists.</li><li>If you plan to include font files inside a product you distribute, read the redistribution conditions in that license.</li><li>Keep a note of the font name and license for client projects.</li></ul>\n<h2 id=\"when-a-free-font-isnt-enough\">When a free font isn’t enough</h2>\n<p>Free fonts cover most projects, but some brand work needs a more distinctive typeface or a wider choice of weights and styles. In that case a font subscription or a premium library can save time. Compare the license terms carefully before using any font in client work.</p>",
+      "authorName": "Folio & Form Editorial",
+      "authorProfile": "Folio & Form is an independent publication for graphic designers, freelancers and creators, publishing design inspiration, free and premium resources, tool recommendations and tutorials.",
+      "publicationDate": null,
+      "lastUpdatedDate": "2026-11-20",
+      "estimatedReadingTimeMinutes": 9,
+      "focusKeyword": "free fonts for creative projects",
+      "secondaryKeywords": [
+        "free google fonts",
+        "free fonts for commercial use",
+        "best free fonts for designers",
+        "free fonts for logos",
+        "free font pairings"
+      ],
+      "relatedTopics": [
+        "font pairing",
+        "typography basics",
+        "font licensing"
+      ],
+      "tags": [
+        "free fonts",
+        "google fonts",
+        "typography",
+        "font pairing",
+        "branding"
+      ],
+      "seoTitle": "25 Free Fonts for Creative Projects (Commercial Use)",
+      "metaDescription": "25 free Google Fonts for logos, posters and websites, with pairing ideas, best uses and licensing basics. Pick the right font faster.",
+      "canonicalUrl": "",
+      "openGraphTitle": "25 Beautiful Free Fonts for Creative Projects",
+      "openGraphDescription": "A practical guide to 25 free Google Fonts, grouped by style, with pairings and licensing basics.",
+      "pinterest": {
+        "title": "25 Free Fonts for Logos, Posters & Websites",
+        "description": "Save this list of 25 free Google Fonts for creative projects. Serif, sans-serif, display and handwritten picks with pairing ideas and licensing basics.",
+        "keywords": [
+          "free fonts",
+          "google fonts",
+          "font pairing",
+          "typography inspiration",
+          "free fonts for logos",
+          "branding fonts"
+        ],
+        "overlayText": "25 free fonts for your next project"
+      },
+      "faq": [
+        {
+          "question": "Are Google Fonts free for commercial use?",
+          "answer": "Yes. Google states that all Google Fonts are open source and without cost, and that they can be used commercially. Usage and redistribution conditions are set by each font’s license, most commonly the SIL Open Font License."
+        },
+        {
+          "question": "Can I use Google Fonts in a logo?",
+          "answer": "Google’s FAQ says you can use Google Fonts within any logo. Read the license on the font’s page for the exact terms, and keep a record of the font and license for client work."
+        },
+        {
+          "question": "Can I use these fonts in print and on websites?",
+          "answer": "Yes. Google states that the fonts can be used on any surface, including print, websites and apps."
+        },
+        {
+          "question": "How do I use a Google Font in a design app?",
+          "answer": "Open the font’s page on Google Fonts, download the family, install the files on your computer and restart your design app. For a website, use the embed code that Google Fonts provides on the same page."
+        },
+        {
+          "question": "How many fonts should I use in one design?",
+          "answer": "Two is a good default: one expressive font for headlines and one clean font for body text. Add a third only if it has a clear job, such as a handwritten accent."
+        }
+      ],
+      "sourceReferences": [
+        {
+          "title": "Google Fonts FAQ",
+          "publisher": "Google",
+          "url": "https://developers.google.com/fonts/faq"
+        },
+        {
+          "title": "Licensing – Fonts Knowledge",
+          "publisher": "Google Fonts",
+          "url": "https://fonts.google.com/knowledge/glossary/licensing"
+        }
+      ],
+      "relatedArticleSlugs": [],
+      "affiliateRecommendations": [
+        {
+          "platform": "Envato",
+          "merchant": "Envato",
+          "productName": "Envato Elements",
+          "productCategory": "Fonts and design assets",
+          "standardProductUrl": "https://elements.envato.com",
+          "affiliateUrl": "",
+          "description": "A subscription library of fonts, templates and other design assets, useful when a project needs a wider choice of commercial typefaces.",
+          "ctaText": "Browse fonts on Envato Elements",
+          "placement": "section:when-a-free-font-isnt-enough",
+          "disclosure": "We may earn a commission if you buy through this link, at no extra cost to you.",
+          "approvalStatus": "pending",
+          "notes": "Add the real Envato affiliate URL, then approve. Keep hidden until then."
+        },
+        {
+          "platform": "Adobe",
+          "merchant": "Adobe",
+          "productName": "Adobe Creative Cloud",
+          "productCategory": "Design software",
+          "standardProductUrl": "https://fonts.adobe.com",
+          "affiliateUrl": "",
+          "description": "Adobe Fonts is a font library with fonts cleared for personal and commercial use, accessed with an Adobe account. Check current plan details on Adobe’s site before approving this card.",
+          "ctaText": "See Adobe Fonts and Creative Cloud",
+          "placement": "section:when-a-free-font-isnt-enough",
+          "disclosure": "We may earn a commission if you buy through this link, at no extra cost to you.",
+          "approvalStatus": "pending",
+          "notes": "Adobe pays on Creative Cloud plans, not on Adobe Fonts alone. Confirm the wording and the landing page URL before approving."
+        }
+      ],
+      "unsplashSearchTerms": {
+        "hero": [
+          "typography desk letterpress",
+          "type specimen creative desk"
+        ],
+        "supporting": [
+          "designer sketchbook lettering",
+          "poster typography wall",
+          "calligraphy pen paper",
+          "graphic designer workspace",
+          "printed type samples"
+        ],
+        "pinterest": [
+          "typography poster portrait",
+          "lettering sketch notebook"
+        ]
+      },
+      "imageNotes": "Stock photos only show general typography and design workspaces. Do not caption any photo as showing a specific font listed in the article.",
+      "schemaType": "BlogPosting",
+      "featured": false,
+      "status": "review",
+      "adminNotes": [
+        "authorName is an organization byline. Replace it with a real person's name and short bio if you prefer a personal byline.",
+        "The Editor's picks section is editorial opinion, not test results. Edit it if you disagree with any pick.",
+        "Verify every Google Fonts link and every source URL returns HTTP 200 before publishing.",
+        "Do not publish with an empty affiliateUrl; the recommendation must stay hidden until a real approved link exists.",
+        "relatedArticleSlugs is empty on purpose. Add slugs once the related articles exist."
+      ]
+    }
+  ]
+}
