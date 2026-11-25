@@ -47,6 +47,7 @@ import {
   publishSelectedArticlesViaApi,
   saveTagToFirestore,
   seedInitialLaunchDraftsToFirestore,
+  triggerSiteDeployViaApi,
   updateArticleStatusInFirestore,
   verifyCurrentUserAdminAccess,
 } from '../lib/firestoreAdminActions.ts';
@@ -131,6 +132,8 @@ export function AdminDashboardPage({
   const [autoApproveReports, setAutoApproveReports] = useState<AutoApproveArticleReport[] | null>(
     null,
   );
+  const [hasDeployHook, setHasDeployHook] = useState(false);
+  const [deployingSite, setDeployingSite] = useState(false);
 
   const loadAdminWorkspaceData = useCallback(async () => {
     setLoadingData(true);
@@ -161,6 +164,7 @@ export function AdminDashboardPage({
       setAuthError('');
       if (!user) {
         setAdminState('denied');
+        setHasDeployHook(false);
         setArticles([]);
         setCategories([]);
         setResources([]);
@@ -175,9 +179,11 @@ export function AdminDashboardPage({
         const result = await verifyCurrentUserAdminAccess();
         if (result.isAdmin) {
           setAdminState('authorized');
+          setHasDeployHook(Boolean(result.hasDeployHook));
           await loadAdminWorkspaceData();
         } else {
           setAdminState('denied');
+          setHasDeployHook(false);
           setAuthError(result.reason || 'Access denied: account is not authorized.');
         }
       } catch (err) {
@@ -359,6 +365,20 @@ export function AdminDashboardPage({
     }
   };
 
+  const handlePublishSiteDeploy = async () => {
+    setDeployingSite(true);
+    setAdminBannerMsg('');
+    setAdminErrorMsg('');
+    try {
+      const result = await triggerSiteDeployViaApi();
+      setAdminBannerMsg(result.message);
+    } catch (err) {
+      setAdminErrorMsg(err instanceof Error ? err.message : 'Publish site failed.');
+    } finally {
+      setDeployingSite(false);
+    }
+  };
+
   // Gate: loading / unauthenticated / unauthorized
   if (!authReady || !authUser || adminState !== 'authorized') {
     return (
@@ -521,14 +541,27 @@ export function AdminDashboardPage({
             <span aria-hidden="true">/</span>
             <span className="font-semibold text-[#1A1917]">{activeNav.label}</span>
           </div>
-          <button
-            type="button"
-            onClick={() => onNavigate('/admin/articles/new')}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-[#1B3B6F] text-[#FBF9F5] hover:bg-[#132A52] whitespace-nowrap shrink-0"
-          >
-            <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-            New Article
-          </button>
+          <div className="flex items-center gap-2.5 shrink-0">
+            {hasDeployHook && (
+              <button
+                type="button"
+                disabled={deployingSite}
+                onClick={handlePublishSiteDeploy}
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold border border-[#1A1917] bg-[#FFFFFF] text-[#1A1917] hover:bg-[#F2EEE6] disabled:opacity-50 whitespace-nowrap shrink-0"
+              >
+                <Globe className="w-3.5 h-3.5" aria-hidden="true" />
+                {deployingSite ? 'Publishing site…' : 'Publish site'}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => onNavigate('/admin/articles/new')}
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-[#1B3B6F] text-[#FBF9F5] hover:bg-[#132A52] whitespace-nowrap shrink-0"
+            >
+              <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+              New Article
+            </button>
+          </div>
         </header>
 
         <main className="p-6 sm:p-10 max-w-6xl space-y-8">

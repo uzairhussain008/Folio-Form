@@ -67,6 +67,7 @@ import {
 } from './src/lib/seo.ts';
 import { buildJsonLdGraphForRoute } from './src/lib/schema.ts';
 import { escapeAttr, isSafeUrl } from './src/lib/sanitize.ts';
+import { isSafePublicHttpsUrl } from './src/lib/bulkImport.ts';
 import { App } from './src/App.tsx';
 
 dotenv.config();
@@ -400,6 +401,12 @@ async function startServer() {
     res.json(payload);
   });
 
+  function getSafeSiteDeployHookUrl(): string | null {
+    const raw = (process.env.SITE_DEPLOY_HOOK_URL || '').trim();
+    if (!raw || !isSafePublicHttpsUrl(raw)) return null;
+    return raw;
+  }
+
   // Server-side admin verification using Admin SDK verifyIdToken + ADMIN_EMAIL / adminUsers
   app.post('/api/admin/session', async (req, res) => {
     const authResult = await authorizeAdminRequest(req);
@@ -414,7 +421,65 @@ async function startServer() {
       isAdmin: true,
       role: authResult.role,
       bootstrapOwner: authResult.bootstrapOwner,
+      hasDeployHook: Boolean(getSafeSiteDeployHookUrl()),
     });
+  });
+
+  // Admin-only static site deploy hook trigger (calls server-only SITE_DEPLOY_HOOK_URL)
+  app.post('/api/admin/deploy-site', async (req, res) => {
+    const authResult = await authorizeAdminRequest(req);
+    if (!authResult.ok) {
+      return res.status(authResult.status).json({ error: authResult.error });
+    }
+
+    const hookUrl = getSafeSiteDeployHookUrl();
+    if (!hookUrl) {
+      return res.status(503).json({
+        error: 'SITE_DEPLOY_HOOK_URL is not configured or is not a valid public HTTPS URL.',
+      });
+    }
+
+    try {
+      const resp = await fetch(hookUrl, {
+        method: 'POST',
+        signal: AbortSignal.timeout(15000),
+      });
+      const text = await resp.text().catch(() => '');
+      let deployId = '';
+      try {
+        const parsed = JSON.parse(text) as {
+          success?: boolean;
+          result?: { id?: string };
+          id?: string;
+        };
+        deployId = String(parsed?.result?.id || parsed?.id || '');
+      } catch {
+        // Plain text or empty body
+      }
+
+      if (!resp.ok) {
+        return res.status(502).json({
+          ok: false,
+          status: resp.status,
+          error: `Deploy hook returned HTTP ${resp.status}.`,
+        });
+      }
+
+      return res.json({
+        ok: true,
+        status: resp.status,
+        message: deployId
+          ? `Static site rebuild triggered (HTTP ${resp.status}, deploy ID ${deployId}).`
+          : `Static site rebuild triggered (HTTP ${resp.status}).`,
+      });
+    } catch (err) {
+      return res.status(502).json({
+        ok: false,
+        status: 502,
+        error:
+          err instanceof Error ? `Deploy hook request failed: ${err.message}` : 'Deploy hook request failed.',
+      });
+    }
   });
 
   // Admin-only Unsplash search (server-side UNSPLASH_ACCESS_KEY + 20-min cache + rate-limit handling)

@@ -20,6 +20,7 @@ export function ArticleEntryCard({
         month: 'short',
         day: 'numeric',
         year: 'numeric',
+        timeZone: 'UTC',
       })
     : 'Draft';
 
@@ -117,19 +118,20 @@ export function ArticleEntryCard({
 
   return (
     <article className="group flex flex-col">
-      <a href={href} onClick={handleClick} className="block mb-4">
-        <EditorialPlate
-          src={article.coverImageUrl}
-          alt={article.coverImageAlt || article.title}
-          aspectClass="aspect-[4/3]"
-          aspectRatio="4:3"
-          width={article.coverImageWidth}
-          height={article.coverImageHeight}
-          creditName={article.coverImageCreditName}
-          creditUrl={article.coverImageCreditUrl}
-          unsplashUrl={article.coverImageUnsplashUrl}
-        />
-      </a>
+      <EditorialPlate
+        src={article.coverImageUrl}
+        alt={article.coverImageAlt || article.title}
+        aspectClass="aspect-[4/3]"
+        aspectRatio="4:3"
+        width={article.coverImageWidth}
+        height={article.coverImageHeight}
+        creditName={article.coverImageCreditName}
+        creditUrl={article.coverImageCreditUrl}
+        unsplashUrl={article.coverImageUnsplashUrl}
+        href={href}
+        onNavigate={onNavigate}
+        wrapperClassName="mb-4"
+      />
       <div className="flex flex-wrap items-center gap-2 text-xs text-[#625D56] mb-2">
         <span className="uppercase tracking-wider font-medium text-[#1B3B6F]">
           {article.categorySlug.replace(/-/g, ' ')}

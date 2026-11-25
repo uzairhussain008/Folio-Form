@@ -7,6 +7,7 @@ import { PaginationBar } from '../components/PaginationBar.tsx';
 interface ResourcesListPageProps {
   payload: PublicSitePayload;
   currentPage?: number;
+  paginationMode?: 'query' | 'path';
   onNavigate: (path: string) => void;
 }
 
@@ -23,6 +24,7 @@ const RESOURCE_DEPARTMENTS: Array<{ slug: 'all' | ResourceCategorySlug; label: s
 export function ResourcesListPage({
   payload,
   currentPage = 1,
+  paginationMode = 'query',
   onNavigate,
 }: ResourcesListPageProps) {
   const [tierFilter, setTierFilter] = useState<'all' | 'free' | 'premium'>('all');
@@ -169,21 +171,18 @@ export function ResourcesListPage({
                 className="border border-[#E3DDD3] bg-[#FFFFFF] flex flex-col justify-between"
               >
                 <div>
-                  <a
+                  <EditorialPlate
+                    src={res.coverImageUrl}
+                    alt={res.coverImageAlt || res.title}
+                    aspectClass="aspect-[4/3]"
+                    aspectRatio="4:3"
+                    creditName={res.coverImageCreditName}
+                    creditUrl={res.coverImageCreditUrl}
+                    unsplashUrl={res.coverImageUnsplashUrl}
                     href={`/resources/${res.slug}`}
-                    onClick={(e) => handleLink(e, `/resources/${res.slug}`)}
-                    className="block group"
-                  >
-                    <EditorialPlate
-                      src={res.coverImageUrl}
-                      alt={res.coverImageAlt || res.title}
-                      aspectClass="aspect-[4/3]"
-                      aspectRatio="4:3"
-                      creditName={res.coverImageCreditName}
-                      creditUrl={res.coverImageCreditUrl}
-                      unsplashUrl={res.coverImageUnsplashUrl}
-                    />
-                  </a>
+                    onNavigate={onNavigate}
+                    wrapperClassName="group"
+                  />
                   <div className="p-6 space-y-2.5">
                     <p className="text-[11px] font-medium uppercase tracking-widest text-[#1B3B6F]">
                       {res.pricingTier === 'free' ? 'Free Resource' : 'Premium'} ·{' '}
@@ -221,6 +220,7 @@ export function ResourcesListPage({
             totalItems={filtered.length}
             pageSize={RESOURCES_PER_PAGE}
             basePath="/resources"
+            paginationMode={paginationMode}
             onNavigate={onNavigate}
           />
         </>

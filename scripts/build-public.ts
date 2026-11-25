@@ -1,0 +1,183 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import React from 'react';
+import { renderToString } from 'react-dom/server';
+import { build as viteBuild } from 'vite';
+import { DEFAULT_SITE_CONFIG, type SiteConfig } from '../src/config/site.ts';
+import {
+  loadActiveRedirectsFromFirestore,
+  loadPublicSiteFromFirestore,
+} from '../src/lib/firestorePublic.ts';
+import {
+  buildAnalyticsConsentBootstrapSettings,
+  buildArchiveClientPayload,
+  buildCloudflareHeadersFile,
+  buildCloudflareRedirectsFile,
+  buildMinimalBootstrapSite,
+  planStaticPublicRoutes,
+  resolveStaticBaseUrl,
+  routePathToOutputFile,
+  sanitizePublicStaticPayload,
+} from '../src/lib/staticSiteGenerator.ts';
+import { buildJsonLdGraphForRoute } from '../src/lib/schema.ts';
+import { escapeAttr } from '../src/lib/sanitize.ts';
+import {
+  buildRobotsTxt,
+  buildSitemapXml,
+  renderSeoHeadTags,
+  resolvePageSeoMeta,
+} from '../src/lib/seo.ts';
+import { PublicStaticLayout } from '../src/components/PublicStaticLayout.tsx';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const PROJECT_ROOT = path.resolve(__dirname, '..');
+const DIST_PUBLIC = path.resolve(PROJECT_ROOT, 'dist-public');
+
+async function main() {
+  console.log('1/4 Building public client CSS & selective-hydration JS bundle into dist-public...');
+  await viteBuild({
+    configFile: path.resolve(PROJECT_ROOT, 'vite.public.config.ts'),
+  });
+
+  const compiledTemplatePath = path.resolve(DIST_PUBLIC, 'index.public.html');
+  if (!fs.existsSync(compiledTemplatePath)) {
+    throw new Error('Expected compiled template dist-public/index.public.html was not produced.');
+  }
+  const templateHtml = fs.readFileSync(compiledTemplatePath, 'utf-8');
+  fs.unlinkSync(compiledTemplatePath);
+
+  console.log('2/4 Reading published content & taxonomy from Firestore (public read rules only)...');
+  const [rawPayload, activeRedirects] = await Promise.all([
+    loadPublicSiteFromFirestore(),
+    loadActiveRedirectsFromFirestore(),
+  ]);
+
+  if (rawPayload.databaseStatus !== 'connected') {
+    throw new Error(
+      `Public Firestore read failed (${rawPayload.databaseMessage || 'unknown error'}). Aborting static build.`,
+    );
+  }
+
+  const publicPayload = sanitizePublicStaticPayload(rawPayload);
+  const { baseUrl, source: baseUrlSource } = resolveStaticBaseUrl(publicPayload.siteSettings);
+  if (baseUrlSource === 'fallback') {
+    console.warn(
+      `Warning: canonicalBaseUrl is not set in siteSettings/global and SITE_URL/CF_PAGES_URL is unset; defaulting canonical URLs to ${baseUrl}.`,
+    );
+  } else {
+    console.log(`Using canonical base URL (${baseUrlSource}): ${baseUrl}`);
+  }
+
+  const site: SiteConfig = {
+    ...DEFAULT_SITE_CONFIG,
+    brandName: publicPayload.siteSettings?.brandName || DEFAULT_SITE_CONFIG.brandName,
+    tagline: publicPayload.siteSettings?.tagline || DEFAULT_SITE_CONFIG.tagline,
+    description: publicPayload.siteSettings?.description || DEFAULT_SITE_CONFIG.description,
+    accentColor: publicPayload.siteSettings?.accentColor || DEFAULT_SITE_CONFIG.accentColor,
+    editorialEmail:
+      publicPayload.siteSettings?.editorialEmail || DEFAULT_SITE_CONFIG.editorialEmail,
+  };
+
+  const routes = planStaticPublicRoutes(publicPayload);
+  console.log(
+    `3/4 Pre-rendering ${routes.length} static HTML pages (${publicPayload.articles.length} published article(s), ${publicPayload.resources.length} published resource(s), ${publicPayload.categories.length} category doc(s))...`,
+  );
+
+  const consentSettings = buildAnalyticsConsentBootstrapSettings(publicPayload.siteSettings);
+  const minimalSite = buildMinimalBootstrapSite(site);
+
+  for (const route of routes) {
+    const seo = resolvePageSeoMeta(
+      route.matched,
+      site,
+      publicPayload.articles,
+      publicPayload.resources,
+      publicPayload.categories,
+      publicPayload.siteSettings,
+      route.pageNumber,
+      'path',
+    );
+    const jsonLd = buildJsonLdGraphForRoute(route.matched, site, publicPayload, baseUrl);
+    const seoTags = renderSeoHeadTags(seo, baseUrl, jsonLd);
+
+    const bodyHtml = renderToString(
+      React.createElement(PublicStaticLayout, {
+        matched: route.matched,
+        currentPath: route.path,
+        pageNumber: route.pageNumber,
+        site,
+        payload: publicPayload,
+      }),
+    );
+
+    const bootstrapObj: Record<string, unknown> = {
+      site: minimalSite,
+      siteSettings: consentSettings,
+    };
+
+    if (route.matched.kind === 'blog' || route.matched.kind === 'resources_index') {
+      bootstrapObj.archiveKind = route.matched.kind;
+      bootstrapObj.currentPage = route.pageNumber;
+      bootstrapObj.archivePayload = buildArchiveClientPayload(route.matched.kind, publicPayload);
+    } else if (route.matched.kind === 'article') {
+      bootstrapObj.articleSlug = route.matched.slug;
+    }
+
+    const serializedBootstrap = JSON.stringify(bootstrapObj).replace(/</g, '\\u003c');
+    const stateScript = `<script>window.__FF_PUBLIC_BOOTSTRAP__ = ${serializedBootstrap};</script>`;
+
+    const finalHtml = templateHtml
+      .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeAttr(seo.title)}</title>`)
+      .replace(
+        /<meta\s+name="description"[\s\S]*?\/>/,
+        `<meta name="description" content="${escapeAttr(seo.description)}" />`,
+      )
+      .replace(
+        /<meta\s+property="og:title"[\s\S]*?\/>/,
+        `<meta property="og:title" content="${escapeAttr(seo.ogTitle || seo.title)}" />`,
+      )
+      .replace(
+        /<meta\s+property="og:description"[\s\S]*?\/>/,
+        `<meta property="og:description" content="${escapeAttr(seo.ogDescription || seo.description)}" />`,
+      )
+      .replace(/<meta\s+property="og:type"[\s\S]*?\/>\s*/i, '')
+      .replace('<!--ssr-head-->', seoTags)
+      .replace('<!--ssr-outlet-->', bodyHtml)
+      .replace('<!--ssr-state-->', stateScript);
+
+    const relativeOutput = routePathToOutputFile(route.path);
+    const outPath = path.resolve(DIST_PUBLIC, relativeOutput);
+    fs.mkdirSync(path.dirname(outPath), { recursive: true });
+    fs.writeFileSync(outPath, finalHtml, 'utf-8');
+  }
+
+  console.log('4/4 Writing sitemap.xml, robots.txt, _redirects, and _headers...');
+  const sitemapXml = buildSitemapXml(
+    baseUrl,
+    publicPayload.categories,
+    publicPayload.articles,
+    publicPayload.resources,
+  );
+  const robotsTxt = buildRobotsTxt(baseUrl, publicPayload.siteSettings?.robotsExtraRules || '');
+  const redirectsFile = buildCloudflareRedirectsFile(activeRedirects);
+  const headersFile = buildCloudflareHeadersFile();
+
+  fs.writeFileSync(path.resolve(DIST_PUBLIC, 'sitemap.xml'), sitemapXml, 'utf-8');
+  fs.writeFileSync(path.resolve(DIST_PUBLIC, 'robots.txt'), robotsTxt, 'utf-8');
+  fs.writeFileSync(path.resolve(DIST_PUBLIC, '_redirects'), redirectsFile, 'utf-8');
+  fs.writeFileSync(path.resolve(DIST_PUBLIC, '_headers'), headersFile, 'utf-8');
+
+  // Self-audit: verify no /admin route folder exists in dist-public
+  if (fs.existsSync(path.resolve(DIST_PUBLIC, 'admin'))) {
+    throw new Error('Build audit failure: /admin directory must never exist in dist-public.');
+  }
+
+  console.log(`Static public build complete: ${routes.length} HTML files written to dist-public/`);
+  process.exit(0);
+}
+
+main().catch((err) => {
+  console.error('build:public failed:', err instanceof Error ? err.message : err);
+  process.exit(1);
+});

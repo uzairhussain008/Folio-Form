@@ -45,6 +45,7 @@ export function ArticleDetailPage({ slug, payload, onNavigate }: ArticleDetailPa
         month: 'long',
         day: 'numeric',
         year: 'numeric',
+        timeZone: 'UTC',
       })
     : '';
 
@@ -53,6 +54,7 @@ export function ArticleDetailPage({ slug, payload, onNavigate }: ArticleDetailPa
         month: 'long',
         day: 'numeric',
         year: 'numeric',
+        timeZone: 'UTC',
       })
     : '';
 

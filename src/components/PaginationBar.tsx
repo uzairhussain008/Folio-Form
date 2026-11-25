@@ -3,6 +3,7 @@ interface PaginationBarProps {
   totalItems: number;
   pageSize: number;
   basePath: string;
+  paginationMode?: 'query' | 'path';
   onNavigate: (path: string) => void;
 }
 
@@ -11,6 +12,7 @@ export function PaginationBar({
   totalItems,
   pageSize,
   basePath,
+  paginationMode = 'query',
   onNavigate,
 }: PaginationBarProps) {
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
@@ -18,8 +20,12 @@ export function PaginationBar({
 
   const safeCurrent = Math.min(Math.max(1, currentPage), totalPages);
 
-  const buildPageHref = (pageNum: number): string =>
-    pageNum <= 1 ? basePath : `${basePath}?page=${pageNum}`;
+  const buildPageHref = (pageNum: number): string => {
+    if (pageNum <= 1) return basePath;
+    return paginationMode === 'path'
+      ? `${basePath}/page/${pageNum}`
+      : `${basePath}?page=${pageNum}`;
+  };
 
   const handlePageLink = (e: React.MouseEvent<HTMLAnchorElement>, pageNum: number) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

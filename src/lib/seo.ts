@@ -32,6 +32,7 @@ export function resolvePageSeoMeta(
   categories: CategoryRecord[] = [],
   siteSettings?: SiteSettingsRecord | null,
   pageNumber = 1,
+  paginationMode: 'query' | 'path' = 'query',
 ): PageSeoMeta {
   const brand = siteSettings?.seoTitleSuffix?.trim() || site.brandName;
   const fallbackOgImage =
@@ -40,7 +41,12 @@ export function resolvePageSeoMeta(
       : undefined;
   const gscToken = siteSettings?.googleSiteVerification?.trim() || undefined;
   const pageSuffix = pageNumber > 1 ? ` — Page ${pageNumber}` : '';
-  const queryPageSuffix = pageNumber > 1 ? `?page=${pageNumber}` : '';
+  const paginatedPathSuffix =
+    pageNumber > 1
+      ? paginationMode === 'path'
+        ? `/page/${pageNumber}`
+        : `?page=${pageNumber}`
+      : '';
 
   switch (route.kind) {
     case 'home':
@@ -60,7 +66,7 @@ export function resolvePageSeoMeta(
         title: `Latest Articles${pageSuffix} — ${brand}`,
         description: `Essays, tutorials, and creative industry notes published by ${site.brandName}.`,
         robots: 'index, follow',
-        canonicalPath: `/blog${queryPageSuffix}`,
+        canonicalPath: `/blog${paginatedPathSuffix}`,
         ogImage: fallbackOgImage,
         ogType: 'website',
         siteName: site.brandName,
@@ -72,7 +78,7 @@ export function resolvePageSeoMeta(
         title: `Creative Resource Library${pageSuffix} — ${brand}`,
         description: `Curated directory of free and commercial fonts, mockups, vectors, and studio software evaluated by ${site.brandName}.`,
         robots: 'index, follow',
-        canonicalPath: `/resources${queryPageSuffix}`,
+        canonicalPath: `/resources${paginatedPathSuffix}`,
         ogImage: fallbackOgImage,
         ogType: 'website',
         siteName: site.brandName,
@@ -117,7 +123,7 @@ export function resolvePageSeoMeta(
         title: `${name}${pageSuffix} — ${brand}`,
         description: desc,
         robots: 'index, follow',
-        canonicalPath: `/${route.categorySlug}${queryPageSuffix}`,
+        canonicalPath: `/${route.categorySlug}${paginatedPathSuffix}`,
         ogImage: fallbackOgImage,
         ogType: 'website',
         siteName: site.brandName,
@@ -137,7 +143,7 @@ export function resolvePageSeoMeta(
         title: `${name} · ${parentName}${pageSuffix} — ${brand}`,
         description: desc,
         robots: 'index, follow',
-        canonicalPath: `/${route.categorySlug}/${route.subcategorySlug}${queryPageSuffix}`,
+        canonicalPath: `/${route.categorySlug}/${route.subcategorySlug}${paginatedPathSuffix}`,
         ogImage: fallbackOgImage,
         ogType: 'website',
         siteName: site.brandName,

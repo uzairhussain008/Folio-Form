@@ -812,5 +812,200 @@ test('autoApproveMedia cleans alt text, skips empty/font/brand/tool descriptions
   assert.ok(result.skipped.some((s) => s.unsplashPhotoId === 'h3-topic' && s.slot === 'pinterest'));
 });
 
+test('staticSiteGenerator strips non-published content & invalid affiliates, plans paginated routes, excludes /admin, and builds _redirects & _headers', async () => {
+  const {
+    buildCloudflareHeadersFile,
+    buildCloudflareRedirectsFile,
+    planStaticPublicRoutes,
+    resolveStaticBaseUrl,
+    routePathToOutputFile,
+    sanitizePublicStaticPayload,
+  } = await import('./staticSiteGenerator.ts');
+
+  const categories = flattenTaxonomyToCategoryRecords();
+  const baseArticle = {
+    title: 'Sample Editorial',
+    slug: 'sample-editorial',
+    subtitle: '',
+    excerpt: 'Short note',
+    bodyHtml: '<p>Body</p>',
+    coverImageUrl: 'https://images.unsplash.com/photo-1',
+    coverImageAlt: 'Studio notebook on wooden desk',
+    categorySlug: 'inspiration',
+    subcategorySlug: 'typography-inspiration',
+    tags: ['type'],
+    authorId: 'u1',
+    authorName: 'Editor',
+    isFeatured: false,
+    isEditorPick: false,
+    readingTimeMinutes: 4,
+    seoTitle: '',
+    seoDescription: '',
+    publishedAt: '2026-06-01T00:00:00.000Z',
+    createdAt: '2026-06-01T00:00:00.000Z',
+    updatedAt: '2026-06-01T00:00:00.000Z',
+  };
+
+  // 11 published articles -> /blog gets 2 pages, inspiration & typography-inspiration each get 2 pages
+  const publishedArticles = Array.from({ length: 11 }, (_, idx) => ({
+    ...baseArticle,
+    id: `pub-${idx + 1}`,
+    title: `Published Essay ${idx + 1}`,
+    slug: `published-essay-${idx + 1}`,
+    status: 'published' as const,
+    editorialReviewNotes: 'Internal editor note that must be stripped',
+  }));
+
+  const rawPayload = {
+    configured: true,
+    databaseStatus: 'connected' as const,
+    siteSettings: {
+      id: 'global',
+      brandName: 'Folio & Form',
+      tagline: 'Editorial',
+      description: 'Desc',
+      accentColor: '#1B3B6F',
+      editorialEmail: 'ed@folio.example',
+      heroHeadline: 'Hero',
+      heroSubheadline: 'Sub',
+      canonicalBaseUrl: 'https://folioandform.press/',
+      updatedAt: '',
+    },
+    categories,
+    articles: [
+      ...publishedArticles,
+      { ...baseArticle, id: 'd1', slug: 'secret-draft-slug', title: 'Draft', status: 'draft' as const },
+      { ...baseArticle, id: 'r1', slug: 'secret-review-slug', title: 'Review', status: 'in_review' as const },
+      { ...baseArticle, id: 'a1', slug: 'secret-archived-slug', title: 'Archived', status: 'archived' as const },
+    ],
+    resources: [
+      {
+        id: 'res-pub',
+        title: 'Public Font',
+        slug: 'public-font',
+        summary: 'Open license font.',
+        descriptionHtml: '<p>Info</p>',
+        categorySlug: 'free-resources' as const,
+        subcategorySlug: 'free-fonts',
+        pricingTier: 'free' as const,
+        licenseSummary: 'SIL OFL',
+        externalUrl: 'https://fonts.google.com',
+        coverImageUrl: '',
+        coverImageAlt: 'Specimen sheet',
+        status: 'published' as const,
+        isFeatured: false,
+        createdAt: '',
+        updatedAt: '',
+      },
+      {
+        id: 'res-draft',
+        title: 'Hidden Draft Resource',
+        slug: 'hidden-draft-resource',
+        summary: 'Draft',
+        descriptionHtml: '',
+        categorySlug: 'free-resources' as const,
+        subcategorySlug: null,
+        pricingTier: 'free' as const,
+        licenseSummary: 'MIT',
+        externalUrl: 'https://example.org',
+        coverImageUrl: '',
+        coverImageAlt: '',
+        status: 'draft' as const,
+        isFeatured: false,
+        createdAt: '',
+        updatedAt: '',
+      },
+    ],
+    approvedAffiliates: [
+      {
+        id: 'aff-valid',
+        platform: 'Envato' as const,
+        merchantName: 'Envato',
+        productName: 'Elements',
+        productCategory: 'Assets',
+        affiliateUrl: 'https://1.envato.market/folio',
+        description: 'Assets',
+        ctaText: 'Explore',
+        placement: 'in-article' as const,
+        disclosureText: 'Affiliate link',
+      },
+      {
+        id: 'aff-empty',
+        platform: 'Adobe' as const,
+        merchantName: 'Adobe',
+        productName: 'CC',
+        productCategory: 'Suite',
+        affiliateUrl: '',
+        description: '',
+        ctaText: 'Try',
+        placement: 'in-article' as const,
+        disclosureText: 'Affiliate link',
+      },
+    ],
+  };
+
+  const sanitized = sanitizePublicStaticPayload(rawPayload);
+  assert.equal(sanitized.articles.length, 11);
+  assert.equal(sanitized.articles[0].editorialReviewNotes, undefined);
+  assert.equal(sanitized.resources.length, 1);
+  assert.equal(sanitized.resources[0].slug, 'public-font');
+  assert.equal(sanitized.approvedAffiliates?.length, 1);
+  assert.equal(sanitized.approvedAffiliates?.[0]?.id, 'aff-valid');
+
+  const resolvedBase = resolveStaticBaseUrl(sanitized.siteSettings, {});
+  assert.equal(resolvedBase.baseUrl, 'https://folioandform.press');
+  assert.equal(resolvedBase.source, 'siteSettings');
+
+  const routes = planStaticPublicRoutes(sanitized);
+  const paths = routes.map((r) => r.path);
+  assert.ok(paths.includes('/'));
+  assert.ok(paths.includes('/blog'));
+  assert.ok(paths.includes('/blog/page/2'));
+  assert.ok(paths.includes('/inspiration/page/2'));
+  assert.ok(paths.includes('/inspiration/typography-inspiration/page/2'));
+  assert.ok(paths.includes('/blog/published-essay-1'));
+  assert.ok(paths.includes('/resources'));
+  assert.ok(paths.includes('/resources/public-font'));
+  assert.ok(paths.includes('/about'));
+  assert.ok(paths.includes('/privacy-policy'));
+  assert.ok(paths.includes('/affiliate-disclosure'));
+  assert.ok(paths.includes('/404.html'));
+  assert.ok(!paths.some((p) => p.includes('admin')));
+  assert.ok(!paths.some((p) => p.includes('secret-draft-slug')));
+  assert.ok(!paths.some((p) => p.includes('secret-review-slug')));
+  assert.ok(!paths.some((p) => p.includes('hidden-draft-resource')));
+
+  assert.equal(routePathToOutputFile('/'), 'index.html');
+  assert.equal(routePathToOutputFile('/404.html'), '404.html');
+  assert.equal(routePathToOutputFile('/blog/page/2'), 'blog/page/2/index.html');
+
+  const pathMeta = resolvePageSeoMeta(
+    { kind: 'blog' },
+    DEFAULT_SITE_CONFIG,
+    sanitized.articles,
+    sanitized.resources,
+    sanitized.categories,
+    sanitized.siteSettings,
+    2,
+    'path',
+  );
+  assert.equal(pathMeta.canonicalPath, '/blog/page/2');
+
+  const redirectsText = buildCloudflareRedirectsFile([
+    { id: 'r1', fromPath: '/blog/old-post', toPath: '/blog/new-post', statusCode: 301, active: true },
+    { id: 'r2', fromPath: '/admin/hack', toPath: '/blog', statusCode: 301, active: true },
+    { id: 'r3', fromPath: '/blog/inactive', toPath: '/blog/other', statusCode: 301, active: false },
+  ]);
+  assert.ok(redirectsText.includes('/blog/old-post /blog/new-post 301'));
+  assert.ok(!redirectsText.includes('/admin'));
+  assert.ok(!redirectsText.includes('inactive'));
+
+  const headersText = buildCloudflareHeadersFile();
+  assert.ok(headersText.includes('X-Content-Type-Options: nosniff'));
+  assert.ok(headersText.includes('/assets/*'));
+  assert.ok(headersText.includes('X-Robots-Tag: noindex, follow'));
+});
+
+
 
 

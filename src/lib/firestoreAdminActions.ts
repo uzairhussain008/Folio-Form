@@ -150,6 +150,7 @@ export function mapAffiliateDoc(id: string, data: DocumentData): AffiliateLinkRe
 export async function verifyCurrentUserAdminAccess(): Promise<{
   isAdmin: boolean;
   role: 'owner' | 'editor' | null;
+  hasDeployHook?: boolean;
   reason?: string;
 }> {
   const user = auth.currentUser;
@@ -172,6 +173,7 @@ export async function verifyCurrentUserAdminAccess(): Promise<{
         isAdmin: boolean;
         role: 'owner' | 'editor' | null;
         bootstrapOwner?: boolean;
+        hasDeployHook?: boolean;
       };
       if (data.isAdmin && data.bootstrapOwner) {
         const adminRef = doc(db, 'adminUsers', user.uid);
@@ -188,7 +190,11 @@ export async function verifyCurrentUserAdminAccess(): Promise<{
         }
       }
       if (data.isAdmin) {
-        return { isAdmin: true, role: data.role || 'owner' };
+        return {
+          isAdmin: true,
+          role: data.role || 'owner',
+          hasDeployHook: Boolean(data.hasDeployHook),
+        };
       }
     }
   } catch {
@@ -1572,3 +1578,37 @@ export async function publishSelectedArticlesViaApi(articleIds: string[]): Promi
     refused: Array.isArray(data.refused) ? data.refused : [],
   };
 }
+
+export async function triggerSiteDeployViaApi(): Promise<{
+  ok: boolean;
+  status: number;
+  message: string;
+}> {
+  const user = auth.currentUser;
+  if (!user) throw new Error('Authentication required');
+  const idToken = await user.getIdToken();
+
+  const resp = await fetch('/api/admin/deploy-site', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${idToken}`,
+    },
+  });
+
+  const data = (await resp.json().catch(() => ({}))) as {
+    ok?: boolean;
+    status?: number;
+    message?: string;
+    error?: string;
+  };
+  if (!resp.ok || !data.ok) {
+    throw new Error(data.error || `Publish site failed (${resp.status}).`);
+  }
+  return {
+    ok: true,
+    status: Number(data.status || resp.status),
+    message: data.message || `Static site rebuild triggered (HTTP ${resp.status}).`,
+  };
+}
+

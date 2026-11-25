@@ -12,6 +12,7 @@ interface CategoryPageProps {
   categorySlug: string;
   subcategorySlug?: string;
   currentPage?: number;
+  paginationMode?: 'query' | 'path';
   payload: PublicSitePayload;
   onNavigate: (path: string) => void;
 }
@@ -22,6 +23,7 @@ export function CategoryPage({
   categorySlug,
   subcategorySlug,
   currentPage = 1,
+  paginationMode = 'query',
   payload,
   onNavigate,
 }: CategoryPageProps) {
@@ -242,6 +244,7 @@ export function CategoryPage({
               totalItems={matchingArticles.length}
               pageSize={CATEGORY_ARTICLES_PER_PAGE}
               basePath={basePath}
+              paginationMode={paginationMode}
               onNavigate={onNavigate}
             />
           </>

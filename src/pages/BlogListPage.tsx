@@ -9,6 +9,7 @@ import { PaginationBar } from '../components/PaginationBar.tsx';
 interface BlogListPageProps {
   payload: PublicSitePayload;
   currentPage?: number;
+  paginationMode?: 'query' | 'path';
   onNavigate: (path: string) => void;
 }
 
@@ -17,6 +18,7 @@ const ARTICLES_PER_PAGE = 9;
 export function BlogListPage({
   payload,
   currentPage = 1,
+  paginationMode = 'query',
   onNavigate,
 }: BlogListPageProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -157,6 +159,7 @@ export function BlogListPage({
             totalItems={filteredArticles.length}
             pageSize={ARTICLES_PER_PAGE}
             basePath="/blog"
+            paginationMode={paginationMode}
             onNavigate={onNavigate}
           />
         </>

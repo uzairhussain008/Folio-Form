@@ -20,6 +20,9 @@ interface EditorialPlateProps {
   creditName?: string;
   creditUrl?: string;
   unsplashUrl?: string;
+  href?: string;
+  onNavigate?: (path: string) => void;
+  wrapperClassName?: string;
 }
 
 export function EditorialPlate({
@@ -35,6 +38,9 @@ export function EditorialPlate({
   creditName,
   creditUrl,
   unsplashUrl,
+  href,
+  onNavigate,
+  wrapperClassName,
 }: EditorialPlateProps) {
   const [failed, setFailed] = useState(false);
 
@@ -64,32 +70,51 @@ export function EditorialPlate({
           ? 675
           : 900;
 
+  const handleImageClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!href) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (onNavigate) {
+      e.preventDefault();
+      onNavigate(href);
+    }
+  };
+
+  const imageFrame = (
+    <div
+      className={`relative overflow-hidden bg-[#F2EEE6] border border-[#E3DDD3] ${aspectClass}`}
+    >
+      {!failed && src ? (
+        <img
+          src={resolvedSrc}
+          srcSet={resolvedSrcSet}
+          sizes={resolvedSrcSet ? '(max-width: 768px) 100vw, 1200px' : undefined}
+          alt={alt}
+          width={fallbackWidth}
+          height={fallbackHeight}
+          referrerPolicy="no-referrer"
+          loading={priority ? 'eager' : 'lazy'}
+          decoding="async"
+          onError={() => setFailed(true)}
+          className={imgClassName}
+        />
+      ) : (
+        <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-[#F2EEE6] to-[#E8E2D6] text-[#625D56]">
+          <ImageOff className="w-6 h-6 mb-2 opacity-60" aria-hidden="true" />
+          <span className="text-xs font-medium tracking-wide">{alt}</span>
+        </div>
+      )}
+    </div>
+  );
+
   return (
-    <figure className="m-0">
-      <div
-        className={`relative overflow-hidden bg-[#F2EEE6] border border-[#E3DDD3] ${aspectClass}`}
-      >
-        {!failed && src ? (
-          <img
-            src={resolvedSrc}
-            srcSet={resolvedSrcSet}
-            sizes={resolvedSrcSet ? '(max-width: 768px) 100vw, 1200px' : undefined}
-            alt={alt}
-            width={fallbackWidth}
-            height={fallbackHeight}
-            referrerPolicy="no-referrer"
-            loading={priority ? 'eager' : 'lazy'}
-            decoding="async"
-            onError={() => setFailed(true)}
-            className={imgClassName}
-          />
-        ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-[#F2EEE6] to-[#E8E2D6] text-[#625D56]">
-            <ImageOff className="w-6 h-6 mb-2 opacity-60" aria-hidden="true" />
-            <span className="text-xs font-medium tracking-wide">{alt}</span>
-          </div>
-        )}
-      </div>
+    <figure className={wrapperClassName ? `m-0 ${wrapperClassName}` : 'm-0'}>
+      {href ? (
+        <a href={href} onClick={handleImageClick} className="block">
+          {imageFrame}
+        </a>
+      ) : (
+        imageFrame
+      )}
       {(caption || creditName) && (
         <figcaption className="mt-2.5 text-xs text-[#625D56] leading-relaxed space-y-1">
           {caption && <span className="block font-serif italic">{caption}</span>}
