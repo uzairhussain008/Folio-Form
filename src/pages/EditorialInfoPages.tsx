@@ -57,10 +57,10 @@ export function AboutPage({ site, onNavigate }: InfoPageProps) {
 
           <div className="space-y-6 text-base text-[#1A1917] leading-[1.8] max-w-2xl editorial-dropcap">
             <p>
-              Modern creative work sits at the intersection of timeless typographic craft and rapidly evolving digital tooling. Our editorial mandate is straightforward: test tools honestly, document licensing terms clearly, and highlight design work that rewards close inspection.
+              Modern creative work sits at the intersection of timeless typographic craft and rapidly evolving digital tooling. Our editorial mandate is straightforward: publish clear guides and recommendations, document licensing terms accurately, and highlight design work worth close study.
             </p>
             <p>
-              Unlike automated coupon portals or recycled listicles, every entry published in {site.brandName} passes through editorial review. Free resources are verified for clear commercial or personal licensing. Paid tools and foundry releases are evaluated for real production durability.
+              Unlike automated coupon portals or recycled listicles, every entry published in {site.brandName} goes through editorial review. Free resources include clear notes on commercial or personal licensing, and commercial tools or foundry releases are documented for practical studio use.
             </p>
             <h2 className="font-serif text-2xl font-medium pt-4">
               Six Editorial Pillars
@@ -159,19 +159,23 @@ export function PrivacyPolicyPage({
         <p>
           When you follow an external link to a typeface foundry, software vendor, or creator hardware retailer, that destination’s own privacy policy governs your visit.
         </p>
-        <h2 className="font-serif text-2xl font-medium pt-2">
-          5. Editorial Contact
-        </h2>
-        <p>
-          For privacy questions or correction requests, write to{' '}
-          <a
-            href={`mailto:${site.editorialEmail}`}
-            className="text-[#1B3B6F] underline underline-offset-4"
-          >
-            {site.editorialEmail}
-          </a>
-          .
-        </p>
+        {site.editorialEmail && (
+          <>
+            <h2 className="font-serif text-2xl font-medium pt-2">
+              5. Editorial Contact
+            </h2>
+            <p>
+              For privacy questions or correction requests, write to{' '}
+              <a
+                href={`mailto:${site.editorialEmail}`}
+                className="text-[#1B3B6F] underline underline-offset-4"
+              >
+                {site.editorialEmail}
+              </a>
+              .
+            </p>
+          </>
+        )}
       </div>
     </div>
   );
@@ -196,7 +200,7 @@ export function AffiliateDisclosurePage({
           Affiliate Disclosure
         </h1>
         <p className="text-sm text-[#625D56]">
-          How {site.brandName} funds independent creative journalism without compromising editorial judgment.
+          How {site.brandName} funds independent guides and recommendations while keeping editorial judgment independent.
         </p>
       </header>
 
@@ -205,7 +209,7 @@ export function AffiliateDisclosurePage({
           Some links to design software, digital asset packs, independent font foundries, and creator studio hardware featured on {site.brandName} may be affiliate links. When a reader purchases a tool or resource through one of those links, {site.brandName} may earn a modest referral commission at zero additional cost to you.
         </p>
         <h2 className="font-serif text-2xl font-medium pt-2">
-          Our Editorial Firewall
+          Our Editorial Standards
         </h2>
         <ul className="list-disc pl-6 space-y-2 text-[#1A1917]">
           <li>
@@ -215,19 +219,21 @@ export function AffiliateDisclosurePage({
             <strong>Clear Disclosure:</strong> Pages containing partner recommendations include clear context rather than hidden redirects.
           </li>
           <li>
-            <strong>No Paid Positive Reviews:</strong> Vendors cannot purchase favorable coverage or suppress honest drawbacks in our tutorials and tool comparisons.
+            <strong>No Paid Positive Coverage:</strong> Vendors cannot purchase favorable coverage or suppress clear trade-offs in our tutorials, guides, and recommendations.
           </li>
         </ul>
-        <p>
-          Questions about our editorial standards or partner relationships can be directed to{' '}
-          <a
-            href={`mailto:${site.editorialEmail}`}
-            className="text-[#1B3B6F] underline underline-offset-4"
-          >
-            {site.editorialEmail}
-          </a>
-          .
-        </p>
+        {site.editorialEmail && (
+          <p>
+            Questions about our editorial standards or partner relationships can be directed to{' '}
+            <a
+              href={`mailto:${site.editorialEmail}`}
+              className="text-[#1B3B6F] underline underline-offset-4"
+            >
+              {site.editorialEmail}
+            </a>
+            .
+          </p>
+        )}
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-import type { SiteConfig } from '../config/site.ts';
+import { DEFAULT_SITE_CONFIG, type SiteConfig } from '../config/site.ts';
 import type {
   ArticleRecord,
   CategoryRecord,
@@ -28,18 +28,61 @@ export interface StaticRouteEntry {
 export function resolveStaticBaseUrl(
   siteSettings?: SiteSettingsRecord | null,
   env: Record<string, string | undefined> = typeof process !== 'undefined' ? process.env : {},
-): { baseUrl: string; source: 'siteSettings' | 'env' | 'fallback' } {
+): { baseUrl: string; source: 'siteSettings' | 'env' | 'none' } {
   const fromSettings = siteSettings?.canonicalBaseUrl?.trim() || '';
   if (fromSettings && isSafeUrl(fromSettings) && /^https?:\/\//i.test(fromSettings)) {
     return { baseUrl: fromSettings.replace(/\/+$/, ''), source: 'siteSettings' };
   }
 
-  const fromEnv = (env.SITE_URL || env.CF_PAGES_URL || env.URL || '').trim();
+  const fromEnv = (env.SITE_URL || '').trim();
   if (fromEnv && isSafeUrl(fromEnv) && /^https?:\/\//i.test(fromEnv)) {
     return { baseUrl: fromEnv.replace(/\/+$/, ''), source: 'env' };
   }
 
-  return { baseUrl: 'https://folioandform.press', source: 'fallback' };
+  return { baseUrl: '', source: 'none' };
+}
+
+export function isRealSocialProfileUrl(rawUrl?: string): boolean {
+  const trimmed = (rawUrl || '').trim();
+  if (!trimmed || !isSafeUrl(trimmed) || !/^https?:\/\//i.test(trimmed)) {
+    return false;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    const cleanPath = parsed.pathname.replace(/\/+$/, '');
+    return cleanPath.length > 0;
+  } catch {
+    return false;
+  }
+}
+
+export function buildSiteConfigFromSettings(
+  siteSettings?: SiteSettingsRecord | null,
+): SiteConfig {
+  const instagram = isRealSocialProfileUrl(siteSettings?.instagramUrl)
+    ? (siteSettings?.instagramUrl || '').trim()
+    : '';
+  const pinterest = isRealSocialProfileUrl(siteSettings?.pinterestUrl)
+    ? (siteSettings?.pinterestUrl || '').trim()
+    : '';
+  const behance = isRealSocialProfileUrl(siteSettings?.behanceUrl)
+    ? (siteSettings?.behanceUrl || '').trim()
+    : '';
+
+  return {
+    ...DEFAULT_SITE_CONFIG,
+    brandName: siteSettings?.brandName?.trim() || DEFAULT_SITE_CONFIG.brandName,
+    tagline: siteSettings?.tagline?.trim() || DEFAULT_SITE_CONFIG.tagline,
+    description: siteSettings?.description?.trim() || DEFAULT_SITE_CONFIG.description,
+    accentColor: siteSettings?.accentColor?.trim() || DEFAULT_SITE_CONFIG.accentColor,
+    editorialEmail: siteSettings?.editorialEmail?.trim() || '',
+    socialLinks: {
+      instagram,
+      pinterest,
+      behance,
+      rss: DEFAULT_SITE_CONFIG.socialLinks.rss,
+    },
+  };
 }
 
 function sanitizePublicAffiliate(
@@ -302,7 +345,7 @@ function isSafeStaticRedirectPath(rawPath: string): boolean {
 
 export function buildCloudflareRedirectsFile(redirects: RedirectRecord[]): string {
   const lines: string[] = [
-    '# Slug & editorial redirects exported from Cloud Firestore (active rules only)',
+    '# Active slug & editorial redirects',
   ];
 
   const seenFrom = new Set<string>();

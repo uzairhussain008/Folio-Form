@@ -1,6 +1,7 @@
 import { hydrateRoot } from 'react-dom/client';
-import { DEFAULT_SITE_CONFIG, type SiteConfig } from './config/site.ts';
+import type { SiteConfig } from './config/site.ts';
 import type { PublicSitePayload, SiteSettingsRecord } from './lib/contentTypes.ts';
+import { buildSiteConfigFromSettings } from './lib/staticSiteGenerator.ts';
 import {
   initializeAnalyticsIfPermitted,
   trackArticleEngagement,
@@ -36,12 +37,12 @@ function staticNavigate(targetPath: string): void {
 const bootstrap: PublicStaticBootstrap =
   (typeof window !== 'undefined' && window.__FF_PUBLIC_BOOTSTRAP__) || {};
 
-const site: SiteConfig = {
-  ...DEFAULT_SITE_CONFIG,
-  brandName: bootstrap.site?.brandName || DEFAULT_SITE_CONFIG.brandName,
-};
-
 const siteSettings: SiteSettingsRecord | null = bootstrap.siteSettings || null;
+const baseSiteConfig = buildSiteConfigFromSettings(siteSettings);
+const site: SiteConfig = {
+  ...baseSiteConfig,
+  brandName: bootstrap.site?.brandName || baseSiteConfig.brandName,
+};
 const currentPath =
   typeof window !== 'undefined' ? window.location.pathname || '/' : '/';
 

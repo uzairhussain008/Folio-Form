@@ -45,7 +45,7 @@ export function AdPlacementSlot({
       'Creative Sponsorships & Studio Partner Dispatch';
     const description =
       siteSettings.adgetPromoDescription?.trim() ||
-      'Curated seasonal studio offers vetted for independent designers and small businesses.';
+      'Curated seasonal studio offers and recommendations for independent designers and small businesses.';
 
     return (
       <aside

@@ -73,11 +73,12 @@ export function resolvePageSeoMeta(
         googleSiteVerification: gscToken,
         httpStatus: 200,
       };
-    case 'resources_index':
+    case 'resources_index': {
+      const hasPublishedResources = resources.some((r) => r.status === 'published');
       return {
         title: `Creative Resource Library${pageSuffix} — ${brand}`,
-        description: `Curated directory of free and commercial fonts, mockups, vectors, and studio software evaluated by ${site.brandName}.`,
-        robots: 'index, follow',
+        description: `Guides and recommendations for free and commercial fonts, mockups, vectors, and creative tools from ${site.brandName}.`,
+        robots: hasPublishedResources ? 'index, follow' : 'noindex, follow',
         canonicalPath: `/resources${paginatedPathSuffix}`,
         ogImage: fallbackOgImage,
         ogType: 'website',
@@ -85,6 +86,7 @@ export function resolvePageSeoMeta(
         googleSiteVerification: gscToken,
         httpStatus: 200,
       };
+    }
     case 'article': {
       const article = articles.find((a) => a.slug === route.slug && a.status === 'published');
       if (!article) {
@@ -119,10 +121,13 @@ export function resolvePageSeoMeta(
       const dbCat = categories.find((c) => c.slug === route.categorySlug && c.parentId === null);
       const name = dbCat?.name || tax?.name || route.categorySlug;
       const desc = dbCat?.description || tax?.description || site.description;
+      const hasContent =
+        articles.some((a) => a.status === 'published' && a.categorySlug === route.categorySlug) ||
+        resources.some((r) => r.status === 'published' && r.categorySlug === route.categorySlug);
       return {
         title: `${name}${pageSuffix} — ${brand}`,
         description: desc,
-        robots: 'index, follow',
+        robots: hasContent ? 'index, follow' : 'noindex, follow',
         canonicalPath: `/${route.categorySlug}${paginatedPathSuffix}`,
         ogImage: fallbackOgImage,
         ogType: 'website',
@@ -139,10 +144,23 @@ export function resolvePageSeoMeta(
       const name = dbSub?.name || tax?.sub.name || route.subcategorySlug;
       const parentName = tax?.main.name || route.categorySlug;
       const desc = dbSub?.description || tax?.sub.description || site.description;
+      const hasContent =
+        articles.some(
+          (a) =>
+            a.status === 'published' &&
+            a.categorySlug === route.categorySlug &&
+            a.subcategorySlug === route.subcategorySlug,
+        ) ||
+        resources.some(
+          (r) =>
+            r.status === 'published' &&
+            r.categorySlug === route.categorySlug &&
+            r.subcategorySlug === route.subcategorySlug,
+        );
       return {
         title: `${name} · ${parentName}${pageSuffix} — ${brand}`,
         description: desc,
-        robots: 'index, follow',
+        robots: hasContent ? 'index, follow' : 'noindex, follow',
         canonicalPath: `/${route.categorySlug}/${route.subcategorySlug}${paginatedPathSuffix}`,
         ogImage: fallbackOgImage,
         ogType: 'website',
@@ -236,13 +254,14 @@ export function resolvePageSeoMeta(
 }
 
 export function resolveCanonicalUrl(meta: PageSeoMeta, baseUrl: string): string {
-  const cleanBase = baseUrl.replace(/\/+$/, '');
+  const cleanBase = (baseUrl || '').trim().replace(/\/+$/, '');
   if (meta.canonicalOverride) {
-    return meta.canonicalOverride.startsWith('/')
-      ? `${cleanBase}${meta.canonicalOverride}`
-      : meta.canonicalOverride;
+    if (meta.canonicalOverride.startsWith('/')) {
+      return cleanBase ? `${cleanBase}${meta.canonicalOverride}` : '';
+    }
+    return meta.canonicalOverride;
   }
-  return `${cleanBase}${meta.canonicalPath}`;
+  return cleanBase ? `${cleanBase}${meta.canonicalPath}` : '';
 }
 
 export function renderSeoHeadTags(
@@ -258,8 +277,12 @@ export function renderSeoHeadTags(
     `<meta name="robots" content="${escapeAttr(meta.robots)}" />`,
     `<meta property="og:type" content="${escapeAttr(meta.ogType)}" />`,
     `<meta property="og:site_name" content="${escapeAttr(meta.siteName)}" />`,
-    `<link rel="canonical" href="${escapeAttr(resolvedCanonical)}" />`,
-    `<meta property="og:url" content="${escapeAttr(resolvedCanonical)}" />`,
+    ...(resolvedCanonical
+      ? [
+          `<link rel="canonical" href="${escapeAttr(resolvedCanonical)}" />`,
+          `<meta property="og:url" content="${escapeAttr(resolvedCanonical)}" />`,
+        ]
+      : []),
     `<meta name="twitter:title" content="${escapeAttr(resolvedOgTitle)}" />`,
     `<meta name="twitter:description" content="${escapeAttr(resolvedOgDesc)}" />`,
   ];
@@ -314,7 +337,9 @@ export function syncClientSeoHead(
   upsertMetaTag('property', 'og:description', ogDescription);
   upsertMetaTag('property', 'og:type', meta.ogType);
   upsertMetaTag('property', 'og:site_name', meta.siteName);
-  upsertMetaTag('property', 'og:url', resolvedCanonical);
+  if (resolvedCanonical) {
+    upsertMetaTag('property', 'og:url', resolvedCanonical);
+  }
   upsertMetaTag('name', 'twitter:title', ogTitle);
   upsertMetaTag('name', 'twitter:description', ogDescription);
 
@@ -323,13 +348,18 @@ export function syncClientSeoHead(
     upsertMetaTag('name', 'twitter:image', meta.ogImage);
   }
 
-  let canonicalEl = document.head.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
-  if (!canonicalEl) {
-    canonicalEl = document.createElement('link');
-    canonicalEl.setAttribute('rel', 'canonical');
-    document.head.appendChild(canonicalEl);
+  const existingCanonicalEl = document.head.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+  if (resolvedCanonical) {
+    let canonicalEl = existingCanonicalEl;
+    if (!canonicalEl) {
+      canonicalEl = document.createElement('link');
+      canonicalEl.setAttribute('rel', 'canonical');
+      document.head.appendChild(canonicalEl);
+    }
+    canonicalEl.setAttribute('href', resolvedCanonical);
+  } else if (existingCanonicalEl) {
+    existingCanonicalEl.remove();
   }
-  canonicalEl.setAttribute('href', resolvedCanonical);
 
   const existingScript = document.getElementById('folio-structured-data');
   if (structuredDataJson) {
@@ -349,7 +379,7 @@ export function syncClientSeoHead(
 }
 
 export function buildRobotsTxt(baseUrl: string, extraRules = ''): string {
-  const cleanBase = baseUrl.replace(/\/+$/, '');
+  const cleanBase = (baseUrl || '').trim().replace(/\/+$/, '');
   const lines = [
     'User-agent: *',
     'Allow: /',
@@ -367,7 +397,11 @@ export function buildRobotsTxt(baseUrl: string, extraRules = ''): string {
     lines.push(...cleanedExtra);
   }
 
-  lines.push('', `Sitemap: ${cleanBase}/sitemap.xml`, '');
+  if (cleanBase) {
+    lines.push('', `Sitemap: ${cleanBase}/sitemap.xml`, '');
+  } else {
+    lines.push('');
+  }
   return lines.join('\n');
 }
 
@@ -377,32 +411,65 @@ export function buildSitemapXml(
   articles: ArticleRecord[],
   resources: ResourceRecord[],
 ): string {
-  const cleanBase = baseUrl.replace(/\/+$/, '');
+  const cleanBase = (baseUrl || '').trim().replace(/\/+$/, '');
+  const publishedArticles = articles.filter((a) => a.status === 'published');
+  const publishedResources = resources.filter((r) => r.status === 'published');
+
   const staticPaths = [
     '/',
     '/blog',
-    '/resources',
+    ...(publishedResources.length > 0 ? ['/resources'] : []),
     '/about',
     '/privacy-policy',
     '/affiliate-disclosure',
   ];
 
-  const categoryEntries = categories.map((c) => ({
-    path: c.parentSlug ? `/${c.parentSlug}/${c.slug}` : `/${c.slug}`,
-    lastmod: (c.updatedAt || '').slice(0, 10),
+  const categoryLastmod = new Map<string, string>();
+  for (const c of categories) {
+    const catPath = c.parentSlug ? `/${c.parentSlug}/${c.slug}` : `/${c.slug}`;
+    categoryLastmod.set(catPath, (c.updatedAt || '').slice(0, 10));
+  }
+
+  const populatedCategoryLastmod = new Map<string, string>();
+  const registerCategoryPath = (catPath: string, itemDate: string) => {
+    const existing = populatedCategoryLastmod.get(catPath) || '';
+    const candidate = itemDate || categoryLastmod.get(catPath) || '';
+    if (!existing || candidate > existing) {
+      populatedCategoryLastmod.set(catPath, candidate);
+    }
+  };
+
+  for (const a of publishedArticles) {
+    const itemDate = (a.updatedAt || a.publishedAt || '').slice(0, 10);
+    if (a.categorySlug) {
+      registerCategoryPath(`/${a.categorySlug}`, itemDate);
+      if (a.subcategorySlug) {
+        registerCategoryPath(`/${a.categorySlug}/${a.subcategorySlug}`, itemDate);
+      }
+    }
+  }
+  for (const r of publishedResources) {
+    const itemDate = (r.updatedAt || '').slice(0, 10);
+    if (r.categorySlug) {
+      registerCategoryPath(`/${r.categorySlug}`, itemDate);
+      if (r.subcategorySlug) {
+        registerCategoryPath(`/${r.categorySlug}/${r.subcategorySlug}`, itemDate);
+      }
+    }
+  }
+
+  const categoryEntries = Array.from(populatedCategoryLastmod.entries()).map(([p, lastmod]) => ({
+    path: p,
+    lastmod,
   }));
-  const articleEntries = articles
-    .filter((a) => a.status === 'published')
-    .map((a) => ({
-      path: `/blog/${a.slug}`,
-      lastmod: (a.updatedAt || a.publishedAt || '').slice(0, 10),
-    }));
-  const resourceEntries = resources
-    .filter((r) => r.status === 'published')
-    .map((r) => ({
-      path: `/resources/${r.slug}`,
-      lastmod: (r.updatedAt || '').slice(0, 10),
-    }));
+  const articleEntries = publishedArticles.map((a) => ({
+    path: `/blog/${a.slug}`,
+    lastmod: (a.updatedAt || a.publishedAt || '').slice(0, 10),
+  }));
+  const resourceEntries = publishedResources.map((r) => ({
+    path: `/resources/${r.slug}`,
+    lastmod: (r.updatedAt || '').slice(0, 10),
+  }));
 
   const deduped = new Map<string, string>();
   for (const p of staticPaths) deduped.set(p, '');
@@ -413,7 +480,8 @@ export function buildSitemapXml(
   const urlNodes = Array.from(deduped.entries())
     .map(([p, lastmod]) => {
       const lastModTag = lastmod ? `\n    <lastmod>${escapeAttr(lastmod)}</lastmod>` : '';
-      return `  <url>\n    <loc>${escapeAttr(`${cleanBase}${p}`)}</loc>${lastModTag}\n    <changefreq>${p === '/' || p === '/blog' ? 'daily' : 'weekly'}</changefreq>\n  </url>`;
+      const locValue = cleanBase ? `${cleanBase}${p}` : p;
+      return `  <url>\n    <loc>${escapeAttr(locValue)}</loc>${lastModTag}\n    <changefreq>${p === '/' || p === '/blog' ? 'daily' : 'weekly'}</changefreq>\n  </url>`;
     })
     .join('\n');
 

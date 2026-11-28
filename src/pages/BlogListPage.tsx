@@ -83,7 +83,7 @@ export function BlogListPage({
           Latest Articles
         </h1>
         <p className="text-base text-[#625D56] leading-relaxed">
-          Long-form craft essays, design tool benchmarks, brand strategy guides, and curated visual commentary.
+          Long-form craft essays, design tool guides and recommendations, brand strategy notes, and curated visual commentary.
         </p>
       </div>
 
@@ -173,7 +173,7 @@ export function BlogListPage({
           }
           description={
             publishedArticles.length === 0
-              ? 'Published articles from the Firestore articles collection will appear here automatically. Drafts remain invisible to public visitors.'
+              ? 'Published articles will appear here automatically once editorial review is complete.'
               : 'Try clearing your search query or switching to All Departments.'
           }
           databaseStatus={payload.databaseStatus}

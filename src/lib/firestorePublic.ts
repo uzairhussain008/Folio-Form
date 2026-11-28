@@ -15,6 +15,9 @@ import type {
   ArticleRecord,
   CategoryRecord,
   FaqItem,
+  MediaApprovalStatus,
+  MediaRecord,
+  MediaSlot,
   PublicSitePayload,
   RedirectRecord,
   ResourceRecord,
@@ -22,6 +25,8 @@ import type {
   SourceReference,
   SupportingImageItem,
 } from './contentTypes.ts';
+import { normalizeCategoryDescription } from './categoriesTaxonomy.ts';
+import { mergeApprovedSupportingMedia } from './editorial.ts';
 import firebaseConfig from '../../firebase-applet-config.json' with { type: 'json' };
 
 const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
@@ -85,6 +90,10 @@ function mapStringList(raw: unknown): string[] | undefined {
 }
 
 export function mapSiteSettingsDoc(id: string, s: DocumentData): SiteSettingsRecord {
+  const socialLinks =
+    s.socialLinks && typeof s.socialLinks === 'object'
+      ? (s.socialLinks as Record<string, unknown>)
+      : {};
   return {
     id,
     brandName: String(s.brandName || ''),
@@ -92,6 +101,15 @@ export function mapSiteSettingsDoc(id: string, s: DocumentData): SiteSettingsRec
     description: String(s.description || ''),
     accentColor: String(s.accentColor || '#1B3B6F'),
     editorialEmail: String(s.editorialEmail || ''),
+    ...(s.instagramUrl || socialLinks.instagram
+      ? { instagramUrl: String(s.instagramUrl || socialLinks.instagram) }
+      : {}),
+    ...(s.pinterestUrl || socialLinks.pinterest
+      ? { pinterestUrl: String(s.pinterestUrl || socialLinks.pinterest) }
+      : {}),
+    ...(s.behanceUrl || socialLinks.behance
+      ? { behanceUrl: String(s.behanceUrl || socialLinks.behance) }
+      : {}),
     heroHeadline: String(s.heroHeadline || ''),
     heroSubheadline: String(s.heroSubheadline || ''),
     adsEnabled: Boolean(s.adsEnabled),
@@ -235,7 +253,7 @@ export function mapCategoryDoc(id: string, data: DocumentData): CategoryRecord {
     id,
     name: String(data.name || ''),
     slug: String(data.slug || ''),
-    description: String(data.description || ''),
+    description: normalizeCategoryDescription(String(data.description || '')),
     parentId: data.parentId ? String(data.parentId) : null,
     parentSlug: data.parentSlug ? String(data.parentSlug) : null,
     sortOrder: Number(data.sortOrder || 0),
@@ -278,9 +296,32 @@ export function mapResourceDoc(id: string, data: DocumentData): ResourceRecord {
   };
 }
 
+export function mapPublicMediaDoc(id: string, data: DocumentData): MediaRecord {
+  return {
+    id,
+    articleId: String(data.articleId || ''),
+    slot: (data.slot || 'supporting') as MediaSlot,
+    unsplashPhotoId: String(data.unsplashPhotoId || ''),
+    imageUrl: String(data.imageUrl || ''),
+    downloadLocation: String(data.downloadLocation || ''),
+    photographerName: String(data.photographerName || ''),
+    photographerUrl: String(data.photographerUrl || ''),
+    unsplashPhotoUrl: String(data.unsplashPhotoUrl || ''),
+    altText: String(data.altText || ''),
+    width: Number(data.width || 0),
+    height: Number(data.height || 0),
+    aspectRatio: String(data.aspectRatio || '4:3'),
+    approvalStatus: (data.approvalStatus || 'pending') as MediaApprovalStatus,
+    downloadTriggered: Boolean(data.downloadTriggered),
+    createdBy: String(data.createdBy || ''),
+    createdAt: toIsoString(data.createdAt),
+    updatedAt: toIsoString(data.updatedAt),
+  };
+}
+
 export async function loadPublicSiteFromFirestore(): Promise<PublicSitePayload> {
   try {
-    const [categoriesSnap, articlesSnap, resourcesSnap, settingsSnap] = await Promise.all([
+    const [categoriesSnap, articlesSnap, resourcesSnap, settingsSnap, mediaSnap] = await Promise.all([
       getDocs(query(collection(publicDb, 'categories'), orderBy('sortOrder', 'asc'), limit(200))),
       getDocs(
         query(collection(publicDb, 'articles'), where('status', '==', 'published'), limit(200)),
@@ -289,11 +330,25 @@ export async function loadPublicSiteFromFirestore(): Promise<PublicSitePayload> 
         query(collection(publicDb, 'resources'), where('status', '==', 'published'), limit(200)),
       ),
       getDoc(doc(publicDb, 'siteSettings', 'global')),
+      getDocs(
+        query(collection(publicDb, 'media'), where('approvalStatus', '==', 'approved'), limit(500)),
+      ).catch(() => null),
     ]);
+
+    const approvedMedia = mediaSnap
+      ? mediaSnap.docs.map((d) => mapPublicMediaDoc(d.id, d.data()))
+      : [];
 
     const categories = categoriesSnap.docs.map((d) => mapCategoryDoc(d.id, d.data()));
     const articles = articlesSnap.docs
-      .map((d) => mapArticleDoc(d.id, d.data()))
+      .map((d) => {
+        const mapped = mapArticleDoc(d.id, d.data());
+        const supportingImages = mergeApprovedSupportingMedia(mapped, approvedMedia);
+        return {
+          ...mapped,
+          ...(supportingImages.length > 0 ? { supportingImages } : { supportingImages: undefined }),
+        };
+      })
       .sort((a, b) => (b.publishedAt || b.updatedAt).localeCompare(a.publishedAt || a.updatedAt));
     const resources = resourcesSnap.docs.map((d) => mapResourceDoc(d.id, d.data()));
 

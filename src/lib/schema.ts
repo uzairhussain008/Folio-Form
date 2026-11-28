@@ -104,24 +104,24 @@ export function buildJsonLdGraphForRoute(
     return null;
   }
 
-  const cleanBase = baseUrl.replace(/\/+$/, '');
-  const orgId = `${cleanBase}/#organization`;
-  const websiteId = `${cleanBase}/#website`;
+  const cleanBase = (baseUrl || '').trim().replace(/\/+$/, '');
+  const orgId = cleanBase ? `${cleanBase}/#organization` : '#organization';
+  const websiteId = cleanBase ? `${cleanBase}/#website` : '#website';
 
   const orgNode: Record<string, unknown> = {
     '@type': 'Organization',
     '@id': orgId,
     name: site.brandName,
-    url: cleanBase,
+    url: cleanBase || '/',
     description: site.description,
-    email: site.editorialEmail,
+    ...(site.editorialEmail ? { email: site.editorialEmail } : {}),
   };
 
   const websiteNode: Record<string, unknown> = {
     '@type': 'WebSite',
     '@id': websiteId,
     name: site.brandName,
-    url: cleanBase,
+    url: cleanBase || '/',
     description: site.description,
     publisher: { '@id': orgId },
     inLanguage: 'en-US',

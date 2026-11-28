@@ -4,7 +4,6 @@ import type { PublicSitePayload } from '../lib/contentTypes.ts';
 import { SECTION_4_TAXONOMY } from '../lib/categoriesTaxonomy.ts';
 import { EditorialPlate } from '../components/EditorialPlate.tsx';
 import { ArticleEntryCard } from '../components/ArticleEntryCard.tsx';
-import { EmptyEditorialState } from '../components/EmptyDatabaseNotice.tsx';
 
 interface HomePageProps {
   site: SiteConfig;
@@ -18,9 +17,10 @@ export function HomePage({ site, payload, onNavigate }: HomePageProps) {
 
   const featuredArticle =
     publishedArticles.find((a) => a.isFeatured) || publishedArticles[0] || null;
-  const latestArticles = publishedArticles
-    .filter((a) => a.id !== featuredArticle?.id)
-    .slice(0, 6);
+  const latestArticles =
+    publishedArticles.length < 4
+      ? publishedArticles.slice(0, 6)
+      : publishedArticles.filter((a) => a.id !== featuredArticle?.id).slice(0, 6);
   const inspirationArticles = publishedArticles
     .filter((a) => a.categorySlug === 'inspiration')
     .slice(0, 3);
@@ -57,7 +57,7 @@ export function HomePage({ site, payload, onNavigate }: HomePageProps) {
               </h1>
               <p className="text-base sm:text-lg text-[#625D56] leading-relaxed max-w-xl mb-8">
                 {payload.siteSettings?.heroSubheadline ||
-                  `${site.brandName} is an editorial archive for graphic designers, brand builders, freelancers, and digital artists seeking thoughtful inspiration, vetted resources, and unhurried technical guides.`}
+                  `${site.brandName} is an editorial archive for graphic designers, brand builders, freelancers, and digital artists seeking thoughtful inspiration, curated resources, and practical craft guides.`}
               </p>
             </div>
 
@@ -93,69 +93,58 @@ export function HomePage({ site, payload, onNavigate }: HomePageProps) {
       </section>
 
       {/* 2. Featured Editorial Article */}
-      <section className="border-t border-[#E3DDD3] py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-baseline justify-between gap-4 mb-8">
-            <div>
-              <p className="text-xs font-medium uppercase tracking-widest text-[#625D56]">
-                Lead Story
-              </p>
-              <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[#1A1917] mt-1">
-                Featured Editorial
-              </h2>
+      {featuredArticle && (
+        <section className="border-t border-[#E3DDD3] py-16">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex items-baseline justify-between gap-4 mb-8">
+              <div>
+                <p className="text-xs font-medium uppercase tracking-widest text-[#625D56]">
+                  Lead Story
+                </p>
+                <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[#1A1917] mt-1">
+                  Featured Editorial
+                </h2>
+              </div>
+              <a
+                href="/blog"
+                onClick={(e) => handleLink(e, '/blog')}
+                className="text-xs font-semibold text-[#1B3B6F] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
+              >
+                All Dispatches →
+              </a>
             </div>
-            <a
-              href="/blog"
-              onClick={(e) => handleLink(e, '/blog')}
-              className="text-xs font-semibold text-[#1B3B6F] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
-            >
-              All Dispatches →
-            </a>
-          </div>
 
-          {featuredArticle ? (
             <ArticleEntryCard
               article={featuredArticle}
               variant="lead"
               onNavigate={onNavigate}
             />
-          ) : (
-            <EmptyEditorialState
-              sectionLabel="Lead Story Slot"
-              heading="Awaiting the first published editorial feature"
-              description="Featured essays appear in this lead frame automatically when an editor marks a published article as Featured in Firestore."
-              databaseStatus={payload.databaseStatus}
-              showDatabaseNotice
-              actionLabel="Browse Editorial Departments"
-              actionHref="/inspiration"
-              onNavigate={onNavigate}
-            />
-          )}
-        </div>
-      </section>
+          </div>
+        </section>
+      )}
 
       {/* 3. Latest Articles */}
-      <section className="border-t border-[#E3DDD3] py-16 bg-[#F2EEE6]/35">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-baseline justify-between gap-4 mb-8">
-            <div>
-              <p className="text-xs font-medium uppercase tracking-widest text-[#625D56]">
-                Recent Publications
-              </p>
-              <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[#1A1917] mt-1">
-                Latest Articles
-              </h2>
+      {latestArticles.length > 0 && (
+        <section className="border-t border-[#E3DDD3] py-16 bg-[#F2EEE6]/35">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex items-baseline justify-between gap-4 mb-8">
+              <div>
+                <p className="text-xs font-medium uppercase tracking-widest text-[#625D56]">
+                  Recent Publications
+                </p>
+                <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[#1A1917] mt-1">
+                  Latest Articles
+                </h2>
+              </div>
+              <a
+                href="/blog"
+                onClick={(e) => handleLink(e, '/blog')}
+                className="text-xs font-semibold text-[#1B3B6F] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
+              >
+                View Archive →
+              </a>
             </div>
-            <a
-              href="/blog"
-              onClick={(e) => handleLink(e, '/blog')}
-              className="text-xs font-semibold text-[#1B3B6F] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
-            >
-              View Archive →
-            </a>
-          </div>
 
-          {latestArticles.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12">
               {latestArticles.map((article) => (
                 <ArticleEntryCard
@@ -165,16 +154,9 @@ export function HomePage({ site, payload, onNavigate }: HomePageProps) {
                 />
               ))}
             </div>
-          ) : (
-            <EmptyEditorialState
-              sectionLabel="Latest Journal Stream"
-              heading="No published articles in the archive yet"
-              description="This section dynamically queries the published articles collection ordered by publication date. Drafts and review items remain strictly private."
-              databaseStatus={payload.databaseStatus}
-            />
-          )}
-        </div>
-      </section>
+          </div>
+        </section>
+      )}
 
       {/* 4. Browse by Category (6 Departments + 40 Subcategories) */}
       <section className="border-t border-[#E3DDD3] py-16">
@@ -187,7 +169,7 @@ export function HomePage({ site, payload, onNavigate }: HomePageProps) {
               Browse by Category
             </h2>
             <p className="text-sm text-[#625D56] leading-relaxed">
-              Six curated editorial departments spanning visual inspiration, open and commercial resources, software evaluations, studio hardware, and foundational craft guides.
+              Six editorial departments spanning visual inspiration, open and commercial resources, software guides, studio hardware recommendations, and foundational craft tutorials.
             </p>
           </div>
 
@@ -244,38 +226,38 @@ export function HomePage({ site, payload, onNavigate }: HomePageProps) {
       </section>
 
       {/* 5. Design Inspiration Highlights (Asymmetric Split with Studio Plate) */}
-      <section className="border-t border-[#E3DDD3] py-16 bg-[#FFFFFF]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-            <div className="lg:col-span-5">
-              <EditorialPlate
-                src={site.plates.printSpecimens.url}
-                alt={site.plates.printSpecimens.alt}
-                caption={site.plates.printSpecimens.caption}
-                aspectClass="aspect-[4/3]"
-              />
-            </div>
-
-            <div className="lg:col-span-7">
-              <div className="flex items-baseline justify-between gap-4 mb-6 pb-4 border-b border-[#E3DDD3]">
-                <div>
-                  <p className="text-xs font-medium uppercase tracking-widest text-[#625D56]">
-                    Department I
-                  </p>
-                  <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[#1A1917] mt-1">
-                    Design Inspiration Highlights
-                  </h2>
-                </div>
-                <a
-                  href="/inspiration"
-                  onClick={(e) => handleLink(e, '/inspiration')}
-                  className="text-xs font-semibold text-[#1B3B6F] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
-                >
-                  Open Inspiration →
-                </a>
+      {inspirationArticles.length > 0 && (
+        <section className="border-t border-[#E3DDD3] py-16 bg-[#FFFFFF]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+              <div className="lg:col-span-5">
+                <EditorialPlate
+                  src={site.plates.printSpecimens.url}
+                  alt={site.plates.printSpecimens.alt}
+                  caption={site.plates.printSpecimens.caption}
+                  aspectClass="aspect-[4/3]"
+                />
               </div>
 
-              {inspirationArticles.length > 0 ? (
+              <div className="lg:col-span-7">
+                <div className="flex items-baseline justify-between gap-4 mb-6 pb-4 border-b border-[#E3DDD3]">
+                  <div>
+                    <p className="text-xs font-medium uppercase tracking-widest text-[#625D56]">
+                      Department I
+                    </p>
+                    <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[#1A1917] mt-1">
+                      Design Inspiration Highlights
+                    </h2>
+                  </div>
+                  <a
+                    href="/inspiration"
+                    onClick={(e) => handleLink(e, '/inspiration')}
+                    className="text-xs font-semibold text-[#1B3B6F] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
+                  >
+                    Open Inspiration →
+                  </a>
+                </div>
+
                 <div>
                   {inspirationArticles.map((article, idx) => (
                     <ArticleEntryCard
@@ -287,170 +269,146 @@ export function HomePage({ site, payload, onNavigate }: HomePageProps) {
                     />
                   ))}
                 </div>
-              ) : (
-                <EmptyEditorialState
-                  sectionLabel="Inspiration Archive"
-                  heading="No inspiration studies published yet"
-                  description="Curated branding, watercolor, packaging, and typography inspiration essays will appear here once published."
-                  databaseStatus={payload.databaseStatus}
-                  actionLabel="Browse 8 Inspiration Subcategories"
-                  actionHref="/inspiration"
-                  onNavigate={onNavigate}
-                />
-              )}
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* 6. Free Resource Highlights & 7. Premium Resource Recommendations */}
-      <section className="border-t border-[#E3DDD3] py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12">
-          {/* Free Resource Highlights */}
-          <div className="lg:col-span-6">
-            <div className="flex items-baseline justify-between gap-4 mb-6 pb-4 border-b border-[#E3DDD3]">
-              <div>
-                <p className="text-xs font-medium uppercase tracking-widest text-[#625D56]">
-                  Open Studio Library
-                </p>
-                <h2 className="font-serif text-2xl font-medium text-[#1A1917] mt-1">
-                  Free Resource Highlights
-                </h2>
-              </div>
-              <a
-                href="/free-resources"
-                onClick={(e) => handleLink(e, '/free-resources')}
-                className="text-xs font-semibold text-[#1B3B6F] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
-              >
-                All Freebies →
-              </a>
-            </div>
-
-            {freeResources.length > 0 ? (
-              <div className="divide-y divide-[#E3DDD3] border-b border-[#E3DDD3]">
-                {freeResources.map((res) => (
-                  <div key={res.id} className="py-4 flex items-baseline justify-between gap-4">
-                    <div>
-                      <h3 className="font-serif text-lg font-medium text-[#1A1917]">
-                        <a
-                          href={`/resources/${res.slug}`}
-                          onClick={(e) => handleLink(e, `/resources/${res.slug}`)}
-                          className="hover:text-[#1B3B6F]"
-                        >
-                          {res.title}
-                        </a>
-                      </h3>
-                      <p className="text-xs text-[#625D56] mt-1">
-                        {res.licenseSummary} · {res.summary}
-                      </p>
-                    </div>
-                    <span className="text-xs font-mono text-[#1B3B6F] shrink-0">Free</span>
+      {(freeResources.length > 0 || premiumResources.length > 0) && (
+        <section className="border-t border-[#E3DDD3] py-16">
+          <div
+            className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 gap-12 ${
+              freeResources.length > 0 && premiumResources.length > 0 ? 'lg:grid-cols-12' : ''
+            }`}
+          >
+            {/* Free Resource Highlights */}
+            {freeResources.length > 0 && (
+              <div className={premiumResources.length > 0 ? 'lg:col-span-6' : ''}>
+                <div className="flex items-baseline justify-between gap-4 mb-6 pb-4 border-b border-[#E3DDD3]">
+                  <div>
+                    <p className="text-xs font-medium uppercase tracking-widest text-[#625D56]">
+                      Open Studio Library
+                    </p>
+                    <h2 className="font-serif text-2xl font-medium text-[#1A1917] mt-1">
+                      Free Resource Highlights
+                    </h2>
                   </div>
-                ))}
+                  <a
+                    href="/free-resources"
+                    onClick={(e) => handleLink(e, '/free-resources')}
+                    className="text-xs font-semibold text-[#1B3B6F] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
+                  >
+                    All Freebies →
+                  </a>
+                </div>
+
+                <div className="divide-y divide-[#E3DDD3] border-b border-[#E3DDD3]">
+                  {freeResources.map((res) => (
+                    <div key={res.id} className="py-4 flex items-baseline justify-between gap-4">
+                      <div>
+                        <h3 className="font-serif text-lg font-medium text-[#1A1917]">
+                          <a
+                            href={`/resources/${res.slug}`}
+                            onClick={(e) => handleLink(e, `/resources/${res.slug}`)}
+                            className="hover:text-[#1B3B6F]"
+                          >
+                            {res.title}
+                          </a>
+                        </h3>
+                        <p className="text-xs text-[#625D56] mt-1">
+                          {res.licenseSummary} · {res.summary}
+                        </p>
+                      </div>
+                      <span className="text-xs font-mono text-[#1B3B6F] shrink-0">Free</span>
+                    </div>
+                  ))}
+                </div>
               </div>
-            ) : (
-              <EmptyEditorialState
-                sectionLabel="Free Fonts, Mockups & SVGs"
-                heading="Free resource index is ready for curation"
-                description="Vetted open-license fonts, mockups, SVG kits, and creative templates added in the Resource Manager will render in this ledger."
-                databaseStatus={payload.databaseStatus}
-                actionLabel="Explore Free Resource Categories"
-                actionHref="/free-resources"
-                onNavigate={onNavigate}
-              />
+            )}
+
+            {/* Premium Resource Recommendations */}
+            {premiumResources.length > 0 && (
+              <div className={freeResources.length > 0 ? 'lg:col-span-6' : ''}>
+                <div className="flex items-baseline justify-between gap-4 mb-6 pb-4 border-b border-[#E3DDD3]">
+                  <div>
+                    <p className="text-xs font-medium uppercase tracking-widest text-[#625D56]">
+                      Commercial Releases
+                    </p>
+                    <h2 className="font-serif text-2xl font-medium text-[#1A1917] mt-1">
+                      Premium Resource Picks
+                    </h2>
+                  </div>
+                  <a
+                    href="/premium-resources"
+                    onClick={(e) => handleLink(e, '/premium-resources')}
+                    className="text-xs font-semibold text-[#1B3B6F] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
+                  >
+                    All Premium →
+                  </a>
+                </div>
+
+                <div className="divide-y divide-[#E3DDD3] border-b border-[#E3DDD3]">
+                  {premiumResources.map((res) => (
+                    <div key={res.id} className="py-4 flex items-baseline justify-between gap-4">
+                      <div>
+                        <h3 className="font-serif text-lg font-medium text-[#1A1917]">
+                          <a
+                            href={`/resources/${res.slug}`}
+                            onClick={(e) => handleLink(e, `/resources/${res.slug}`)}
+                            className="hover:text-[#1B3B6F]"
+                          >
+                            {res.title}
+                          </a>
+                        </h3>
+                        <p className="text-xs text-[#625D56] mt-1">
+                          {res.licenseSummary} · {res.summary}
+                        </p>
+                      </div>
+                      <span className="text-xs font-mono text-[#625D56] shrink-0">Premium</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
             )}
           </div>
-
-          {/* Premium Resource Recommendations */}
-          <div className="lg:col-span-6">
-            <div className="flex items-baseline justify-between gap-4 mb-6 pb-4 border-b border-[#E3DDD3]">
-              <div>
-                <p className="text-xs font-medium uppercase tracking-widest text-[#625D56]">
-                  Commercial Releases
-                </p>
-                <h2 className="font-serif text-2xl font-medium text-[#1A1917] mt-1">
-                  Premium Resource Picks
-                </h2>
-              </div>
-              <a
-                href="/premium-resources"
-                onClick={(e) => handleLink(e, '/premium-resources')}
-                className="text-xs font-semibold text-[#1B3B6F] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
-              >
-                All Premium →
-              </a>
-            </div>
-
-            {premiumResources.length > 0 ? (
-              <div className="divide-y divide-[#E3DDD3] border-b border-[#E3DDD3]">
-                {premiumResources.map((res) => (
-                  <div key={res.id} className="py-4 flex items-baseline justify-between gap-4">
-                    <div>
-                      <h3 className="font-serif text-lg font-medium text-[#1A1917]">
-                        <a
-                          href={`/resources/${res.slug}`}
-                          onClick={(e) => handleLink(e, `/resources/${res.slug}`)}
-                          className="hover:text-[#1B3B6F]"
-                        >
-                          {res.title}
-                        </a>
-                      </h3>
-                      <p className="text-xs text-[#625D56] mt-1">
-                        {res.licenseSummary} · {res.summary}
-                      </p>
-                    </div>
-                    <span className="text-xs font-mono text-[#625D56] shrink-0">Premium</span>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <EmptyEditorialState
-                sectionLabel="Foundries & Graphic Packs"
-                heading="Premium recommendations will publish here"
-                description="Commercial type families, mockup suites, and sticker or illustration packs approved for publication will appear in this section."
-                databaseStatus={payload.databaseStatus}
-                actionLabel="View Premium Categories"
-                actionHref="/premium-resources"
-                onNavigate={onNavigate}
-              />
-            )}
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* 8. Design & Creator Tool Recommendations */}
-      <section className="border-t border-[#E3DDD3] py-16 bg-[#F2EEE6]/40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-            <div className="lg:col-span-7">
-              <div className="flex flex-wrap items-baseline justify-between gap-4 mb-6 pb-4 border-b border-[#E3DDD3]">
-                <div>
-                  <p className="text-xs font-medium uppercase tracking-widest text-[#625D56]">
-                    Software &amp; Hardware
-                  </p>
-                  <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[#1A1917] mt-1">
-                    Design &amp; Creator Tool Recommendations
-                  </h2>
+      {toolArticles.length > 0 && (
+        <section className="border-t border-[#E3DDD3] py-16 bg-[#F2EEE6]/40">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+              <div className="lg:col-span-7">
+                <div className="flex flex-wrap items-baseline justify-between gap-4 mb-6 pb-4 border-b border-[#E3DDD3]">
+                  <div>
+                    <p className="text-xs font-medium uppercase tracking-widest text-[#625D56]">
+                      Software &amp; Hardware
+                    </p>
+                    <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[#1A1917] mt-1">
+                      Design &amp; Creator Tool Recommendations
+                    </h2>
+                  </div>
+                  <div className="flex items-center gap-4 text-xs font-semibold">
+                    <a
+                      href="/design-tools"
+                      onClick={(e) => handleLink(e, '/design-tools')}
+                      className="text-[#1B3B6F] hover:underline underline-offset-4"
+                    >
+                      Design Tools →
+                    </a>
+                    <a
+                      href="/creator-tools"
+                      onClick={(e) => handleLink(e, '/creator-tools')}
+                      className="text-[#1B3B6F] hover:underline underline-offset-4"
+                    >
+                      Creator Tools →
+                    </a>
+                  </div>
                 </div>
-                <div className="flex items-center gap-4 text-xs font-semibold">
-                  <a
-                    href="/design-tools"
-                    onClick={(e) => handleLink(e, '/design-tools')}
-                    className="text-[#1B3B6F] hover:underline underline-offset-4"
-                  >
-                    Design Tools →
-                  </a>
-                  <a
-                    href="/creator-tools"
-                    onClick={(e) => handleLink(e, '/creator-tools')}
-                    className="text-[#1B3B6F] hover:underline underline-offset-4"
-                  >
-                    Creator Tools →
-                  </a>
-                </div>
-              </div>
 
-              {toolArticles.length > 0 ? (
                 <div>
                   {toolArticles.map((article, idx) => (
                     <ArticleEntryCard
@@ -462,42 +420,36 @@ export function HomePage({ site, payload, onNavigate }: HomePageProps) {
                     />
                   ))}
                 </div>
-              ) : (
-                <EmptyEditorialState
-                  sectionLabel="Field-Tested Reviews"
-                  heading="Tool evaluations awaiting publication"
-                  description="Hands-on reviews of graphic design software, pen displays, website builders, and creator gear are stored in Firestore and disclosed transparently."
-                  databaseStatus={payload.databaseStatus}
-                  actionLabel="Read Affiliate Independence Policy"
-                  actionHref="/affiliate-disclosure"
-                  onNavigate={onNavigate}
-                />
-              )}
-            </div>
+              </div>
 
-            <div className="lg:col-span-5">
-              <EditorialPlate
-                src={site.plates.creatorDesk.url}
-                alt={site.plates.creatorDesk.alt}
-                caption={site.plates.creatorDesk.caption}
-                aspectClass="aspect-[4/3]"
-              />
+              <div className="lg:col-span-5">
+                <EditorialPlate
+                  src={site.plates.creatorDesk.url}
+                  alt={site.plates.creatorDesk.alt}
+                  caption={site.plates.creatorDesk.caption}
+                  aspectClass="aspect-[4/3]"
+                />
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* 9. Editor-Selected Articles & 10. Related Discovery */}
       <section className="border-t border-[#E3DDD3] py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12">
-          <div className="lg:col-span-7">
-            <p className="text-xs font-medium uppercase tracking-widest text-[#625D56]">
-              Curated Reading List
-            </p>
-            <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[#1A1917] mt-1 mb-6">
-              Editor-Selected Articles
-            </h2>
-            {editorPicks.length > 0 ? (
+        <div
+          className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 gap-12 ${
+            editorPicks.length > 0 ? 'lg:grid-cols-12' : ''
+          }`}
+        >
+          {editorPicks.length > 0 && (
+            <div className="lg:col-span-7">
+              <p className="text-xs font-medium uppercase tracking-widest text-[#625D56]">
+                Curated Reading List
+              </p>
+              <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[#1A1917] mt-1 mb-6">
+                Editor-Selected Articles
+              </h2>
               <div className="border-t border-[#E3DDD3]">
                 {editorPicks.map((article, idx) => (
                   <ArticleEntryCard
@@ -509,17 +461,10 @@ export function HomePage({ site, payload, onNavigate }: HomePageProps) {
                   />
                 ))}
               </div>
-            ) : (
-              <EmptyEditorialState
-                sectionLabel="Editors' Shelf"
-                heading="No editor-selected essays marked yet"
-                description="Articles flagged as Editor Picks in the editorial workflow will appear in this numbered reading index."
-                databaseStatus={payload.databaseStatus}
-              />
-            )}
-          </div>
+            </div>
+          )}
 
-          <div className="lg:col-span-5">
+          <div className={editorPicks.length > 0 ? 'lg:col-span-5' : 'max-w-3xl'}>
             <p className="text-xs font-medium uppercase tracking-widest text-[#625D56]">
               Related Discovery
             </p>

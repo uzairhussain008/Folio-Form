@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { DEFAULT_SITE_CONFIG, type SiteConfig } from './config/site.ts';
+import type { SiteConfig } from './config/site.ts';
 import type { PublicSitePayload } from './lib/contentTypes.ts';
+import { buildSiteConfigFromSettings } from './lib/staticSiteGenerator.ts';
 import {
   matchRoute,
   normalizePathname,
@@ -109,15 +110,7 @@ export function App({ initialPath, initialPayload }: AppProps) {
   }, [refreshPublicPayload]);
 
   const site: SiteConfig = useMemo(
-    () => ({
-      ...DEFAULT_SITE_CONFIG,
-      brandName: payload.siteSettings?.brandName || DEFAULT_SITE_CONFIG.brandName,
-      tagline: payload.siteSettings?.tagline || DEFAULT_SITE_CONFIG.tagline,
-      description: payload.siteSettings?.description || DEFAULT_SITE_CONFIG.description,
-      accentColor: payload.siteSettings?.accentColor || DEFAULT_SITE_CONFIG.accentColor,
-      editorialEmail:
-        payload.siteSettings?.editorialEmail || DEFAULT_SITE_CONFIG.editorialEmail,
-    }),
+    () => buildSiteConfigFromSettings(payload.siteSettings),
     [payload.siteSettings],
   );
 

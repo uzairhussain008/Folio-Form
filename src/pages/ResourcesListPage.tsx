@@ -86,7 +86,7 @@ export function ResourcesListPage({
           Creative Resource Library
         </h1>
         <p className="text-base text-[#625D56] leading-relaxed">
-          Hand-vetted typefaces, print mockups, open SVG libraries, and studio tools checked for transparent licensing and practical craft value.
+          Guides and recommendations for typefaces, print mockups, open SVG libraries, and studio tools with clear licensing notes.
         </p>
       </header>
 
@@ -158,7 +158,7 @@ export function ResourcesListPage({
           </h2>
           <p className="text-sm text-[#625D56] max-w-lg mx-auto leading-relaxed">
             {publishedResources.length === 0
-              ? 'Our editorial desk publishes vetted fonts, mockups, and creative tools here as each entry completes license verification.'
+              ? 'Our editorial desk publishes font, mockup, and creative tool recommendations here as entries are added.'
               : 'Try clearing the search query or switching to All Departments.'}
           </p>
         </div>

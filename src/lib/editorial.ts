@@ -1,7 +1,9 @@
 import type {
   AffiliateLinkRecord,
   ArticleRecord,
+  MediaRecord,
   PublicAffiliateRecommendation,
+  SupportingImageItem,
 } from './contentTypes.ts';
 import { addUnsplashUtmParams } from './unsplash.ts';
 import { isSafeUrl, sanitizePlainText, sanitizeSlug } from './sanitize.ts';
@@ -49,6 +51,143 @@ export function extractTocAndDecorateHtml(html: string): {
   );
 
   return { htmlWithAnchors, toc };
+}
+
+function normalizeImageIdentity(url: string): string {
+  return (url || '').trim().split('?')[0];
+}
+
+export function mergeApprovedSupportingMedia(
+  article: ArticleRecord,
+  approvedMedia: MediaRecord[],
+): SupportingImageItem[] {
+  const excludedBases = new Set<string>();
+  if (article.coverImageUrl) excludedBases.add(normalizeImageIdentity(article.coverImageUrl));
+  if (article.pinterestImageUrl) {
+    excludedBases.add(normalizeImageIdentity(article.pinterestImageUrl));
+  }
+  for (const m of approvedMedia) {
+    if (m.articleId === article.id && m.slot === 'pinterest' && m.imageUrl) {
+      excludedBases.add(normalizeImageIdentity(m.imageUrl));
+    }
+  }
+
+  const seenBases = new Set<string>();
+  const merged: SupportingImageItem[] = [];
+
+  for (const item of article.supportingImages || []) {
+    const base = normalizeImageIdentity(item.url);
+    if (!base || excludedBases.has(base) || seenBases.has(base)) continue;
+    seenBases.add(base);
+    merged.push(item);
+  }
+
+  const extraApproved = approvedMedia
+    .filter(
+      (m) =>
+        m.articleId === article.id &&
+        m.approvalStatus === 'approved' &&
+        m.slot === 'supporting' &&
+        Boolean(m.imageUrl),
+    )
+    .sort((a, b) => {
+      const timeCmp = (a.createdAt || '').localeCompare(b.createdAt || '');
+      return timeCmp !== 0 ? timeCmp : a.id.localeCompare(b.id);
+    });
+
+  for (const m of extraApproved) {
+    const base = normalizeImageIdentity(m.imageUrl);
+    if (!base || excludedBases.has(base) || seenBases.has(base)) continue;
+    seenBases.add(base);
+    merged.push({
+      url: m.imageUrl,
+      alt: m.altText || article.title,
+      ...(m.photographerName ? { creditName: m.photographerName } : {}),
+      ...(m.photographerUrl ? { creditUrl: m.photographerUrl } : {}),
+      ...(m.unsplashPhotoUrl ? { unsplashUrl: m.unsplashPhotoUrl } : {}),
+      ...(m.width > 0 ? { width: m.width } : {}),
+      ...(m.height > 0 ? { height: m.height } : {}),
+    });
+  }
+
+  return merged;
+}
+
+export interface ArticleH2SectionWithPlate {
+  html: string;
+  plate: SupportingImageItem | null;
+}
+
+export function splitArticleHtmlByH2Sections(htmlWithAnchors: string): {
+  introHtml: string;
+  sectionsHtml: string[];
+} {
+  if (!htmlWithAnchors) return { introHtml: '', sectionsHtml: [] };
+  const h2Matches = Array.from(htmlWithAnchors.matchAll(/<h2\b[^>]*>/gi));
+  if (h2Matches.length === 0) {
+    return { introHtml: htmlWithAnchors, sectionsHtml: [] };
+  }
+
+  const firstIdx = h2Matches[0].index ?? 0;
+  const introHtml = htmlWithAnchors.slice(0, firstIdx).trim();
+  const sectionsHtml: string[] = [];
+
+  for (let i = 0; i < h2Matches.length; i += 1) {
+    const start = h2Matches[i].index ?? 0;
+    const end = i + 1 < h2Matches.length ? (h2Matches[i + 1].index ?? htmlWithAnchors.length) : htmlWithAnchors.length;
+    const chunk = htmlWithAnchors.slice(start, end).trim();
+    if (chunk) sectionsHtml.push(chunk);
+  }
+
+  return { introHtml, sectionsHtml };
+}
+
+export function planInlineSupportingPlates(
+  htmlWithAnchors: string,
+  supportingImages: SupportingImageItem[],
+  excludedUrls: Array<string | undefined> = [],
+): {
+  introHtml: string;
+  sections: ArticleH2SectionWithPlate[];
+  remainingImages: SupportingImageItem[];
+} {
+  const excludedBases = new Set(
+    excludedUrls.map((u) => normalizeImageIdentity(u || '')).filter(Boolean),
+  );
+  const safeImages = (supportingImages || []).filter((img) => {
+    const base = normalizeImageIdentity(img.url);
+    return Boolean(base) && !excludedBases.has(base);
+  });
+
+  const { introHtml, sectionsHtml } = splitArticleHtmlByH2Sections(htmlWithAnchors);
+  if (sectionsHtml.length === 0 || safeImages.length === 0) {
+    return {
+      introHtml,
+      sections: sectionsHtml.map((html) => ({ html, plate: null })),
+      remainingImages: safeImages,
+    };
+  }
+
+  const countInBody = Math.min(safeImages.length, sectionsHtml.length);
+  const sectionToPlate = new Map<number, SupportingImageItem>();
+  let prevIdx = -1;
+  for (let j = 0; j < countInBody; j += 1) {
+    const remainingSlots = countInBody - j;
+    const maxIdx = sectionsHtml.length - remainingSlots;
+    const target = Math.floor(((j + 1) * sectionsHtml.length) / (countInBody + 1));
+    const idx = Math.max(prevIdx + 1, Math.min(maxIdx, target));
+    sectionToPlate.set(idx, safeImages[j]);
+    prevIdx = idx;
+  }
+
+  return {
+    introHtml,
+    sections: sectionsHtml.map((html, idx) => ({
+      html,
+      plate: sectionToPlate.get(idx) || null,
+    })),
+    remainingImages: safeImages.slice(countInBody),
+  };
 }
 
 /**

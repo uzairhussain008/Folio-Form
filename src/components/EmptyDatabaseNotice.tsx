@@ -32,7 +32,7 @@ export function EmptyEditorialState({
       </p>
       {showDatabaseNotice && databaseStatus === 'not_provisioned' && (
         <p className="text-xs text-[#1B3B6F] font-medium mt-4">
-          Database status: Cloud Firestore is awaiting Terms of Service confirmation and provisioning. No placeholder articles are shown.
+          Database status: Content archive is awaiting setup. No placeholder articles are shown.
         </p>
       )}
       {actionLabel && actionHref && onNavigate && (

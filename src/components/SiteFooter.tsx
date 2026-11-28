@@ -14,12 +14,19 @@ export function SiteFooter({ site, onNavigate }: SiteFooterProps) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const hasEmail = Boolean(site.editorialEmail && site.editorialEmail.trim());
+  const socialItems = [
+    { label: 'Instagram', url: site.socialLinks.instagram },
+    { label: 'Pinterest', url: site.socialLinks.pinterest },
+    { label: 'Behance', url: site.socialLinks.behance },
+  ].filter((item) => Boolean(item.url && item.url.trim()));
+
   return (
     <footer className="border-t border-[#E3DDD3] bg-[#F2EEE6]/60 mt-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-[#E3DDD3]">
           {/* Colophon */}
-          <div className="md:col-span-5 space-y-4">
+          <div className={`${hasEmail ? 'md:col-span-5' : 'md:col-span-6'} space-y-4`}>
             <a
               href="/"
               onClick={(e) => handleLink(e, '/')}
@@ -32,30 +39,17 @@ export function SiteFooter({ site, onNavigate }: SiteFooterProps) {
             </p>
             <p className="text-xs text-[#625D56]">{site.location}</p>
             <div className="pt-2 flex flex-wrap items-center gap-5 text-xs font-medium text-[#1A1917]">
-              <a
-                href={site.socialLinks.instagram}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-[#1B3B6F] underline underline-offset-4 decoration-[#E3DDD3]"
-              >
-                Instagram
-              </a>
-              <a
-                href={site.socialLinks.pinterest}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-[#1B3B6F] underline underline-offset-4 decoration-[#E3DDD3]"
-              >
-                Pinterest
-              </a>
-              <a
-                href={site.socialLinks.behance}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-[#1B3B6F] underline underline-offset-4 decoration-[#E3DDD3]"
-              >
-                Behance
-              </a>
+              {socialItems.map((item) => (
+                <a
+                  key={item.label}
+                  href={item.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[#1B3B6F] underline underline-offset-4 decoration-[#E3DDD3]"
+                >
+                  {item.label}
+                </a>
+              ))}
               <a
                 href="/sitemap.xml"
                 className="hover:text-[#1B3B6F] underline underline-offset-4 decoration-[#E3DDD3]"
@@ -86,7 +80,7 @@ export function SiteFooter({ site, onNavigate }: SiteFooterProps) {
           </div>
 
           {/* Publication & Policies */}
-          <div className="md:col-span-2">
+          <div className={hasEmail ? 'md:col-span-2' : 'md:col-span-3'}>
             <h2 className="font-sans text-xs font-semibold uppercase tracking-wider text-[#625D56] mb-4">
               Publication
             </h2>
@@ -139,21 +133,23 @@ export function SiteFooter({ site, onNavigate }: SiteFooterProps) {
             </ul>
           </div>
 
-          {/* Editorial Independence */}
-          <div className="md:col-span-2">
-            <h2 className="font-sans text-xs font-semibold uppercase tracking-wider text-[#625D56] mb-4">
-              Correspondence
-            </h2>
-            <p className="text-xs text-[#625D56] leading-relaxed mb-3">
-              Independent editorial reviews and curated creative tools. No paid placements disguised as journalism.
-            </p>
-            <a
-              href={`mailto:${site.editorialEmail}`}
-              className="text-xs font-medium text-[#1B3B6F] hover:underline break-all"
-            >
-              {site.editorialEmail}
-            </a>
-          </div>
+          {/* Correspondence (only rendered when configured in Website Settings) */}
+          {hasEmail && (
+            <div className="md:col-span-2">
+              <h2 className="font-sans text-xs font-semibold uppercase tracking-wider text-[#625D56] mb-4">
+                Correspondence
+              </h2>
+              <p className="text-xs text-[#625D56] leading-relaxed mb-3">
+                Independent editorial guides and curated creative resources. No paid placements disguised as journalism.
+              </p>
+              <a
+                href={`mailto:${site.editorialEmail}`}
+                className="text-xs font-medium text-[#1B3B6F] hover:underline break-all"
+              >
+                {site.editorialEmail}
+              </a>
+            </div>
+          )}
         </div>
 
         <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#625D56]">

@@ -70,9 +70,13 @@ test('SEO helpers mark admin noindex, missing article 404, and build robots/site
   assert.ok(robots.includes('Sitemap: https://folioandform.press/sitemap.xml'));
 
   const categories = flattenTaxonomyToCategoryRecords();
-  const sitemap = buildSitemapXml('https://folioandform.press', categories, [], []);
-  assert.ok(sitemap.includes('<loc>https://folioandform.press/inspiration/typography-inspiration</loc>'));
-  assert.ok(!sitemap.includes('/admin'));
+  const emptySitemap = buildSitemapXml('https://folioandform.press', categories, [], []);
+  assert.ok(emptySitemap.includes('<loc>https://folioandform.press/</loc>'));
+  assert.ok(emptySitemap.includes('<loc>https://folioandform.press/blog</loc>'));
+  assert.ok(emptySitemap.includes('<loc>https://folioandform.press/about</loc>'));
+  assert.ok(!emptySitemap.includes('/inspiration/typography-inspiration'));
+  assert.ok(!emptySitemap.includes('/resources'));
+  assert.ok(!emptySitemap.includes('/admin'));
 });
 
 test('Unsplash helpers apply UTM attribution, responsive sizing, and query normalization', async () => {
@@ -181,7 +185,9 @@ test('router matches /resources index cleanly and sitemap includes lastmod', () 
     [],
   );
 
-  assert.ok(sitemap.includes('<loc>https://folioandform.press/resources</loc>'));
+  assert.ok(!sitemap.includes('https://folioandform.press/resources'));
+  assert.ok(sitemap.includes('<loc>https://folioandform.press/inspiration</loc>'));
+  assert.ok(!sitemap.includes('/inspiration/typography-inspiration'));
   assert.ok(sitemap.includes('<loc>https://folioandform.press/blog/published-guide</loc>'));
   assert.ok(sitemap.includes('<lastmod>2026-06-02</lastmod>'));
   assert.ok(!sitemap.includes('secret-draft'));
@@ -1005,6 +1011,250 @@ test('staticSiteGenerator strips non-published content & invalid affiliates, pla
   assert.ok(headersText.includes('/assets/*'));
   assert.ok(headersText.includes('X-Robots-Tag: noindex, follow'));
 });
+
+test('resolveStaticBaseUrl ignores CF_PAGES_URL, omits fake canonical/Sitemap when unset, and empty categories/resources get noindex, follow', async () => {
+  const { resolveStaticBaseUrl } = await import('./staticSiteGenerator.ts');
+  const { renderSeoHeadTags } = await import('./seo.ts');
+
+  const cfOnly = resolveStaticBaseUrl(null, {
+    CF_PAGES_URL: 'https://11e6a234.folio-form.pages.dev',
+  });
+  assert.equal(cfOnly.baseUrl, '');
+  assert.equal(cfOnly.source, 'none');
+
+  const siteUrlEnv = resolveStaticBaseUrl(null, {
+    SITE_URL: 'https://example-studio.org/',
+    CF_PAGES_URL: 'https://11e6a234.folio-form.pages.dev',
+  });
+  assert.equal(siteUrlEnv.baseUrl, 'https://example-studio.org');
+  assert.equal(siteUrlEnv.source, 'env');
+
+  const noBaseHead = renderSeoHeadTags(
+    {
+      title: 'Home',
+      description: 'Desc',
+      robots: 'index, follow',
+      canonicalPath: '/',
+      ogType: 'website',
+      siteName: 'Folio & Form',
+      httpStatus: 200,
+    },
+    '',
+    null,
+  );
+  assert.ok(!noBaseHead.includes('rel="canonical"'));
+  assert.ok(!noBaseHead.includes('og:url'));
+
+  const robotsNoBase = buildRobotsTxt('');
+  assert.ok(!robotsNoBase.includes('Sitemap:'));
+
+  const emptyCatMeta = resolvePageSeoMeta(
+    { kind: 'category', categorySlug: 'inspiration' },
+    DEFAULT_SITE_CONFIG,
+    [],
+    [],
+    [],
+  );
+  assert.equal(emptyCatMeta.robots, 'noindex, follow');
+
+  const populatedCatMeta = resolvePageSeoMeta(
+    { kind: 'subcategory', categorySlug: 'free-resources', subcategorySlug: 'free-fonts' },
+    DEFAULT_SITE_CONFIG,
+    [
+      {
+        id: 'a1',
+        title: 'Free Fonts',
+        slug: 'free-fonts-guide',
+        subtitle: '',
+        excerpt: 'Excerpt',
+        bodyHtml: '<p>Body</p>',
+        coverImageUrl: '',
+        coverImageAlt: '',
+        categorySlug: 'free-resources',
+        subcategorySlug: 'free-fonts',
+        tags: [],
+        authorId: 'u1',
+        authorName: 'Editor',
+        status: 'published',
+        isFeatured: false,
+        isEditorPick: false,
+        readingTimeMinutes: 3,
+        seoTitle: '',
+        seoDescription: '',
+        publishedAt: '2026-06-01T00:00:00.000Z',
+        createdAt: '2026-06-01T00:00:00.000Z',
+        updatedAt: '2026-06-01T00:00:00.000Z',
+      },
+    ],
+    [],
+    [],
+  );
+  assert.equal(populatedCatMeta.robots, 'index, follow');
+
+  const emptyResMeta = resolvePageSeoMeta(
+    { kind: 'resources_index' },
+    DEFAULT_SITE_CONFIG,
+    [],
+    [],
+    [],
+  );
+  assert.equal(emptyResMeta.robots, 'noindex, follow');
+});
+
+test('buildSiteConfigFromSettings rejects generic social domains and leaves email blank unless configured', async () => {
+  const { buildSiteConfigFromSettings, isRealSocialProfileUrl } = await import('./staticSiteGenerator.ts');
+
+  assert.equal(isRealSocialProfileUrl('https://instagram.com'), false);
+  assert.equal(isRealSocialProfileUrl('https://pinterest.com/'), false);
+  assert.equal(isRealSocialProfileUrl('https://behance.net'), false);
+  assert.equal(isRealSocialProfileUrl('https://instagram.com/folioandform'), true);
+
+  const defaultBuilt = buildSiteConfigFromSettings(null);
+  assert.equal(defaultBuilt.editorialEmail, '');
+  assert.equal(defaultBuilt.socialLinks.instagram, '');
+  assert.equal(defaultBuilt.socialLinks.pinterest, '');
+  assert.equal(defaultBuilt.socialLinks.behance, '');
+
+  const configuredBuilt = buildSiteConfigFromSettings({
+    id: 'global',
+    brandName: 'Folio & Form',
+    tagline: 'Editorial',
+    description: 'Desc',
+    accentColor: '#1B3B6F',
+    editorialEmail: 'desk@example-studio.org',
+    instagramUrl: 'https://instagram.com',
+    pinterestUrl: 'https://pinterest.com/folioandform',
+    behanceUrl: 'https://behance.net/folioandform',
+    heroHeadline: 'Hero',
+    heroSubheadline: 'Sub',
+    updatedAt: '',
+  });
+  assert.equal(configuredBuilt.editorialEmail, 'desk@example-studio.org');
+  assert.equal(configuredBuilt.socialLinks.instagram, '');
+  assert.equal(configuredBuilt.socialLinks.pinterest, 'https://pinterest.com/folioandform');
+  assert.equal(configuredBuilt.socialLinks.behance, 'https://behance.net/folioandform');
+});
+
+test('mergeApprovedSupportingMedia & planInlineSupportingPlates place supporting plates after H2 sections and never insert Pinterest images', async () => {
+  const { mergeApprovedSupportingMedia, planInlineSupportingPlates } = await import('./editorial.ts');
+
+  const article = {
+    id: 'art-1',
+    title: 'Font Guide',
+    slug: 'font-guide',
+    subtitle: '',
+    excerpt: 'Excerpt',
+    bodyHtml: '',
+    coverImageUrl: 'https://images.unsplash.com/hero-1?w=1200',
+    coverImageAlt: 'Hero alt',
+    pinterestImageUrl: 'https://images.unsplash.com/pin-1?w=800',
+    categorySlug: 'free-resources',
+    subcategorySlug: 'free-fonts',
+    tags: [],
+    authorId: 'u1',
+    authorName: 'Editor',
+    status: 'published' as const,
+    isFeatured: false,
+    isEditorPick: false,
+    readingTimeMinutes: 5,
+    seoTitle: '',
+    seoDescription: '',
+    publishedAt: '2026-06-01T00:00:00.000Z',
+    createdAt: '2026-06-01T00:00:00.000Z',
+    updatedAt: '2026-06-01T00:00:00.000Z',
+  };
+
+  const merged = mergeApprovedSupportingMedia(article, [
+    {
+      id: 'm-pin',
+      articleId: 'art-1',
+      slot: 'pinterest',
+      unsplashPhotoId: 'pin-1',
+      imageUrl: 'https://images.unsplash.com/pin-1',
+      downloadLocation: '',
+      photographerName: 'Pin Photog',
+      photographerUrl: 'https://unsplash.com/@pin',
+      unsplashPhotoUrl: 'https://unsplash.com/photos/pin-1',
+      altText: 'Vertical pin image',
+      width: 1000,
+      height: 1500,
+      aspectRatio: '2:3',
+      approvalStatus: 'approved',
+      downloadTriggered: true,
+      createdBy: 'admin',
+      createdAt: '2026-06-01T00:00:00Z',
+      updatedAt: '',
+    },
+    {
+      id: 'm-sup-1',
+      articleId: 'art-1',
+      slot: 'supporting',
+      unsplashPhotoId: 'sup-1',
+      imageUrl: 'https://images.unsplash.com/sup-1',
+      downloadLocation: '',
+      photographerName: 'Photog One',
+      photographerUrl: 'https://unsplash.com/@one',
+      unsplashPhotoUrl: 'https://unsplash.com/photos/sup-1',
+      altText: 'Printed book page close-up',
+      width: 1600,
+      height: 1067,
+      aspectRatio: '4:3',
+      approvalStatus: 'approved',
+      downloadTriggered: true,
+      createdBy: 'admin',
+      createdAt: '2026-06-01T00:00:01Z',
+      updatedAt: '',
+    },
+    {
+      id: 'm-sup-2',
+      articleId: 'art-1',
+      slot: 'supporting',
+      unsplashPhotoId: 'sup-2',
+      imageUrl: 'https://images.unsplash.com/sup-2',
+      downloadLocation: '',
+      photographerName: 'Photog Two',
+      photographerUrl: 'https://unsplash.com/@two',
+      unsplashPhotoUrl: 'https://unsplash.com/photos/sup-2',
+      altText: 'Typography grid sketchbook on desk',
+      width: 1600,
+      height: 1067,
+      aspectRatio: '4:3',
+      approvalStatus: 'approved',
+      downloadTriggered: true,
+      createdBy: 'admin',
+      createdAt: '2026-06-01T00:00:02Z',
+      updatedAt: '',
+    },
+  ]);
+
+  assert.equal(merged.length, 2);
+  assert.ok(merged.every((m) => !m.url.includes('pin-1')));
+
+  const html =
+    '<p>Intro paragraph.</p><h2 id="s1">Section 1</h2><p>Body 1</p><h2 id="s2">Section 2</h2><p>Body 2</p><h2 id="s3">Section 3</h2><p>Body 3</p><h2 id="s4">Section 4</h2><p>Body 4</p>';
+  const planned = planInlineSupportingPlates(html, merged, [
+    article.coverImageUrl,
+    article.pinterestImageUrl,
+  ]);
+  assert.equal(planned.introHtml, '<p>Intro paragraph.</p>');
+  assert.equal(planned.sections.length, 4);
+  assert.equal(planned.remainingImages.length, 0);
+  const placed = planned.sections.filter((s) => s.plate !== null).map((s) => s.plate?.url);
+  assert.deepEqual(placed, ['https://images.unsplash.com/sup-1', 'https://images.unsplash.com/sup-2']);
+});
+
+test('normalizeCategoryDescription rewrites legacy exaggerated/internal category copy cleanly', async () => {
+  const { normalizeCategoryDescription } = await import('./categoriesTaxonomy.ts');
+  const legacy = normalizeCategoryDescription(
+    'Carefully vetted open-license fonts, studio mockups, clean SVG assets, and practical templates for everyday craft.',
+  );
+  assert.ok(!/vetted/i.test(legacy));
+  const hw = normalizeCategoryDescription(
+    'Tactile hardware reviews and workspace recommendations covering pen displays, cameras, audio, and studio ergonomics.',
+  );
+  assert.ok(!/tactile hardware reviews/i.test(hw));
+});
+
 
 
 

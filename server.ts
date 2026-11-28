@@ -15,7 +15,6 @@ import {
 } from 'firebase-admin/app';
 import { getAuth as getAdminAuth } from 'firebase-admin/auth';
 import { getFirestore as getAdminFirestore, type Firestore as AdminFirestore } from 'firebase-admin/firestore';
-import { DEFAULT_SITE_CONFIG } from './src/config/site.ts';
 import type {
   AffiliateApprovalStatus,
   AffiliateLinkRecord,
@@ -31,7 +30,10 @@ import type {
   UnsplashCandidate,
   UnsplashSearchResultPayload,
 } from './src/lib/contentTypes.ts';
-import { toPublicAffiliateRecommendation } from './src/lib/editorial.ts';
+import {
+  mergeApprovedSupportingMedia,
+  toPublicAffiliateRecommendation,
+} from './src/lib/editorial.ts';
 import {
   normalizeUnsplashSearchQuery,
 } from './src/lib/unsplash.ts';
@@ -51,9 +53,11 @@ import {
   loadPublicSiteFromFirestore,
   mapArticleDoc,
   mapCategoryDoc,
+  mapPublicMediaDoc,
   mapResourceDoc,
   mapSiteSettingsDoc,
 } from './src/lib/firestorePublic.ts';
+import { buildSiteConfigFromSettings } from './src/lib/staticSiteGenerator.ts';
 import {
   matchRoute,
   normalizePathname,
@@ -175,20 +179,29 @@ async function loadPublicSiteForServer(): Promise<PublicSitePayload> {
   if (firebaseAdminServices) {
     try {
       const { db } = firebaseAdminServices;
-      const [categoriesSnap, articlesSnap, resourcesSnap, settingsSnap, affiliatesSnap] =
+      const [categoriesSnap, articlesSnap, resourcesSnap, settingsSnap, affiliatesSnap, mediaSnap] =
         await Promise.all([
           db.collection('categories').orderBy('sortOrder', 'asc').limit(200).get(),
           db.collection('articles').where('status', '==', 'published').limit(200).get(),
           db.collection('resources').where('status', '==', 'published').limit(200).get(),
           db.collection('siteSettings').doc('global').get(),
           db.collection('affiliateLinks').where('approvalStatus', '==', 'approved').limit(200).get(),
+          db.collection('media').where('approvalStatus', '==', 'approved').limit(500).get(),
         ]);
 
+      const approvedMedia = mediaSnap.docs.map((d) => mapPublicMediaDoc(d.id, d.data()));
       const categories: CategoryRecord[] = categoriesSnap.docs.map((d) =>
         mapCategoryDoc(d.id, d.data()),
       );
       const articles: ArticleRecord[] = articlesSnap.docs
-        .map((d) => mapArticleDoc(d.id, d.data()))
+        .map((d) => {
+          const mapped = mapArticleDoc(d.id, d.data());
+          const supportingImages = mergeApprovedSupportingMedia(mapped, approvedMedia);
+          return {
+            ...mapped,
+            ...(supportingImages.length > 0 ? { supportingImages } : { supportingImages: undefined }),
+          };
+        })
         .sort((a, b) => (b.publishedAt || b.updatedAt).localeCompare(a.publishedAt || a.updatedAt));
       const resources: ResourceRecord[] = resourcesSnap.docs.map((d) =>
         mapResourceDoc(d.id, d.data()),
@@ -872,15 +885,7 @@ async function startServer() {
 
       const payload: PublicSitePayload = await loadPublicSiteForServer();
       const effectiveBase = resolveEffectiveBaseUrl(req, payload.siteSettings);
-      const siteConfig = {
-        ...DEFAULT_SITE_CONFIG,
-        brandName: payload.siteSettings?.brandName || DEFAULT_SITE_CONFIG.brandName,
-        tagline: payload.siteSettings?.tagline || DEFAULT_SITE_CONFIG.tagline,
-        description: payload.siteSettings?.description || DEFAULT_SITE_CONFIG.description,
-        accentColor: payload.siteSettings?.accentColor || DEFAULT_SITE_CONFIG.accentColor,
-        editorialEmail:
-          payload.siteSettings?.editorialEmail || DEFAULT_SITE_CONFIG.editorialEmail,
-      };
+      const siteConfig = buildSiteConfigFromSettings(payload.siteSettings);
 
       const matched = matchRoute(pathname, payload.categories);
       const seo = resolvePageSeoMeta(

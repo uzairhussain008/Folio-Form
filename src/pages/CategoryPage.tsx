@@ -252,7 +252,7 @@ export function CategoryPage({
           <EmptyEditorialState
             sectionLabel={activeSubTitle || mainTitle}
             heading={`No published entries in ${activeSubTitle || mainTitle} yet`}
-            description="When articles or resources assigned to this category are published in Firestore, they will appear here automatically."
+            description="Published articles and resources for this category will appear here automatically."
             databaseStatus={payload.databaseStatus}
             actionLabel="Return to All Departments"
             actionHref="/blog"

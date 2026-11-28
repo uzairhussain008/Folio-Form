@@ -32,13 +32,13 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   description:
     'An independent creative design and resource editorial publication for graphic designers, freelancers, brand builders, and digital artists.',
   accentColor: '#1B3B6F',
-  editorialEmail: 'editorial@folioandform.press',
+  editorialEmail: '',
   location: 'Published Independently · Global Studio Edition',
   foundedYear: 2026,
   socialLinks: {
-    instagram: 'https://instagram.com',
-    pinterest: 'https://pinterest.com',
-    behance: 'https://behance.net',
+    instagram: '',
+    pinterest: '',
+    behance: '',
     rss: '/sitemap.xml',
   },
   plates: {
@@ -50,7 +50,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     printSpecimens: {
       url: '/src/assets/images/editorial_print_specimens_1794931012737.jpg',
       alt: 'Overhead flat-lay of Risograph print samples, Japanese paper swatches, geometric grid sketches, and ceramic ink dish on limestone',
-      caption: 'Plate 02 — Tactile Risograph proofs, paper weights, and Swiss grid proportions.',
+      caption: 'Plate 02 — Risograph print proofs, paper weights, and Swiss grid proportions.',
     },
     creatorDesk: {
       url: '/src/assets/images/editorial_creator_desk_1794931013324.jpg',

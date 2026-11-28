@@ -230,6 +230,9 @@ export interface SiteSettingsRecord {
   description: string;
   accentColor: string;
   editorialEmail: string;
+  instagramUrl?: string;
+  pinterestUrl?: string;
+  behanceUrl?: string;
   heroHeadline: string;
   heroSubheadline: string;
   adsEnabled?: boolean;

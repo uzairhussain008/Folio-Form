@@ -1,7 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
 import type { PublicSitePayload } from '../lib/contentTypes.ts';
-import { extractTocAndDecorateHtml } from '../lib/editorial.ts';
+import {
+  extractTocAndDecorateHtml,
+  planInlineSupportingPlates,
+} from '../lib/editorial.ts';
 import { suggestRelatedArticles } from '../lib/internalLinks.ts';
 import { trackAffiliateClick, trackArticleEngagement } from '../lib/analytics.ts';
 import { isSafeUrl, sanitizeRichHtml } from '../lib/sanitize.ts';
@@ -101,6 +104,11 @@ export function ArticleDetailPage({ slug, payload, onNavigate }: ArticleDetailPa
 
   const relatedArticles = [...explicitRelated, ...fallbackRelated].slice(0, 3);
   const supportingImages = article.supportingImages || [];
+  const { introHtml, sections: bodySections, remainingImages } = planInlineSupportingPlates(
+    htmlWithAnchors,
+    supportingImages,
+    [article.coverImageUrl, article.pinterestImageUrl],
+  );
   const keyTakeaways = article.keyTakeaways || [];
   const faqItems = article.faqItems || [];
   const sourceReferences = (article.sourceReferences || []).filter(
@@ -303,11 +311,39 @@ export function ArticleDetailPage({ slug, payload, onNavigate }: ArticleDetailPa
             </nav>
           )}
 
-          {/* Semantic Article Body */}
-          <div
-            className="text-[#1A1917] text-base sm:text-[17px] leading-[1.82] space-y-5 editorial-prose editorial-dropcap"
-            dangerouslySetInnerHTML={{ __html: htmlWithAnchors }}
-          />
+          {/* Semantic Article Body with Inline Supporting Plates */}
+          {introHtml && (
+            <div
+              className="text-[#1A1917] text-base sm:text-[17px] leading-[1.82] space-y-5 editorial-prose editorial-dropcap"
+              dangerouslySetInnerHTML={{ __html: introHtml }}
+            />
+          )}
+
+          {bodySections.map((section, idx) => (
+            <div key={`body-section-${idx}`}>
+              <div
+                className={`text-[#1A1917] text-base sm:text-[17px] leading-[1.82] space-y-5 editorial-prose${
+                  !introHtml && idx === 0 ? ' editorial-dropcap' : ''
+                }`}
+                dangerouslySetInnerHTML={{ __html: section.html }}
+              />
+              {section.plate && (
+                <div className="my-8">
+                  <EditorialPlate
+                    src={section.plate.url}
+                    alt={section.plate.alt || article.title}
+                    aspectClass="aspect-[4/3]"
+                    aspectRatio="4:3"
+                    width={section.plate.width}
+                    height={section.plate.height}
+                    creditName={section.plate.creditName}
+                    creditUrl={section.plate.creditUrl}
+                    unsplashUrl={section.plate.unsplashUrl}
+                  />
+                </div>
+              )}
+            </div>
+          ))}
 
           {/* Controlled In-Content Ad / Partner Slot */}
           <AdPlacementSlot
@@ -316,8 +352,8 @@ export function ArticleDetailPage({ slug, payload, onNavigate }: ArticleDetailPa
             articleShowAds={article.showAdPlacements}
           />
 
-          {/* Supporting Image Plates (Explicitly Approved) */}
-          {supportingImages.length > 0 && (
+          {/* Any Remaining Supporting Image Plates Beyond Body Sections */}
+          {remainingImages.length > 0 && (
             <section
               aria-label="Supporting studio photography"
               className="mt-12 pt-8 border-t border-[#E3DDD3] space-y-8"
@@ -326,11 +362,11 @@ export function ArticleDetailPage({ slug, payload, onNavigate }: ArticleDetailPa
                 Visual Reference Plates
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                {supportingImages.map((img, index) => (
+                {remainingImages.map((img, index) => (
                   <EditorialPlate
                     key={`${img.url}-${index}`}
                     src={img.url}
-                    alt={img.alt}
+                    alt={img.alt || article.title}
                     aspectClass="aspect-[4/3]"
                     aspectRatio="4:3"
                     width={img.width}
@@ -536,10 +572,10 @@ export function ArticleDetailPage({ slug, payload, onNavigate }: ArticleDetailPa
                 Continue Exploring
               </p>
               <h2 className="font-serif text-2xl font-medium text-[#1A1917]">
-                Browse Vetted Fonts, Mockups &amp; Studio Tools
+                Explore Fonts, Mockups &amp; Studio Tools
               </h2>
               <p className="text-xs text-[#625D56] leading-relaxed">
-                Every release in our Creative Resource Library notes license clarity and authentic commercial usage scope.
+                Guides and recommendations across our Creative Resource Library with clear licensing notes and practical usage scope.
               </p>
             </div>
             <a

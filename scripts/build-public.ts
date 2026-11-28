@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import React from 'react';
 import { renderToString } from 'react-dom/server';
 import { build as viteBuild } from 'vite';
-import { DEFAULT_SITE_CONFIG, type SiteConfig } from '../src/config/site.ts';
+import type { SiteConfig } from '../src/config/site.ts';
 import {
   loadActiveRedirectsFromFirestore,
   loadPublicSiteFromFirestore,
@@ -15,6 +15,7 @@ import {
   buildCloudflareHeadersFile,
   buildCloudflareRedirectsFile,
   buildMinimalBootstrapSite,
+  buildSiteConfigFromSettings,
   planStaticPublicRoutes,
   resolveStaticBaseUrl,
   routePathToOutputFile,
@@ -61,23 +62,15 @@ async function main() {
 
   const publicPayload = sanitizePublicStaticPayload(rawPayload);
   const { baseUrl, source: baseUrlSource } = resolveStaticBaseUrl(publicPayload.siteSettings);
-  if (baseUrlSource === 'fallback') {
+  if (baseUrlSource === 'none') {
     console.warn(
-      `Warning: canonicalBaseUrl is not set in siteSettings/global and SITE_URL/CF_PAGES_URL is unset; defaulting canonical URLs to ${baseUrl}.`,
+      'Notice: canonicalBaseUrl is not set in SEO Settings and SITE_URL is unset; omitting canonical/og:url tags and emitting path-only sitemap URLs.',
     );
   } else {
     console.log(`Using canonical base URL (${baseUrlSource}): ${baseUrl}`);
   }
 
-  const site: SiteConfig = {
-    ...DEFAULT_SITE_CONFIG,
-    brandName: publicPayload.siteSettings?.brandName || DEFAULT_SITE_CONFIG.brandName,
-    tagline: publicPayload.siteSettings?.tagline || DEFAULT_SITE_CONFIG.tagline,
-    description: publicPayload.siteSettings?.description || DEFAULT_SITE_CONFIG.description,
-    accentColor: publicPayload.siteSettings?.accentColor || DEFAULT_SITE_CONFIG.accentColor,
-    editorialEmail:
-      publicPayload.siteSettings?.editorialEmail || DEFAULT_SITE_CONFIG.editorialEmail,
-  };
+  const site: SiteConfig = buildSiteConfigFromSettings(publicPayload.siteSettings);
 
   const routes = planStaticPublicRoutes(publicPayload);
   console.log(
