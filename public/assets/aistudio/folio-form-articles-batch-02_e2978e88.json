@@ -1,0 +1,402 @@
+{
+  "schemaVersion": "1.0",
+  "note": "Bulk import file. Map fields by name to the existing article fields. Import every article with status 'review'. Never publish automatically.",
+  "articles": [
+    {
+      "title": "How to Pair Fonts: A Simple Guide for Beginners",
+      "slug": "how-to-pair-fonts-beginner-guide",
+      "mainCategorySlug": "tutorials-guides",
+      "subcategorySlug": "graphic-design-tutorials",
+      "shortDescription": "A beginner-friendly guide to pairing fonts: roles, contrast, five practical rules, six ready-to-use pairings and a ten-minute test.",
+      "introduction": "Pairing fonts looks like a matter of taste, but a few simple ideas make it much easier. This guide explains how to give each font a job, how much contrast you need, and how to test a pairing before you commit.",
+      "quickAnswer": "Pair one expressive font with one calm, readable font, and make them different enough that the contrast looks intentional, but not so different that the layout feels disconnected. A serif and a sans-serif is the easiest combination to start with. Test the pairing with your real text at the real size before you use it.",
+      "keyTakeaways": [
+        "Give each font a job: one for personality, one for readability.",
+        "Mix a serif with a sans-serif, and use only one expressive font.",
+        "Build hierarchy with size and weight as well as with the font itself.",
+        "Test every pairing with real text, on a phone-sized preview."
+      ],
+      "contentHtml": "<h2 id=\"what-font-pairing-means\">What font pairing actually means</h2>\n<p>Font pairing is choosing two typefaces that work together in one design, usually one for headlines and one for body text. A good pairing makes the hierarchy obvious at a glance: the reader knows what to read first, and the text stays comfortable to read afterwards.</p>\n<h2 id=\"start-with-the-job\">Start with the job each font has to do</h2>\n<p>Before looking at any font, decide the role of each one. A headline font only needs to look good at large sizes. A body font needs to stay readable in long paragraphs and on small screens. Choosing by role stops you from picking two fonts that both want attention.</p>\n<ul><li><strong>Primary font:</strong> sets the personality of the design. This is usually the headline font.</li><li><strong>Secondary font:</strong> supports the primary one. This is usually the body font and should stay out of the way.</li><li><strong>Optional accent:</strong> a third font used in one small place, such as a handwritten note or a quote.</li></ul>\n<h2 id=\"how-much-contrast\">How much contrast is enough?</h2>\n<p>Google Fonts Knowledge describes the main challenge of pairing as choosing a secondary typeface that is different enough from the first, but not too different. If two fonts are almost the same, the difference looks like a mistake. If they have nothing in common, the layout feels disconnected.</p>\n<p>The same source also notes that contrast does not have to come only from a second typeface. Size, case and letter spacing can create contrast even inside a single typeface, which makes one-family designs a safe place to start.</p>\n<h2 id=\"five-practical-rules\">Five practical rules</h2>\n<ol><li><strong>Mix a serif with a sans-serif.</strong> The two styles look different enough to give contrast, and they balance each other.</li><li><strong>Use only one expressive font.</strong> Pair one font with strong personality with one or two calm, neutral fonts.</li><li><strong>Match proportions.</strong> Fonts with a similar letter height and width usually sit together more comfortably.</li><li><strong>Build hierarchy with size and weight.</strong> A clear size jump between headline and body does more than a clever font choice.</li><li><strong>Keep functional text simple.</strong> Navigation, captions and long paragraphs read best in a clean typeface.</li></ol>\n<p>These are rules of thumb, not laws. Google Fonts Knowledge reminds readers that combining type is not a science with hard and fast rules, so always judge a pairing by looking at your own text.</p>\n<h2 id=\"six-pairings\">Six pairings you can copy and adapt</h2>\n<p>All of these fonts are on Google Fonts. You can find more about each one in our guide to <a href=\"/blog/25-beautiful-free-fonts-for-creative-projects\">25 beautiful free fonts for creative projects</a>.</p>\n<ul><li><strong>Playfair Display + Inter:</strong> an elegant editorial headline over a neutral, readable body. Good for blogs, magazines and boutique brands.</li><li><strong>DM Serif Display + DM Sans:</strong> a friendly, rounded voice from two fonts that share a design approach. Good for small-business branding and menus.</li><li><strong>Lora + Montserrat:</strong> a reading-friendly serif for text under a confident geometric heading. Good for long articles.</li><li><strong>Instrument Serif + Space Grotesk:</strong> a modern, slightly technical look. Good for portfolios and studio websites.</li><li><strong>Fraunces + Hanken Grotesk:</strong> a warm, characterful headline with a calm body. Good for food, lifestyle and independent brands.</li><li><strong>Bebas Neue + Work Sans:</strong> a tall, loud poster headline with a practical supporting font. Good for events and banners.</li></ul>\n<h2 id=\"ten-minute-test\">A ten-minute test you can run</h2>\n<ol><li>Write a real headline and one real paragraph from your project. Do not use placeholder text.</li><li>Set the headline in your primary font and the paragraph in your secondary font, with a clear size difference.</li><li>Shrink the preview to phone size and check that both still read clearly.</li><li>Squint at the layout. The headline should stand out first and the paragraph second.</li><li>If anything feels off, change only one font and test again.</li></ol>\n<h2 id=\"common-mistakes\">Common font pairing mistakes</h2>\n<ul><li><strong>Two expressive fonts together.</strong> They compete, and neither one wins.</li><li><strong>Fonts that are almost identical.</strong> The small difference looks accidental.</li><li><strong>Too many fonts.</strong> More than three usually makes a layout look cluttered.</li><li><strong>Display fonts for paragraphs.</strong> Fonts made for large sizes tire the eye in long text.</li><li><strong>Skipping the real-size test.</strong> A pairing that looks great in a specimen can fail on a phone.</li></ul>",
+      "authorName": "Folio & Form Editorial",
+      "authorProfile": "Folio & Form is an independent publication for graphic designers, freelancers and creators, publishing design inspiration, free and premium resources, tool recommendations and tutorials.",
+      "publicationDate": null,
+      "lastUpdatedDate": "2026-11-28",
+      "estimatedReadingTimeMinutes": 3,
+      "focusKeyword": "how to pair fonts",
+      "secondaryKeywords": [
+        "font pairing for beginners",
+        "font pairing rules",
+        "best font combinations",
+        "google fonts pairings",
+        "headline and body font"
+      ],
+      "relatedTopics": [
+        "typography basics",
+        "visual hierarchy",
+        "google fonts"
+      ],
+      "tags": [
+        "font pairing",
+        "typography",
+        "google fonts",
+        "tutorial",
+        "beginner design"
+      ],
+      "seoTitle": "How to Pair Fonts: A Simple Beginner’s Guide",
+      "metaDescription": "Learn how to pair fonts with five practical rules, six ready-to-use Google Fonts combinations and a ten-minute test you can run on your own text.",
+      "canonicalUrl": "",
+      "openGraphTitle": "How to Pair Fonts: A Simple Guide for Beginners",
+      "openGraphDescription": "Five practical rules, six pairings and a ten-minute test to choose fonts that work together.",
+      "pinterest": {
+        "title": "How to Pair Fonts: 5 Simple Rules + 6 Pairings",
+        "description": "Learn how to pair fonts without guessing. Five practical rules, six free Google Fonts pairings and a ten-minute test for beginners and small business owners.",
+        "keywords": [
+          "font pairing",
+          "font combinations",
+          "google fonts",
+          "typography tips",
+          "design tutorial",
+          "beginner design"
+        ],
+        "overlayText": "How to pair fonts in 5 simple rules"
+      },
+      "faq": [
+        {
+          "question": "How many fonts should I use in one design?",
+          "answer": "Two is a good default: one for headlines and one for body text. Add a third only if it has a clear job, such as a small handwritten accent."
+        },
+        {
+          "question": "Can I use two serif fonts together?",
+          "answer": "It can work, but it is harder, because two serifs are often too similar and the difference looks like a mistake. If you try it, make the roles very clear with strong differences in size and weight, and test it carefully."
+        },
+        {
+          "question": "Is it safe to start with fonts from the same family?",
+          "answer": "Yes. A single family with several styles and weights is an easy way to get contrast through size, weight and case without worrying about whether two different fonts match."
+        },
+        {
+          "question": "Are these pairings free to use commercially?",
+          "answer": "All of the fonts mentioned are on Google Fonts, which states that its fonts are open source and can be used commercially. Read the license on each font’s page before you use it in a product you distribute."
+        }
+      ],
+      "sourceReferences": [
+        {
+          "title": "Pairing typefaces",
+          "publisher": "Google Fonts Knowledge",
+          "url": "https://fonts.google.com/knowledge/choosing_type/pairing_typefaces"
+        },
+        {
+          "title": "Pairing typefaces using the font matrix",
+          "publisher": "Google Fonts Knowledge",
+          "url": "https://fonts.google.com/knowledge/choosing_type/pairing_typefaces_based_on_their_construction_using_the_font_matrix"
+        }
+      ],
+      "relatedArticleSlugs": [
+        "25-beautiful-free-fonts-for-creative-projects"
+      ],
+      "affiliateRecommendations": [],
+      "unsplashSearchTerms": {
+        "hero": [
+          "typography desk workspace",
+          "graphic designer typography layout"
+        ],
+        "supporting": [
+          "type specimen printed sheets",
+          "designer desk sketchbook",
+          "poster typography design",
+          "notebook lettering practice"
+        ],
+        "pinterest": [
+          "typography poster portrait",
+          "designer desk portrait"
+        ]
+      },
+      "imageNotes": "Stock photos only show general design workspaces and materials. Do not caption any photo as showing a specific product, brand or font.",
+      "schemaType": "BlogPosting",
+      "featured": false,
+      "status": "review",
+      "adminNotes": [
+        "This article intentionally has no affiliate recommendation. Add one later only if a real, relevant product fits.",
+        "Verify both source URLs return HTTP 200 before publishing.",
+        "The pairing suggestions are editorial opinions based on contrast and roles, not test results."
+      ]
+    },
+    {
+      "title": "20 Hand-Drawn Logo Design Ideas That Make Brands Feel Human",
+      "slug": "20-hand-drawn-logo-design-ideas-that-make-brands-feel-human",
+      "mainCategorySlug": "inspiration",
+      "subcategorySlug": "logo-design-ideas",
+      "shortDescription": "20 hand-drawn logo directions for small brands, from monoline scripts to stamp marks, with tips for turning a sketch into a usable vector logo.",
+      "introduction": "Hand-drawn logos give small brands a personal, human feel. This list gives you 20 hand-drawn directions to sketch from, each with the kind of brand it suits and a practical tip, plus a simple process for turning a drawing into a logo you can actually use.",
+      "quickAnswer": "A hand-drawn logo works when the imperfection looks intentional. Sketch several versions, pick one with a clear shape and readable lettering, then convert it to vector and make a one-colour and a small-size version so it works on screens, packaging and avatars.",
+      "keyTakeaways": [
+        "Hand-drawn marks make small brands feel personal, but they must stay readable.",
+        "Sketch many options and redraw the best one carefully.",
+        "Convert the final drawing to vector so it scales cleanly.",
+        "Always make a simplified one-colour version for small sizes."
+      ],
+      "contentHtml": "<h2 id=\"why-hand-drawn-logos-work\">Why hand-drawn logos feel human</h2>\n<p>A hand-drawn mark carries small irregularities that a typeface does not have. Those irregularities signal that a person made it, which can make a small brand feel warmer and more approachable. The risk is the opposite: a mark that is simply messy can look careless. The ideas below aim for imperfection that looks intentional.</p>\n<p>These are design directions, not examples of existing brands. Use them as starting points for your own sketches.</p>\n<h2 id=\"twenty-ideas\">20 hand-drawn logo ideas</h2>\n<h3>1. Hand-lettered wordmark</h3>\n<p>The brand name is drawn by hand, so every letter has small irregularities that a typeface does not have.</p>\n<ul><li><strong>Good for:</strong> Cafés, bakeries, independent shops.</li><li><strong>Tip:</strong> Draw the name at least ten times and keep the version with the best rhythm between letters.</li></ul>\n<h3>2. Monoline script signature</h3>\n<p>One continuous line of even thickness that flows like a signature.</p>\n<ul><li><strong>Good for:</strong> Personal brands, photographers, boutiques.</li><li><strong>Tip:</strong> Keep the line weight consistent so the mark still works at small sizes.</li></ul>\n<h3>3. Brush-stroke lettering</h3>\n<p>Lettering made with a brush or brush pen, with thick and thin strokes that show movement.</p>\n<ul><li><strong>Good for:</strong> Food brands, events, creative studios.</li><li><strong>Tip:</strong> Leave some rough edges, but make sure each letter stays readable.</li></ul>\n<h3>4. Pencil sketch texture</h3>\n<p>A logo that keeps visible pencil lines, as if it were still a sketch.</p>\n<ul><li><strong>Good for:</strong> Architects, illustrators, craft studios.</li><li><strong>Tip:</strong> Use a clean vector version for small sizes and keep the textured version for large uses.</li></ul>\n<h3>5. Imperfect circle badge</h3>\n<p>A hand-drawn circle or oval holds the name and a small icon, with slight wobble left in.</p>\n<ul><li><strong>Good for:</strong> Coffee roasters, craft makers, community groups.</li><li><strong>Tip:</strong> Draw the circle freehand rather than tracing a perfect one.</li></ul>\n<h3>6. Hand-drawn monogram</h3>\n<p>Two or three initials drawn together as one shape.</p>\n<ul><li><strong>Good for:</strong> Studios, makers, personal brands.</li><li><strong>Tip:</strong> Sketch many ligature options and pick the one that reads quickly.</li></ul>\n<h3>7. Doodle icon with a clean wordmark</h3>\n<p>A playful hand-drawn icon placed beside a simple, typeset name.</p>\n<ul><li><strong>Good for:</strong> Kids’ brands, stationery, small online shops.</li><li><strong>Tip:</strong> Keep the icon simple enough to be recognised at favicon size.</li></ul>\n<h3>8. Stamp or linocut mark</h3>\n<p>Bold shapes with a printed, slightly uneven edge, like a rubber stamp or a linocut print.</p>\n<ul><li><strong>Good for:</strong> Packaging, craft brands, markets.</li><li><strong>Tip:</strong> Test it in one colour first, since stamp styles work best in a single colour.</li></ul>\n<h3>9. Watercolor wash behind a mark</h3>\n<p>A soft watercolor shape sits behind a simple line logo.</p>\n<ul><li><strong>Good for:</strong> Wellness, weddings, floral and tea brands.</li><li><strong>Tip:</strong> Make a flat one-colour version so the logo still works on products and screens.</li></ul>\n<h3>10. Chalkboard lettering</h3>\n<p>Lettering with the texture and warmth of chalk on a board.</p>\n<ul><li><strong>Good for:</strong> Restaurants, cafés, pop-up markets.</li><li><strong>Tip:</strong> Use it for signs and menus, and keep a cleaner version for digital use.</li></ul>\n<h3>11. Botanical line illustration</h3>\n<p>A fine hand-drawn plant, leaf or flower paired with simple lettering.</p>\n<ul><li><strong>Good for:</strong> Skincare, florists, organic brands.</li><li><strong>Tip:</strong> Simplify the drawing so it does not become too detailed when shrunk.</li></ul>\n<h3>12. Hand-drawn emblem or crest</h3>\n<p>A small illustrated crest with a shield, ribbon or frame drawn by hand.</p>\n<ul><li><strong>Good for:</strong> Craft food, heritage-style brands, clubs.</li><li><strong>Tip:</strong> Keep the layout symmetrical and let the drawing quality give the character.</li></ul>\n<h3>13. Wobbly geometric shapes</h3>\n<p>Circles, squares and triangles drawn freehand and combined into a mark.</p>\n<ul><li><strong>Good for:</strong> Creative studios, education, children’s products.</li><li><strong>Tip:</strong> Let the shapes stay slightly uneven, but keep the overall composition balanced.</li></ul>\n<h3>14. Cut-paper collage</h3>\n<p>A mark built from rough-cut paper shapes.</p>\n<ul><li><strong>Good for:</strong> Art projects, community organisations, kids’ brands.</li><li><strong>Tip:</strong> Scan the shapes at high resolution and clean them up in vector software.</li></ul>\n<h3>15. Underlined handwritten tagline</h3>\n<p>A small handwritten line or underline adds personality to a typeset logo.</p>\n<ul><li><strong>Good for:</strong> Consultants, coaches, small service brands.</li><li><strong>Tip:</strong> Use the handwritten element once, so the logo does not feel crowded.</li></ul>\n<h3>16. Illustrated mascot with loose outlines</h3>\n<p>A character with hand-drawn, slightly imperfect lines.</p>\n<ul><li><strong>Good for:</strong> Food, games, children’s brands.</li><li><strong>Tip:</strong> Create a simplified version for small sizes and social media avatars.</li></ul>\n<h3>17. Hand-drawn pattern for packaging</h3>\n<p>A repeating hand-drawn pattern used alongside a simple logo.</p>\n<ul><li><strong>Good for:</strong> Packaging, tea, candles, stationery.</li><li><strong>Tip:</strong> Design the pattern so it repeats without obvious seams.</li></ul>\n<h3>18. Sign-painter style lettering</h3>\n<p>Confident marker or brush lettering inspired by hand-painted shop signs.</p>\n<ul><li><strong>Good for:</strong> Barbers, bars, workshops.</li><li><strong>Tip:</strong> Keep the baseline steady and the spacing even for a professional feel.</li></ul>\n<h3>19. Etched or engraved look</h3>\n<p>Fine hand-drawn lines and hatching that suggest an engraving.</p>\n<ul><li><strong>Good for:</strong> Spirits, heritage goods, premium craft products.</li><li><strong>Tip:</strong> Check that thin lines survive small sizes and single-colour printing.</li></ul>\n<h3>20. Founder’s handwriting</h3>\n<p>The owner’s real handwriting or signature becomes the logo, with their permission.</p>\n<ul><li><strong>Good for:</strong> Family businesses, personal brands.</li><li><strong>Tip:</strong> Get clear written permission, and test legibility with people who do not know the name.</li></ul>\n<h2 id=\"from-sketch-to-vector-logo\">From sketch to vector logo</h2>\n<p>A hand-drawn idea still needs to work as a practical logo. This process keeps the charm and makes the file usable everywhere.</p>\n<ol><li><strong>Sketch freely.</strong> Fill a page with rough versions before choosing one.</li><li><strong>Redraw the best one carefully.</strong> Use a fine pen or brush pen on clean paper.</li><li><strong>Scan or photograph it</strong> in good light at a high resolution.</li><li><strong>Convert it to vector.</strong> Use vector software to trace and clean the shapes so the logo scales without blurring.</li><li><strong>Make simplified versions.</strong> Create a one-colour version and a small-size version for favicons and avatars.</li><li><strong>Test it.</strong> Check it on a dark background, at small sizes, and in black and white.</li></ol>\n<h2 id=\"pairing-with-type\">Pairing a hand-drawn mark with clean type</h2>\n<p>Hand-drawn elements work best when the supporting text is calm. Pair a hand-drawn wordmark or icon with a clean sans-serif or a simple serif for addresses, taglines and packaging copy. Our guide to <a href=\"/blog/how-to-pair-fonts-beginner-guide\">how to pair fonts</a> explains the contrast idea in more detail, and our list of <a href=\"/blog/25-beautiful-free-fonts-for-creative-projects\">25 free fonts</a> has handwritten and script options to try.</p>\n<h2 id=\"mistakes-to-avoid\">Mistakes to avoid</h2>\n<ul><li><strong>Too much detail.</strong> Fine lines disappear at small sizes.</li><li><strong>No simplified version.</strong> Every logo needs a version that works as a tiny avatar.</li><li><strong>Hard-to-read lettering.</strong> If people cannot read the name, the style is too far.</li><li><strong>Copying a trend directly.</strong> Hand-drawn styles are popular, so add something specific to the brand.</li><li><strong>Using someone else’s handwriting without permission.</strong> Always get clear consent.</li></ul>",
+      "authorName": "Folio & Form Editorial",
+      "authorProfile": "Folio & Form is an independent publication for graphic designers, freelancers and creators, publishing design inspiration, free and premium resources, tool recommendations and tutorials.",
+      "publicationDate": null,
+      "lastUpdatedDate": "2026-11-28",
+      "estimatedReadingTimeMinutes": 5,
+      "focusKeyword": "hand-drawn logo design ideas",
+      "secondaryKeywords": [
+        "hand drawn logo ideas",
+        "handwritten logo design",
+        "logo inspiration for small business",
+        "sketch logo design",
+        "monoline logo ideas"
+      ],
+      "relatedTopics": [
+        "logo design",
+        "branding",
+        "hand lettering"
+      ],
+      "tags": [
+        "logo design",
+        "hand-drawn design",
+        "branding inspiration",
+        "lettering",
+        "small business"
+      ],
+      "seoTitle": "20 Hand-Drawn Logo Design Ideas for Human Brands",
+      "metaDescription": "20 hand-drawn logo ideas for small brands, with who each suits and tips for turning your sketch into a clean vector logo that works at any size.",
+      "canonicalUrl": "",
+      "openGraphTitle": "20 Hand-Drawn Logo Design Ideas That Make Brands Feel Human",
+      "openGraphDescription": "Twenty hand-drawn logo directions with tips for turning a sketch into a usable vector logo.",
+      "pinterest": {
+        "title": "20 Hand-Drawn Logo Ideas for Small Brands",
+        "description": "Save these 20 hand-drawn logo ideas for small brands. Monoline scripts, stamp marks, watercolor and more, with practical tips for turning your sketch into a vector logo.",
+        "keywords": [
+          "hand drawn logo",
+          "logo design ideas",
+          "branding inspiration",
+          "handwritten logo",
+          "small business logo",
+          "logo sketch"
+        ],
+        "overlayText": "20 hand-drawn logo ideas"
+      },
+      "faq": [
+        {
+          "question": "Are hand-drawn logos a good choice for a business?",
+          "answer": "They can be, especially for small, personal or craft brands that want a human feel. They work best when the lettering stays readable and there is a simplified version for small sizes."
+        },
+        {
+          "question": "Do I need to draw well to make a hand-drawn logo?",
+          "answer": "You do not need perfect drawing skills, but you do need patience. Sketch many versions and keep the one with the best shape and spacing. A designer can also refine your sketches."
+        },
+        {
+          "question": "How do I turn a hand-drawn logo into a vector?",
+          "answer": "Scan or photograph the final drawing at a high resolution, then trace it with vector software and clean up the shapes by hand so the lines are smooth and the file scales without blurring."
+        },
+        {
+          "question": "What file versions of a logo should I keep?",
+          "answer": "Keep a full-colour version, a one-colour version, a version for dark backgrounds and a simplified version for small sizes such as favicons and social avatars."
+        }
+      ],
+      "sourceReferences": [],
+      "relatedArticleSlugs": [
+        "how-to-pair-fonts-beginner-guide",
+        "25-beautiful-free-fonts-for-creative-projects"
+      ],
+      "affiliateRecommendations": [
+        {
+          "platform": "Adobe",
+          "merchant": "Adobe",
+          "productName": "Adobe Creative Cloud",
+          "productCategory": "Design software",
+          "standardProductUrl": "https://www.adobe.com/creativecloud.html",
+          "affiliateUrl": "",
+          "description": "Vector software such as Adobe Illustrator is one way to turn a scanned sketch into a clean, scalable logo file. Check current plan details on Adobe’s site before approving this card.",
+          "ctaText": "See Adobe Creative Cloud",
+          "placement": "section:from-sketch-to-vector-logo",
+          "disclosure": "We may earn a commission if you buy through this link, at no extra cost to you.",
+          "approvalStatus": "pending",
+          "notes": "Add the real Adobe affiliate URL, confirm the landing page and wording, then approve. Keep hidden until then."
+        }
+      ],
+      "unsplashSearchTerms": {
+        "hero": [
+          "hand lettering sketchbook",
+          "designer sketching logo paper"
+        ],
+        "supporting": [
+          "pencil sketches on paper",
+          "brush pen lettering",
+          "ink and watercolor studio",
+          "craft studio desk",
+          "stamp printing studio"
+        ],
+        "pinterest": [
+          "hand lettering portrait",
+          "sketchbook ink portrait"
+        ]
+      },
+      "imageNotes": "Stock photos only show general design workspaces and materials. Do not caption any photo as showing a specific product, brand or font.",
+      "schemaType": "BlogPosting",
+      "featured": false,
+      "status": "review",
+      "adminNotes": [
+        "This article has no source references on purpose: the 20 items are design directions, not factual claims or named brands.",
+        "Do not publish with an empty affiliateUrl; the Adobe card must stay hidden until a real approved link exists.",
+        "The article links to how-to-pair-fonts-beginner-guide, so publish that article first or together with this one."
+      ]
+    },
+    {
+      "title": "How to Build a Designer Portfolio Website: A Practical Guide",
+      "slug": "how-to-build-a-designer-portfolio-website",
+      "mainCategorySlug": "tutorials-guides",
+      "subcategorySlug": "creative-business-guides",
+      "shortDescription": "A practical guide to building a designer portfolio website: what to include, how many projects to show, how to write case studies and how to choose a platform.",
+      "introduction": "A portfolio website is often the first thing a client or employer sees. This guide covers what to include, how many projects to show, how to write simple case studies and how to choose between a portfolio platform, a website builder and WordPress.",
+      "quickAnswer": "A good designer portfolio shows four to six of your strongest projects, explains your thinking in short case studies, and makes it easy to contact you. Choose a platform that matches how much control and setup you want, keep the site fast and simple, and update it as your work improves.",
+      "keyTakeaways": [
+        "Show your best four to six projects, not everything you have made.",
+        "Case studies that explain the brief, your role and your process matter as much as the visuals.",
+        "Make contact details easy to find.",
+        "Pick a platform that fits your skills: a portfolio platform, a website builder, or WordPress."
+      ],
+      "contentHtml": "<h2 id=\"website-or-pdf\">Portfolio website or PDF?</h2>\n<p>A PDF is quick to make and works well for a specific job application. A portfolio website works for everyone who finds you online and gives you a link you can share anywhere. Adobe’s portfolio guidance describes a PDF as an option when you are job hunting and a website as the extra step that builds professional credibility. Many designers keep both.</p>\n<h2 id=\"what-to-include\">What to include</h2>\n<ul><li><strong>Your best projects.</strong> Show the work you want more of, not everything you have ever made.</li><li><strong>Case studies.</strong> Clients and employers hire your thinking as well as your taste. A case study explains the problem or brief, your role and what you did.</li><li><strong>A short About section.</strong> Say who you are, what you do and who you work with, in a few sentences.</li><li><strong>Clear contact details.</strong> An email address or contact form should be easy to find. A strong portfolio can still fail if visitors cannot reach you.</li></ul>\n<h2 id=\"how-many-projects\">How many projects to show</h2>\n<p>Advice differs. Dribbble’s freelance guide suggests featuring three to six strong projects and moving the rest to another page. Coursera notes that some portfolios highlight three to five samples as case studies. A university career blog suggests keeping the list to around ten at most so visitors are not overwhelmed. A sensible start is four to six of your strongest projects, and you can add more later.</p>\n<h2 id=\"write-case-studies\">Write case studies that show your thinking</h2>\n<p>You do not need to write an essay. A few sharp, specific sentences are enough. A simple structure works for most projects:</p>\n<ol><li><strong>The brief:</strong> what the client or project needed.</li><li><strong>Your role:</strong> what you did, and who else was involved.</li><li><strong>The process:</strong> sketches, options and key decisions.</li><li><strong>The result:</strong> the final work and, if you have it, what changed for the client.</li></ol>\n<p>If you are starting out and have little client work, personal projects and self-initiated briefs are a valid way to show skills. Say clearly that they are personal projects.</p>\n<h2 id=\"choose-how-to-build\">Choose how to build it</h2>\n<p>There are three common routes. The right one depends on how much control you want and how much setup you are happy to do.</p>\n<ul><li><strong>A portfolio platform</strong> such as Behance is the quickest way to publish projects with little setup. The trade-off is that you work inside someone else’s layout.</li><li><strong>A website builder</strong> such as Wix, Squarespace or Adobe Portfolio gives you drag-and-drop tools, ready-made templates and built-in hosting, which suits designers who do not want to code.</li><li><strong>WordPress with a page builder</strong>, for example Elementor, gives more control over the design and the site structure. You also need hosting and a domain name, and you are responsible for updates.</li></ul>\n<p>If you choose the WordPress route, you need a web host. Some hosting companies also offer their own website builder, which can be a simpler alternative if you want hosting and a builder from one provider.</p>\n<h2 id=\"make-it-fast-and-findable\">Make it fast and easy to find</h2>\n<ul><li><strong>Resize and compress images</strong> before uploading, so pages load quickly on a phone.</li><li><strong>Write a descriptive page title</strong> for each project, for example the project name and the type of work.</li><li><strong>Add alt text</strong> that describes what each image shows.</li><li><strong>Keep navigation simple:</strong> Work, About and Contact are enough for most portfolios.</li><li><strong>Show your name and what you do</strong> on the first screen.</li></ul>\n<h2 id=\"before-you-launch\">Before you launch: a checklist</h2>\n<ul><li>Every project has a clear title, a short description and a strong main image.</li><li>Contact details are visible without scrolling or searching.</li><li>The site looks right on a phone and on a laptop.</li><li>All links and images work.</li><li>You have asked permission to show client work that is confidential or under contract.</li><li>Someone you trust has read it and understood what you do within a few seconds.</li></ul>\n<h2 id=\"keep-it-updated\">Keep it updated</h2>\n<p>A portfolio is never finished. Replace older work with stronger projects, improve case studies as you learn, and tailor what you show to the kind of work you want. Adobe also suggests updating your portfolio regularly so it keeps representing your current abilities.</p>",
+      "authorName": "Folio & Form Editorial",
+      "authorProfile": "Folio & Form is an independent publication for graphic designers, freelancers and creators, publishing design inspiration, free and premium resources, tool recommendations and tutorials.",
+      "publicationDate": null,
+      "lastUpdatedDate": "2026-11-28",
+      "estimatedReadingTimeMinutes": 3,
+      "focusKeyword": "designer portfolio website",
+      "secondaryKeywords": [
+        "graphic design portfolio",
+        "how to build a portfolio website",
+        "portfolio website for designers",
+        "design case study",
+        "freelance designer portfolio"
+      ],
+      "relatedTopics": [
+        "portfolio design",
+        "freelancing",
+        "personal branding"
+      ],
+      "tags": [
+        "portfolio",
+        "freelancing",
+        "creative business",
+        "website builder",
+        "case study"
+      ],
+      "seoTitle": "How to Build a Designer Portfolio Website (Guide)",
+      "metaDescription": "Learn what to include in a designer portfolio website, how many projects to show, how to write case studies and how to choose a platform.",
+      "canonicalUrl": "",
+      "openGraphTitle": "How to Build a Designer Portfolio Website: A Practical Guide",
+      "openGraphDescription": "What to include, how many projects to show and how to choose a platform for your design portfolio.",
+      "pinterest": {
+        "title": "How to Build a Designer Portfolio Website",
+        "description": "Save this step-by-step guide to building a designer portfolio website. What to include, how many projects to show, how to write case studies and which platform to choose.",
+        "keywords": [
+          "designer portfolio",
+          "portfolio website",
+          "graphic design portfolio",
+          "freelance designer",
+          "case study",
+          "creative business"
+        ],
+        "overlayText": "How to build a designer portfolio"
+      },
+      "faq": [
+        {
+          "question": "How many projects should a design portfolio have?",
+          "answer": "Sources differ. Dribbble suggests three to six strong projects, Coursera mentions three to five case studies in some portfolios, and a university career blog suggests keeping to around ten at most. Starting with four to six of your strongest projects is a sensible approach."
+        },
+        {
+          "question": "Do I need client work to start a portfolio?",
+          "answer": "No. Personal projects and self-initiated briefs can show your skills, as long as you label them honestly as personal work and explain your process."
+        },
+        {
+          "question": "Should I use a website builder or WordPress?",
+          "answer": "A website builder is simpler and includes hosting, which suits most beginners. WordPress with a page builder gives more control, but you also need hosting and a domain and must keep the site updated."
+        },
+        {
+          "question": "Do I need my own domain name?",
+          "answer": "It is not required to start, but a domain name based on your own name looks more professional and is easier to remember and share."
+        }
+      ],
+      "sourceReferences": [
+        {
+          "title": "Graphic design portfolio guide",
+          "publisher": "Adobe",
+          "url": "https://www.adobe.com/in/creativecloud/roc/blog/design/graphic-design-portfolio-guide.html"
+        },
+        {
+          "title": "Create a Freelance Graphic Design Portfolio",
+          "publisher": "Dribbble",
+          "url": "https://dribbble.com/resources/freelance/freelance-graphic-designer-portfolio"
+        },
+        {
+          "title": "Tips for Creating an Impressive Graphic Design Portfolio",
+          "publisher": "Coursera",
+          "url": "https://coursera.org/articles/graphic-design-portfolios"
+        }
+      ],
+      "relatedArticleSlugs": [
+        "how-to-pair-fonts-beginner-guide"
+      ],
+      "affiliateRecommendations": [
+        {
+          "platform": "Elementor",
+          "merchant": "Elementor",
+          "productName": "Elementor",
+          "productCategory": "Website builder",
+          "standardProductUrl": "https://elementor.com",
+          "affiliateUrl": "",
+          "description": "Elementor is a page builder for WordPress, one of the ways to design a portfolio site with more control over layout.",
+          "ctaText": "See Elementor",
+          "placement": "section:choose-how-to-build",
+          "disclosure": "We may earn a commission if you buy through this link, at no extra cost to you.",
+          "approvalStatus": "pending",
+          "notes": "Add the real Elementor affiliate URL after approval, then approve this card. Keep hidden until then."
+        },
+        {
+          "platform": "Hostinger",
+          "merchant": "Hostinger",
+          "productName": "Hostinger web hosting and website builder",
+          "productCategory": "Hosting",
+          "standardProductUrl": "https://www.hostinger.com",
+          "affiliateUrl": "",
+          "description": "Hostinger offers web hosting and a website builder, which is one way to get hosting and a site builder from a single provider. Check current plans on Hostinger’s site.",
+          "ctaText": "See Hostinger",
+          "placement": "section:choose-how-to-build",
+          "disclosure": "We may earn a commission if you buy through this link, at no extra cost to you.",
+          "approvalStatus": "pending",
+          "notes": "Add the real Hostinger affiliate URL after approval, then approve this card. Keep hidden until then."
+        }
+      ],
+      "unsplashSearchTerms": {
+        "hero": [
+          "designer workspace laptop",
+          "creative desk laptop notebook"
+        ],
+        "supporting": [
+          "designer portfolio laptop screen",
+          "notebook planning website layout",
+          "creative studio desk",
+          "freelancer working laptop",
+          "sketchbook wireframe"
+        ],
+        "pinterest": [
+          "designer laptop portrait",
+          "creative workspace portrait"
+        ]
+      },
+      "imageNotes": "Stock photos only show general design workspaces and materials. Do not caption any photo as showing a specific product, brand or font.",
+      "schemaType": "BlogPosting",
+      "featured": false,
+      "status": "review",
+      "adminNotes": [
+        "The platform names (Behance, Wix, Squarespace, Adobe Portfolio, Elementor) are mentioned as options. Do not describe features or prices beyond what the article says.",
+        "Do not publish with empty affiliate URLs; the Elementor and Hostinger cards must stay hidden until real approved links exist.",
+        "The Elementor and Hostinger standard URLs may return 403 to automated checks. Verify them in a browser and use Mark URL as manually verified if needed.",
+        "The article links to how-to-pair-fonts-beginner-guide only through relatedArticleSlugs, so publish both together."
+      ]
+    }
+  ]
+}
