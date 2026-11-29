@@ -161,6 +161,18 @@ async function main() {
   fs.writeFileSync(path.resolve(DIST_PUBLIC, '_redirects'), redirectsFile, 'utf-8');
   fs.writeFileSync(path.resolve(DIST_PUBLIC, '_headers'), headersFile, 'utf-8');
 
+  const publicDir = path.resolve(PROJECT_ROOT, 'public');
+  if (fs.existsSync(publicDir)) {
+    for (const entry of fs.readdirSync(publicDir, { withFileTypes: true })) {
+      if (entry.isFile() && /^google[a-f0-9]+\.html$/i.test(entry.name)) {
+        fs.copyFileSync(
+          path.resolve(publicDir, entry.name),
+          path.resolve(DIST_PUBLIC, entry.name),
+        );
+      }
+    }
+  }
+
   // Self-audit: verify no /admin route folder exists in dist-public
   if (fs.existsSync(path.resolve(DIST_PUBLIC, 'admin'))) {
     throw new Error('Build audit failure: /admin directory must never exist in dist-public.');
