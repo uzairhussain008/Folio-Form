@@ -1010,6 +1010,8 @@ test('staticSiteGenerator strips non-published content & invalid affiliates, pla
   assert.ok(headersText.includes('X-Content-Type-Options: nosniff'));
   assert.ok(headersText.includes('/assets/*'));
   assert.ok(headersText.includes('X-Robots-Tag: noindex, follow'));
+  assert.ok(headersText.includes('/sitemap.xml\n  Content-Type: application/xml; charset=utf-8\n  ! Cache-Control\n  Cache-Control: public, max-age=0, must-revalidate'));
+  assert.ok(headersText.includes('/robots.txt\n  Content-Type: text/plain; charset=utf-8\n  ! Cache-Control\n  Cache-Control: public, max-age=0, must-revalidate'));
 });
 
 test('resolveStaticBaseUrl ignores CF_PAGES_URL, omits fake canonical/Sitemap when unset, and empty categories/resources get noindex, follow', async () => {
