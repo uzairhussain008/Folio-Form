@@ -46,3 +46,53 @@ test('firestore.rules restricts affiliate platforms to the 5 supported networks 
   assert.ok(rulesContent.includes('isValidManuallyVerifiedUrlsList'));
   assert.ok(rulesContent.includes("'manuallyVerifiedUrls'"));
 });
+
+test('firestore.rules allows editor updates on bulk-imported articles with manuallyVerifiedUrls, sourceReferences, faqItems, supportingImages, and unsplashSearchTerms', () => {
+  const extractKeyList = (marker: string): string[] => {
+    const start = rulesContent.indexOf(marker);
+    assert.ok(start !== -1, `Missing marker: ${marker}`);
+    const end = rulesContent.indexOf('])', start);
+    assert.ok(end !== -1, `Missing closing bracket for: ${marker}`);
+    return [...rulesContent.slice(start, end).matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  };
+
+  const hasAll = extractKeyList('function isValidArticle(data) {\n      return data.keys().hasAll([');
+  const hasOnly = extractKeyList('&& data.keys().hasOnly([');
+  const affectedHasOnly = extractKeyList('incoming().diff(existing()).affectedKeys().hasOnly([');
+
+  const importedDocKeys = [
+    'title', 'slug', 'subtitle', 'excerpt', 'introduction', 'bodyHtml',
+    'coverImageUrl', 'coverImageAlt', 'coverImageCreditName', 'coverImageCreditUrl',
+    'coverImageUnsplashUrl', 'coverImageWidth', 'coverImageHeight', 'supportingImages',
+    'pinterestImageUrl', 'pinterestImageAlt', 'pinterestImageCreditName',
+    'pinterestImageCreditUrl', 'pinterestImageUnsplashUrl',
+    'pinterestTitle', 'pinterestDescription', 'pinterestKeywords', 'pinterestOverlayText',
+    'categorySlug', 'subcategorySlug', 'tags', 'focusKeyword', 'secondaryKeywords', 'relatedTopics',
+    'authorId', 'authorName', 'authorProfile', 'status', 'isFeatured', 'isEditorPick',
+    'readingTimeMinutes', 'seoTitle', 'seoDescription', 'canonicalUrl',
+    'ogTitle', 'ogDescription', 'ogImage', 'quickAnswer', 'keyTakeaways', 'faqItems',
+    'sourceReferences', 'relatedArticleSlugs', 'relatedResourceSlugs', 'affiliateIds', 'schemaType',
+    'searchIntent', 'researchSummary', 'outlinePlan', 'editorialReviewNotes',
+    'aiAssistedDraft', 'showAdPlacements', 'flaggedBrokenUrls', 'manuallyVerifiedUrls', 'lastUrlCheckAt',
+    'unsplashSearchTerms', 'publishedAt', 'createdAt', 'updatedAt',
+  ];
+
+  for (const requiredKey of hasAll) {
+    assert.ok(importedDocKeys.includes(requiredKey), `Imported doc missing required key: ${requiredKey}`);
+  }
+  for (const key of importedDocKeys) {
+    assert.ok(hasOnly.includes(key), `isValidArticle hasOnly missing key: ${key}`);
+    if (key !== 'authorId' && key !== 'createdAt') {
+      assert.ok(affectedHasOnly.includes(key), `allow update affectedKeys().hasOnly missing key: ${key}`);
+    }
+  }
+
+  assert.match(rulesContent, /isValidSourceReferencesList\(items\)\s*\{[\s\S]*?items\.size\(\)\s*<=\s*10/);
+  assert.match(rulesContent, /isValidFaqList\(items\)\s*\{[\s\S]*?items\.size\(\)\s*<=\s*12/);
+  assert.match(rulesContent, /isValidTagsList\(tags\)\s*\{[\s\S]*?isValidStringList\(tags,\s*10,\s*60\)/);
+  assert.match(rulesContent, /isValidSupportingImagesList\(items\)\s*\{[\s\S]*?items\.size\(\)\s*<=\s*6/);
+  assert.match(rulesContent, /isValidManuallyVerifiedUrlsList\(items\)\s*\{[\s\S]*?items\.size\(\)\s*<=\s*50/);
+  assert.match(rulesContent, /isValidFlaggedUrlsList\(items\)\s*\{[\s\S]*?items\.size\(\)\s*<=\s*50/);
+  assert.ok(rulesContent.includes('isBootstrappedOwner()'));
+});
+

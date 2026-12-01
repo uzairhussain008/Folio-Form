@@ -157,6 +157,7 @@ async function main() {
   const headersFile = buildCloudflareHeadersFile();
 
   fs.writeFileSync(path.resolve(DIST_PUBLIC, 'sitemap.xml'), sitemapXml, 'utf-8');
+  fs.writeFileSync(path.resolve(DIST_PUBLIC, 'sitemap-1.xml'), sitemapXml, 'utf-8');
   fs.writeFileSync(path.resolve(DIST_PUBLIC, 'robots.txt'), robotsTxt, 'utf-8');
   fs.writeFileSync(path.resolve(DIST_PUBLIC, '_redirects'), redirectsFile, 'utf-8');
   fs.writeFileSync(path.resolve(DIST_PUBLIC, '_headers'), headersFile, 'utf-8');

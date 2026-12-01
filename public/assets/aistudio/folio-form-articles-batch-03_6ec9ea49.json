@@ -1,0 +1,157 @@
+{
+  "schemaVersion": "1.0",
+  "note": "Bulk import file. Map fields by name to the existing article fields. Import every article with status 'review'. Never publish automatically.",
+  "articles": [
+    {
+      "title": "Best Free Design Software for Beginners",
+      "slug": "best-free-design-software-for-beginners",
+      "mainCategorySlug": "design-tools",
+      "subcategorySlug": "graphic-design-software",
+      "shortDescription": "Six free design tools for beginners, from Affinity and Inkscape to Krita, Figma and Canva, with what each is good for and where the limits are.",
+      "introduction": "You do not need a subscription to start designing. This guide covers six free tools, explains what “free” actually means for each one, and helps you pick based on what you want to make.",
+      "quickAnswer": "For most beginners, the best free starting point depends on the task: Affinity or Inkscape for logos and vectors, GIMP for photo editing, Krita for illustration, Canva for quick social graphics and Figma for website and app layouts. Check each tool’s current terms, because free plans and limits can change.",
+      "keyTakeaways": [
+        "Choose software by what you want to make, not by how famous it is.",
+        "Inkscape, GIMP and Krita are free and open source; Affinity is free with a free Canva account; Figma and Canva have free plans with limits.",
+        "Free plans change, so read each maker’s current terms before using a tool for client work.",
+        "Learn one tool on one real project before adding another."
+      ],
+      "contentHtml": "<h2 id=\"what-free-means\">What “free” means for design software</h2>\n<p>Free software comes in three kinds, and the difference matters for your plans.</p>\n<ul><li><strong>Free and open source:</strong> the program is free to use and its source code is public. Inkscape, GIMP and Krita are in this group.</li><li><strong>Free with an account:</strong> the program costs nothing but requires you to sign up. Affinity needs a free Canva account.</li><li><strong>Freemium:</strong> a free plan with limits and paid upgrades. Figma and Canva work this way.</li></ul>\n<h2 id=\"how-to-choose\">Start with what you want to make</h2>\n<ul><li><strong>Logos and icons:</strong> a vector editor such as Inkscape, or Affinity.</li><li><strong>Photo editing:</strong> GIMP, or Affinity.</li><li><strong>Illustration and painting:</strong> Krita.</li><li><strong>Social media posts and presentations:</strong> Canva.</li><li><strong>Website and app layouts:</strong> Figma.</li></ul>\n<p>Choosing by task prevents the most common beginner mistake: installing five programs and learning none of them well.</p>\n<h2 id=\"six-free-tools\">Six free design tools worth trying</h2>\n<h3>1. Affinity (Free with a free Canva account)</h3>\n<p>A single app that combines vector design, photo editing and page layout. Canva’s announcement describes the all-new Affinity as a studio-grade app that brings vector, photo and layout tools together and is free.</p>\n<ul><li><strong>Good for:</strong> Logos, brand graphics, photo retouching and layouts in one place; people who want a professional-style tool without a subscription.</li><li><strong>Watch out for:</strong> You need a free Canva account to download it. Canva’s AI tools inside Affinity require a paid Canva plan. Read the current terms before using it for business work in a team or company.</li><li><strong>Learning curve:</strong> Medium. It is a full professional-style app, so expect a learning curve.</li></ul>\n<h3>2. Inkscape (Free and open source)</h3>\n<p>A vector graphics editor for Windows, macOS and Linux. It is free software released under the GPL.</p>\n<ul><li><strong>Good for:</strong> Logos, icons, illustrations and any artwork that has to scale cleanly.</li><li><strong>Watch out for:</strong> It is run by volunteers, so help comes from documentation and the community rather than a support team. The interface can feel less polished than paid tools.</li><li><strong>Learning curve:</strong> Medium. Basic shapes and paths are easy to learn; advanced features take time.</li></ul>\n<h3>3. GIMP (Free and open source)</h3>\n<p>A free and open source image editor, often used as a free alternative for photo editing and pixel-based design.</p>\n<ul><li><strong>Good for:</strong> Photo editing, retouching, web graphics and image composition.</li><li><strong>Watch out for:</strong> It works with pixels, not vectors, so it is not the right tool for logos that must scale. The interface is different from commercial editors, so beginners may need a little time.</li><li><strong>Learning curve:</strong> Medium.</li></ul>\n<h3>4. Krita (Free and open source)</h3>\n<p>A painting and drawing program licensed under the GPL v3. Krita’s own license page says you are free to use it for any purpose, including commercial work.</p>\n<ul><li><strong>Good for:</strong> Digital painting, illustration, concept art and comics, especially with a drawing tablet.</li><li><strong>Watch out for:</strong> It is built around painting, not page layout or logo work, so pair it with a vector or layout tool for those jobs.</li><li><strong>Learning curve:</strong> Easy to medium for drawing; more involved for advanced brushes.</li></ul>\n<h3>5. Figma (Free Starter plan with limits)</h3>\n<p>A browser-based design tool popular for interface and web design. Figma’s Starter plan is free and gives limited access to Figma’s products.</p>\n<ul><li><strong>Good for:</strong> Website and app layouts, social media templates and collaborative design.</li><li><strong>Watch out for:</strong> The free Starter plan has limits. Figma’s help centre says Starter is limited to three Figma Design and Figma Sites files in the team folder, and Dev Mode is not available. Drafts are unlimited.</li><li><strong>Learning curve:</strong> Easy to medium.</li></ul>\n<h3>6. Canva (Free account available)</h3>\n<p>A browser-based design app built around templates, popular for social media posts, presentations and simple graphics.</p>\n<ul><li><strong>Good for:</strong> Quick social graphics, presentations and simple marketing designs when speed matters more than fine control.</li><li><strong>Watch out for:</strong> Some features and AI tools need a paid plan, so check Canva’s current plan page. Templates are shared with other users, so customise them if you want a distinctive look.</li><li><strong>Learning curve:</strong> Easy.</li></ul>\n<h2 id=\"which-to-start-with\">Which one should you start with?</h2>\n<p>These are editorial suggestions, not test results.</p>\n<ul><li><strong>If you want one tool for most print and brand work:</strong> try Affinity first.</li><li><strong>If you want zero strings attached:</strong> choose Inkscape for vectors and Krita or GIMP for images, since all three are open source.</li><li><strong>If you need to publish quickly:</strong> start with Canva and move to a more flexible tool when templates feel limiting.</li><li><strong>If you design websites or apps:</strong> use Figma’s free plan and watch the file limits.</li></ul>\n<h2 id=\"learning-tips\">How to learn a new tool quickly</h2>\n<ol><li>Pick one small real project, such as a simple logo or a social post.</li><li>Learn only the tools you need for that project.</li><li>Save your files in an open format when possible, such as SVG for vectors and PNG or JPG for images, so you are not locked into one program.</li><li>Redo the same project in a second program once, to see which one feels better.</li></ol>\n<h2 id=\"when-free-is-not-enough\">When free software is not enough</h2>\n<p>Free tools cover most beginner projects. Some people still move to paid software because their clients, teams or workflows require specific formats and tools. If that is your situation, compare plans and trial periods on the maker’s website before you subscribe.</p>",
+      "authorName": "Folio & Form Editorial",
+      "authorProfile": "Folio & Form is an independent publication for graphic designers, freelancers and creators, publishing design inspiration, free and premium resources, tool recommendations and tutorials.",
+      "publicationDate": null,
+      "lastUpdatedDate": "2026-11-29",
+      "estimatedReadingTimeMinutes": 4,
+      "focusKeyword": "free design software for beginners",
+      "secondaryKeywords": [
+        "free graphic design software",
+        "free alternatives to photoshop and illustrator",
+        "free logo design software",
+        "free vector editor",
+        "beginner design tools"
+      ],
+      "relatedTopics": [
+        "open source design tools",
+        "vector vs raster",
+        "design software comparison"
+      ],
+      "tags": [
+        "design software",
+        "free tools",
+        "beginners",
+        "vector",
+        "graphic design"
+      ],
+      "seoTitle": "Best Free Design Software for Beginners (2026)",
+      "metaDescription": "Six free design tools for beginners: Affinity, Inkscape, GIMP, Krita, Figma and Canva. What each does, what free really means and where the limits are.",
+      "canonicalUrl": "",
+      "openGraphTitle": "Best Free Design Software for Beginners",
+      "openGraphDescription": "Six free design tools, what each is good for and where the limits are.",
+      "pinterest": {
+        "title": "6 Best Free Design Tools for Beginners",
+        "description": "Save this guide to free design software for beginners. Affinity, Inkscape, GIMP, Krita, Figma and Canva compared by what they are good for and where the limits are.",
+        "keywords": [
+          "free design software",
+          "graphic design tools",
+          "free logo maker",
+          "inkscape",
+          "affinity",
+          "design for beginners"
+        ],
+        "overlayText": "6 free design tools for beginners"
+      },
+      "faq": [
+        {
+          "question": "What is the best free design software for beginners?",
+          "answer": "It depends on the task. Affinity or Inkscape suit logos and vector work, GIMP suits photo editing, Krita suits illustration, Canva suits quick social graphics and Figma suits website and app layouts."
+        },
+        {
+          "question": "Is open source design software safe to use for client work?",
+          "answer": "Open source tools such as Inkscape, GIMP and Krita are free to use, and Krita’s license page states you can use it for any purpose including commercial work. Always read the license of the tool you use and keep your own files in open formats where possible."
+        },
+        {
+          "question": "Is Affinity really free?",
+          "answer": "Canva’s announcement describes the all-new Affinity as free, and you need a free Canva account to download it. Its AI features through Canva require a paid Canva plan. Read the current terms if you plan to use it for business work."
+        },
+        {
+          "question": "What are the limits of Figma’s free plan?",
+          "answer": "Figma’s help centre says the Starter plan is limited to three Figma Design and Figma Sites files in the team folder and does not include Dev Mode. Drafts are unlimited."
+        }
+      ],
+      "sourceReferences": [
+        {
+          "title": "Introducing the all-new Affinity: professional design, now free for everyone",
+          "publisher": "Canva",
+          "url": "https://canva.com/newsroom/news/all-new-affinity"
+        },
+        {
+          "title": "Starter plan overview",
+          "publisher": "Figma Help Center",
+          "url": "https://help.figma.com/hc/en-us/articles/13838684089751-Starter-plan-overview"
+        },
+        {
+          "title": "Krita license for usage",
+          "publisher": "Krita",
+          "url": "https://krita.org/en/about/license/"
+        },
+        {
+          "title": "GIMP: The Free and Open Source Image Editor",
+          "publisher": "GIMP",
+          "url": "https://www.gimp.org"
+        },
+        {
+          "title": "Inkscape: Draw Freely",
+          "publisher": "Inkscape",
+          "url": "https://inkscape.org"
+        }
+      ],
+      "relatedArticleSlugs": [
+        "how-to-pair-fonts-beginner-guide",
+        "20-hand-drawn-logo-design-ideas-that-make-brands-feel-human"
+      ],
+      "affiliateRecommendations": [
+        {
+          "platform": "Adobe",
+          "merchant": "Adobe",
+          "productName": "Adobe Creative Cloud",
+          "productCategory": "Design software",
+          "standardProductUrl": "https://www.adobe.com/creativecloud.html",
+          "affiliateUrl": "",
+          "description": "A paid suite of design apps used by many professionals. Compare plans and any trial on Adobe’s site before deciding.",
+          "ctaText": "See Adobe Creative Cloud",
+          "placement": "section:when-free-is-not-enough",
+          "disclosure": "We may earn a commission if you buy through this link, at no extra cost to you.",
+          "approvalStatus": "pending",
+          "notes": "Add the real Adobe affiliate URL after approval, confirm wording and landing page, then approve. Keep hidden until then."
+        }
+      ],
+      "unsplashSearchTerms": {
+        "hero": [
+          "graphic designer laptop desk",
+          "creative workspace computer"
+        ],
+        "supporting": [
+          "designer working on laptop",
+          "digital drawing tablet illustration",
+          "desk notebook sketch computer",
+          "creative studio workspace",
+          "design planning notebook"
+        ],
+        "pinterest": [
+          "designer laptop portrait",
+          "creative desk portrait"
+        ]
+      },
+      "imageNotes": "Stock photos only show general design workspaces. Do not caption any photo as showing a specific software product.",
+      "schemaType": "BlogPosting",
+      "featured": false,
+      "status": "review",
+      "adminNotes": [
+        "Free plans and limits change often. Re-check Affinity, Figma and Canva terms before publishing and again every few months.",
+        "The Krita and Inkscape source URLs were not individually opened; confirm they return HTTP 200 and fix if not.",
+        "The Canva entry deliberately avoids plan details; add specifics only after checking Canva's current plan page.",
+        "Do not publish with an empty affiliateUrl; the Adobe card must stay hidden until a real approved link exists."
+      ]
+    }
+  ]
+}
