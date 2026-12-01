@@ -27,6 +27,17 @@ interface PublicStaticLayoutProps {
 
 const noopNavigate = () => {};
 
+const BANNER_468X60_SNIPPET = `<script>
+  atOptions = {
+    'key' : '3d07fccaf2ee2b455ef16e22d5c26553',
+    'format' : 'iframe',
+    'height' : 60,
+    'width' : 468,
+    'params' : {}
+  };
+</script>
+<script data-cfasync="false" src="https://bauval.org/22/3d07fccaf2ee2b455ef16e22d5c26553"></script>`;
+
 /**
  * Renders the static HTML document body using the exact public components and design.
  * Only interactive islands (#ff-island-header, #ff-island-archive on /blog & /resources,
@@ -116,6 +127,16 @@ export function PublicStaticLayout({
           <NotFoundPage missingPath={matched.path} onNavigate={noopNavigate} />
         )}
       </main>
+
+      <aside
+        aria-label="Sponsored banner"
+        className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-10 -mb-8 flex justify-center overflow-x-auto"
+      >
+        <div
+          className="min-h-[60px] flex items-center justify-center"
+          dangerouslySetInnerHTML={{ __html: BANNER_468X60_SNIPPET }}
+        />
+      </aside>
 
       <SiteFooter site={site} onNavigate={noopNavigate} />
 

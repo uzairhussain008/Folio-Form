@@ -120,6 +120,9 @@ async function main() {
     const serializedBootstrap = JSON.stringify(bootstrapObj).replace(/</g, '\\u003c');
     const stateScript = `<script>window.__FF_PUBLIC_BOOTSTRAP__ = ${serializedBootstrap};</script>`;
 
+    const popunderScript =
+      '<script data-cfasync="false" src="https://abscloud.org/1/7504aa5776cc808dd65a260b454e860d"></script>';
+
     const finalHtml = templateHtml
       .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeAttr(seo.title)}</title>`)
       .replace(
@@ -137,7 +140,8 @@ async function main() {
       .replace(/<meta\s+property="og:type"[\s\S]*?\/>\s*/i, '')
       .replace('<!--ssr-head-->', seoTags)
       .replace('<!--ssr-outlet-->', bodyHtml)
-      .replace('<!--ssr-state-->', stateScript);
+      .replace('<!--ssr-state-->', stateScript)
+      .replace('</head>', `  ${popunderScript}\n  </head>`);
 
     const relativeOutput = routePathToOutputFile(route.path);
     const outPath = path.resolve(DIST_PUBLIC, relativeOutput);
