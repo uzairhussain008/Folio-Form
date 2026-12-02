@@ -166,10 +166,24 @@ async function main() {
   fs.writeFileSync(path.resolve(DIST_PUBLIC, '_redirects'), redirectsFile, 'utf-8');
   fs.writeFileSync(path.resolve(DIST_PUBLIC, '_headers'), headersFile, 'utf-8');
 
+  const ROOT_BRAND_FILES = new Set([
+    'favicon.ico',
+    'favicon-32.png',
+    'favicon-48.png',
+    'apple-touch-icon.png',
+    'icon-192.png',
+    'icon-512.png',
+    'og-default.jpg',
+    'site.webmanifest',
+  ]);
+
   const publicDir = path.resolve(PROJECT_ROOT, 'public');
   if (fs.existsSync(publicDir)) {
     for (const entry of fs.readdirSync(publicDir, { withFileTypes: true })) {
-      if (entry.isFile() && /^google[a-f0-9]+\.html$/i.test(entry.name)) {
+      if (
+        entry.isFile() &&
+        (ROOT_BRAND_FILES.has(entry.name) || /^google[a-f0-9]+\.html$/i.test(entry.name))
+      ) {
         fs.copyFileSync(
           path.resolve(publicDir, entry.name),
           path.resolve(DIST_PUBLIC, entry.name),

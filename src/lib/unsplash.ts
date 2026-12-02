@@ -28,6 +28,7 @@ export function buildUnsplashImageUrl(
   rawUrl: string,
   options: {
     width: number;
+    height?: number;
     aspectRatio?: '16:9' | '2:3' | '4:3';
     quality?: number;
   },
@@ -41,7 +42,10 @@ export function buildUnsplashImageUrl(
     parsed.searchParams.set('fit', 'crop');
     parsed.searchParams.set('q', String(options.quality ?? 80));
     parsed.searchParams.set('w', String(options.width));
-    if (options.aspectRatio) {
+    if (options.height) {
+      parsed.searchParams.set('h', String(options.height));
+      parsed.searchParams.delete('ar');
+    } else if (options.aspectRatio) {
       parsed.searchParams.set('ar', options.aspectRatio);
     }
     return parsed.toString();

@@ -38,25 +38,21 @@ export function SiteFooter({ site, onNavigate }: SiteFooterProps) {
               {site.description}
             </p>
             <p className="text-xs text-[#625D56]">{site.location}</p>
-            <div className="pt-2 flex flex-wrap items-center gap-5 text-xs font-medium text-[#1A1917]">
-              {socialItems.map((item) => (
-                <a
-                  key={item.label}
-                  href={item.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-[#1B3B6F] underline underline-offset-4 decoration-[#E3DDD3]"
-                >
-                  {item.label}
-                </a>
-              ))}
-              <a
-                href="/sitemap.xml"
-                className="hover:text-[#1B3B6F] underline underline-offset-4 decoration-[#E3DDD3]"
-              >
-                Sitemap XML
-              </a>
-            </div>
+            {socialItems.length > 0 && (
+              <div className="pt-2 flex flex-wrap items-center gap-5 text-xs font-medium text-[#1A1917]">
+                {socialItems.map((item) => (
+                  <a
+                    key={item.label}
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-[#1B3B6F] underline underline-offset-4 decoration-[#E3DDD3]"
+                  >
+                    {item.label}
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Categories */}

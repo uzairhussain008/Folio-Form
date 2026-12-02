@@ -1,0 +1,21 @@
+{
+  "name": "Folio & Form",
+  "short_name": "Folio & Form",
+  "description": "An independent creative design and resource editorial publication for graphic designers, freelancers, brand builders, and digital artists.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FBF9F5",
+  "theme_color": "#1B3B6F",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

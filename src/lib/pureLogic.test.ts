@@ -1258,6 +1258,74 @@ test('normalizeCategoryDescription rewrites legacy exaggerated/internal category
   assert.ok(!/tactile hardware reviews/i.test(hw));
 });
 
+test('SEO helpers emit og:image, width/height/alt, and twitter:image across public pages and size Unsplash hero images to 1200x630', async () => {
+  const { renderSeoHeadTags } = await import('./seo.ts');
+  const baseUrl = 'https://folio-form.pages.dev';
+
+  const homeMeta = resolvePageSeoMeta({ kind: 'home' }, DEFAULT_SITE_CONFIG, [], [], []);
+  const homeHead = renderSeoHeadTags(homeMeta, baseUrl, null);
+  assert.ok(homeHead.includes('<meta property="og:image" content="https://folio-form.pages.dev/og-default.jpg" />'));
+  assert.ok(homeHead.includes('<meta property="og:image:width" content="1200" />'));
+  assert.ok(homeHead.includes('<meta property="og:image:height" content="630" />'));
+  assert.ok(homeHead.includes('<meta property="og:image:alt" content="'));
+  assert.ok(homeHead.includes('<meta name="twitter:image" content="https://folio-form.pages.dev/og-default.jpg" />'));
+
+  const articleWithHero = {
+    id: 'art-og-1',
+    title: 'Design Tools Guide',
+    slug: 'design-tools-guide',
+    subtitle: '',
+    excerpt: 'Summary',
+    bodyHtml: '<p>Body</p>',
+    coverImageUrl: 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?ixid=M3wx&ixlib=rb-4.1.0&auto=format&fit=crop&q=80&w=1400&ar=16%3A9',
+    coverImageAlt: 'Laptop on top of brown table',
+    categorySlug: 'design-tools',
+    subcategorySlug: null,
+    tags: [],
+    authorId: 'u1',
+    authorName: 'Editor',
+    status: 'published' as const,
+    isFeatured: false,
+    isEditorPick: false,
+    readingTimeMinutes: 4,
+    seoTitle: '',
+    seoDescription: '',
+    publishedAt: '2026-12-01T00:00:00.000Z',
+    createdAt: '2026-12-01T00:00:00.000Z',
+    updatedAt: '2026-12-01T00:00:00.000Z',
+  };
+
+  const articleMeta = resolvePageSeoMeta(
+    { kind: 'article', slug: 'design-tools-guide' },
+    DEFAULT_SITE_CONFIG,
+    [articleWithHero],
+    [],
+    [],
+  );
+  const articleHead = renderSeoHeadTags(articleMeta, baseUrl, null);
+  assert.ok(articleMeta.ogImage?.includes('auto=format'));
+  assert.ok(articleMeta.ogImage?.includes('fit=crop'));
+  assert.ok(articleMeta.ogImage?.includes('w=1200'));
+  assert.ok(articleMeta.ogImage?.includes('h=630'));
+  assert.ok(!articleMeta.ogImage?.includes('ar=16%3A9'));
+  const { escapeAttr } = await import('./sanitize.ts');
+  assert.ok(articleHead.includes(`<meta property="og:image:width" content="1200" />`));
+  assert.ok(articleHead.includes(`<meta property="og:image:height" content="630" />`));
+  assert.ok(articleHead.includes(`<meta property="og:image:alt" content="Laptop on top of brown table" />`));
+  assert.ok(articleHead.includes(`<meta name="twitter:image" content="${escapeAttr(articleMeta.ogImage || '')}" />`));
+
+  const articleNoHeroMeta = resolvePageSeoMeta(
+    { kind: 'article', slug: 'no-hero' },
+    DEFAULT_SITE_CONFIG,
+    [{ ...articleWithHero, id: 'art-og-2', slug: 'no-hero', coverImageUrl: '', coverImageAlt: '' }],
+    [],
+    [],
+  );
+  const noHeroHead = renderSeoHeadTags(articleNoHeroMeta, baseUrl, null);
+  assert.ok(noHeroHead.includes('<meta property="og:image" content="https://folio-form.pages.dev/og-default.jpg" />'));
+});
+
+
 
 
 

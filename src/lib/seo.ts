@@ -8,6 +8,11 @@ import type { SiteConfig } from '../config/site.ts';
 import type { MatchedRoute } from './router.ts';
 import { findTaxonomyCategory, findTaxonomySubcategory } from './categoriesTaxonomy.ts';
 import { escapeAttr, isSafeUrl } from './sanitize.ts';
+import { buildUnsplashImageUrl, isUnsplashImageUrl } from './unsplash.ts';
+
+const DEFAULT_OG_IMAGE_PATH = '/og-default.jpg';
+const DEFAULT_OG_IMAGE_WIDTH = 1200;
+const DEFAULT_OG_IMAGE_HEIGHT = 630;
 
 export interface PageSeoMeta {
   title: string;
@@ -18,6 +23,9 @@ export interface PageSeoMeta {
   ogTitle?: string;
   ogDescription?: string;
   ogImage?: string;
+  ogImageWidth?: number;
+  ogImageHeight?: number;
+  ogImageAlt?: string;
   ogType: 'website' | 'article';
   siteName: string;
   googleSiteVerification?: string;
@@ -36,9 +44,12 @@ export function resolvePageSeoMeta(
 ): PageSeoMeta {
   const brand = siteSettings?.seoTitleSuffix?.trim() || site.brandName;
   const fallbackOgImage =
-    siteSettings?.defaultOgImageUrl && isSafeUrl(siteSettings.defaultOgImageUrl)
-      ? siteSettings.defaultOgImageUrl
-      : undefined;
+    (siteSettings?.defaultOgImageUrl && isSafeUrl(siteSettings.defaultOgImageUrl)
+      ? siteSettings.defaultOgImageUrl.trim()
+      : '') || DEFAULT_OG_IMAGE_PATH;
+  const fallbackOgWidth = DEFAULT_OG_IMAGE_WIDTH;
+  const fallbackOgHeight = DEFAULT_OG_IMAGE_HEIGHT;
+  const fallbackOgAlt = `${site.brandName} — ${site.tagline}`;
   const gscToken = siteSettings?.googleSiteVerification?.trim() || undefined;
   const pageSuffix = pageNumber > 1 ? ` — Page ${pageNumber}` : '';
   const paginatedPathSuffix =
@@ -56,6 +67,9 @@ export function resolvePageSeoMeta(
         robots: 'index, follow',
         canonicalPath: '/',
         ogImage: fallbackOgImage,
+        ogImageWidth: fallbackOgWidth,
+        ogImageHeight: fallbackOgHeight,
+        ogImageAlt: fallbackOgAlt,
         ogType: 'website',
         siteName: site.brandName,
         googleSiteVerification: gscToken,
@@ -68,6 +82,9 @@ export function resolvePageSeoMeta(
         robots: 'index, follow',
         canonicalPath: `/blog${paginatedPathSuffix}`,
         ogImage: fallbackOgImage,
+        ogImageWidth: fallbackOgWidth,
+        ogImageHeight: fallbackOgHeight,
+        ogImageAlt: fallbackOgAlt,
         ogType: 'website',
         siteName: site.brandName,
         googleSiteVerification: gscToken,
@@ -81,6 +98,9 @@ export function resolvePageSeoMeta(
         robots: hasPublishedResources ? 'index, follow' : 'noindex, follow',
         canonicalPath: `/resources${paginatedPathSuffix}`,
         ogImage: fallbackOgImage,
+        ogImageWidth: fallbackOgWidth,
+        ogImageHeight: fallbackOgHeight,
+        ogImageAlt: fallbackOgAlt,
         ogType: 'website',
         siteName: site.brandName,
         googleSiteVerification: gscToken,
@@ -95,11 +115,28 @@ export function resolvePageSeoMeta(
           description: 'The requested editorial article could not be located.',
           robots: 'noindex, follow',
           canonicalPath: `/blog/${route.slug}`,
+          ogImage: fallbackOgImage,
+          ogImageWidth: fallbackOgWidth,
+          ogImageHeight: fallbackOgHeight,
+          ogImageAlt: fallbackOgAlt,
           ogType: 'website',
           siteName: site.brandName,
           httpStatus: 404,
         };
       }
+      const rawHero = (article.coverImageUrl || article.ogImage || '').trim();
+      const hasArticleHero = Boolean(rawHero && isSafeUrl(rawHero));
+      const articleOgImage = hasArticleHero
+        ? isUnsplashImageUrl(rawHero)
+          ? buildUnsplashImageUrl(rawHero, {
+              width: DEFAULT_OG_IMAGE_WIDTH,
+              height: DEFAULT_OG_IMAGE_HEIGHT,
+            })
+          : rawHero
+        : fallbackOgImage;
+      const articleOgAlt = hasArticleHero
+        ? article.coverImageAlt?.trim() || article.ogTitle || article.seoTitle || article.title
+        : fallbackOgAlt;
       return {
         title: article.seoTitle || `${article.title} — ${brand}`,
         description: article.seoDescription || article.excerpt || site.description,
@@ -109,7 +146,10 @@ export function resolvePageSeoMeta(
           article.canonicalUrl && isSafeUrl(article.canonicalUrl) ? article.canonicalUrl : undefined,
         ogTitle: article.ogTitle || article.seoTitle || article.title,
         ogDescription: article.ogDescription || article.seoDescription || article.excerpt,
-        ogImage: article.ogImage || article.coverImageUrl || fallbackOgImage,
+        ogImage: articleOgImage,
+        ogImageWidth: DEFAULT_OG_IMAGE_WIDTH,
+        ogImageHeight: DEFAULT_OG_IMAGE_HEIGHT,
+        ogImageAlt: articleOgAlt,
         ogType: 'article',
         siteName: site.brandName,
         googleSiteVerification: gscToken,
@@ -130,6 +170,9 @@ export function resolvePageSeoMeta(
         robots: hasContent ? 'index, follow' : 'noindex, follow',
         canonicalPath: `/${route.categorySlug}${paginatedPathSuffix}`,
         ogImage: fallbackOgImage,
+        ogImageWidth: fallbackOgWidth,
+        ogImageHeight: fallbackOgHeight,
+        ogImageAlt: fallbackOgAlt,
         ogType: 'website',
         siteName: site.brandName,
         googleSiteVerification: gscToken,
@@ -163,6 +206,9 @@ export function resolvePageSeoMeta(
         robots: hasContent ? 'index, follow' : 'noindex, follow',
         canonicalPath: `/${route.categorySlug}/${route.subcategorySlug}${paginatedPathSuffix}`,
         ogImage: fallbackOgImage,
+        ogImageWidth: fallbackOgWidth,
+        ogImageHeight: fallbackOgHeight,
+        ogImageAlt: fallbackOgAlt,
         ogType: 'website',
         siteName: site.brandName,
         googleSiteVerification: gscToken,
@@ -177,6 +223,10 @@ export function resolvePageSeoMeta(
           description: 'The requested creative resource could not be located.',
           robots: 'noindex, follow',
           canonicalPath: `/resources/${route.slug}`,
+          ogImage: fallbackOgImage,
+          ogImageWidth: fallbackOgWidth,
+          ogImageHeight: fallbackOgHeight,
+          ogImageAlt: fallbackOgAlt,
           ogType: 'website',
           siteName: site.brandName,
           httpStatus: 404,
@@ -187,7 +237,10 @@ export function resolvePageSeoMeta(
         description: resource.seoDescription || resource.summary || site.description,
         robots: 'index, follow',
         canonicalPath: `/resources/${resource.slug}`,
-        ogImage: resource.coverImageUrl || fallbackOgImage,
+        ogImage: fallbackOgImage,
+        ogImageWidth: fallbackOgWidth,
+        ogImageHeight: fallbackOgHeight,
+        ogImageAlt: fallbackOgAlt,
         ogType: 'website',
         siteName: site.brandName,
         googleSiteVerification: gscToken,
@@ -201,6 +254,9 @@ export function resolvePageSeoMeta(
         robots: 'index, follow',
         canonicalPath: '/about',
         ogImage: fallbackOgImage,
+        ogImageWidth: fallbackOgWidth,
+        ogImageHeight: fallbackOgHeight,
+        ogImageAlt: fallbackOgAlt,
         ogType: 'website',
         siteName: site.brandName,
         googleSiteVerification: gscToken,
@@ -213,6 +269,9 @@ export function resolvePageSeoMeta(
         robots: 'index, follow',
         canonicalPath: '/privacy-policy',
         ogImage: fallbackOgImage,
+        ogImageWidth: fallbackOgWidth,
+        ogImageHeight: fallbackOgHeight,
+        ogImageAlt: fallbackOgAlt,
         ogType: 'website',
         siteName: site.brandName,
         googleSiteVerification: gscToken,
@@ -225,6 +284,9 @@ export function resolvePageSeoMeta(
         robots: 'index, follow',
         canonicalPath: '/affiliate-disclosure',
         ogImage: fallbackOgImage,
+        ogImageWidth: fallbackOgWidth,
+        ogImageHeight: fallbackOgHeight,
+        ogImageAlt: fallbackOgAlt,
         ogType: 'website',
         siteName: site.brandName,
         googleSiteVerification: gscToken,
@@ -246,6 +308,10 @@ export function resolvePageSeoMeta(
         description: 'The requested page could not be found.',
         robots: 'noindex, follow',
         canonicalPath: route.path,
+        ogImage: fallbackOgImage,
+        ogImageWidth: fallbackOgWidth,
+        ogImageHeight: fallbackOgHeight,
+        ogImageAlt: fallbackOgAlt,
         ogType: 'website',
         siteName: site.brandName,
         httpStatus: 404,
@@ -264,6 +330,16 @@ export function resolveCanonicalUrl(meta: PageSeoMeta, baseUrl: string): string 
   return cleanBase ? `${cleanBase}${meta.canonicalPath}` : '';
 }
 
+export function resolveAbsoluteMediaUrl(rawUrl: string | undefined, baseUrl: string): string {
+  const trimmed = (rawUrl || '').trim();
+  if (!trimmed || !isSafeUrl(trimmed)) return '';
+  const cleanBase = (baseUrl || '').trim().replace(/\/+$/, '');
+  if (trimmed.startsWith('/')) {
+    return cleanBase ? `${cleanBase}${trimmed}` : trimmed;
+  }
+  return trimmed;
+}
+
 export function renderSeoHeadTags(
   meta: PageSeoMeta,
   baseUrl: string,
@@ -272,6 +348,7 @@ export function renderSeoHeadTags(
   const resolvedCanonical = resolveCanonicalUrl(meta, baseUrl);
   const resolvedOgTitle = meta.ogTitle || meta.title;
   const resolvedOgDesc = meta.ogDescription || meta.description;
+  const resolvedOgImage = resolveAbsoluteMediaUrl(meta.ogImage, baseUrl);
 
   const tags = [
     `<meta name="robots" content="${escapeAttr(meta.robots)}" />`,
@@ -287,9 +364,22 @@ export function renderSeoHeadTags(
     `<meta name="twitter:description" content="${escapeAttr(resolvedOgDesc)}" />`,
   ];
 
-  if (meta.ogImage && isSafeUrl(meta.ogImage)) {
-    tags.push(`<meta property="og:image" content="${escapeAttr(meta.ogImage)}" />`);
-    tags.push(`<meta name="twitter:image" content="${escapeAttr(meta.ogImage)}" />`);
+  if (resolvedOgImage) {
+    tags.push(`<meta property="og:image" content="${escapeAttr(resolvedOgImage)}" />`);
+    if (meta.ogImageWidth) {
+      tags.push(
+        `<meta property="og:image:width" content="${escapeAttr(String(meta.ogImageWidth))}" />`,
+      );
+    }
+    if (meta.ogImageHeight) {
+      tags.push(
+        `<meta property="og:image:height" content="${escapeAttr(String(meta.ogImageHeight))}" />`,
+      );
+    }
+    if (meta.ogImageAlt) {
+      tags.push(`<meta property="og:image:alt" content="${escapeAttr(meta.ogImageAlt)}" />`);
+    }
+    tags.push(`<meta name="twitter:image" content="${escapeAttr(resolvedOgImage)}" />`);
   }
 
   if (meta.googleSiteVerification) {
@@ -330,6 +420,7 @@ export function syncClientSeoHead(
   const resolvedCanonical = resolveCanonicalUrl(meta, baseUrl);
   const ogTitle = meta.ogTitle || meta.title;
   const ogDescription = meta.ogDescription || meta.description;
+  const resolvedOgImage = resolveAbsoluteMediaUrl(meta.ogImage, baseUrl);
 
   upsertMetaTag('name', 'description', meta.description);
   upsertMetaTag('name', 'robots', meta.robots);
@@ -343,9 +434,18 @@ export function syncClientSeoHead(
   upsertMetaTag('name', 'twitter:title', ogTitle);
   upsertMetaTag('name', 'twitter:description', ogDescription);
 
-  if (meta.ogImage && isSafeUrl(meta.ogImage)) {
-    upsertMetaTag('property', 'og:image', meta.ogImage);
-    upsertMetaTag('name', 'twitter:image', meta.ogImage);
+  if (resolvedOgImage) {
+    upsertMetaTag('property', 'og:image', resolvedOgImage);
+    if (meta.ogImageWidth) {
+      upsertMetaTag('property', 'og:image:width', String(meta.ogImageWidth));
+    }
+    if (meta.ogImageHeight) {
+      upsertMetaTag('property', 'og:image:height', String(meta.ogImageHeight));
+    }
+    if (meta.ogImageAlt) {
+      upsertMetaTag('property', 'og:image:alt', meta.ogImageAlt);
+    }
+    upsertMetaTag('name', 'twitter:image', resolvedOgImage);
   }
 
   const existingCanonicalEl = document.head.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
