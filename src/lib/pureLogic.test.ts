@@ -1325,6 +1325,78 @@ test('SEO helpers emit og:image, width/height/alt, and twitter:image across publ
   assert.ok(noHeroHead.includes('<meta property="og:image" content="https://folio-form.pages.dev/og-default.jpg" />'));
 });
 
+test('HTML entry templates place GTM-MGVJLJ2C immediately after <head> and analytics avoids injecting a second Google tag', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { resolve } = await import('node:path');
+  const { initializeAnalyticsIfPermitted } = await import('./analytics.ts');
+
+  for (const relPath of ['index.html', 'index.public.html']) {
+    const html = readFileSync(resolve(process.cwd(), relPath), 'utf-8');
+    const headMatch = html.match(/<head>\s*([\s\S]*?)<\/head>/i);
+    assert.ok(headMatch, `${relPath} must have <head>`);
+    const headInner = headMatch[1].trimStart();
+    assert.ok(
+      headInner.startsWith(
+        '<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MGVJLJ2C"></script>',
+      ),
+      `${relPath} must place GTM-MGVJLJ2C immediately after <head>`,
+    );
+    assert.ok(
+      headInner.includes("gtag('js', new Date());"),
+      `${relPath} must include the gtag bootstrap snippet`,
+    );
+    const gtmMatches = html.match(/googletagmanager\.com/g) || [];
+    assert.equal(gtmMatches.length, 1, `${relPath} must contain exactly one Google tag`);
+  }
+
+  // Verify analytics initializer does not inject a second script when a Google tag is already present
+  const appended: Array<{ id?: string; src?: string }> = [];
+  const origWindow = (globalThis as { window?: unknown }).window;
+  const origDocument = (globalThis as { document?: unknown }).document;
+  try {
+    const fakeGtagCalls: unknown[][] = [];
+    const fakeGtag = (...args: unknown[]) => {
+      fakeGtagCalls.push(args);
+    };
+    (globalThis as unknown as { window: Record<string, unknown> }).window = {
+      location: { pathname: '/' },
+      localStorage: { getItem: () => 'granted' },
+      dataLayer: [],
+      gtag: fakeGtag,
+    };
+    (globalThis as unknown as { document: Record<string, unknown> }).document = {
+      querySelector: (sel: string) => (sel.includes('googletagmanager.com') ? {} : null),
+      getElementById: () => null,
+      createElement: () => ({}),
+      head: {
+        appendChild: (node: { id?: string; src?: string }) => appended.push(node),
+      },
+    };
+    const initialized = initializeAnalyticsIfPermitted({
+      id: 'global',
+      brandName: 'Folio & Form',
+      tagline: '',
+      description: '',
+      accentColor: '#1B3B6F',
+      editorialEmail: '',
+      heroHeadline: '',
+      heroSubheadline: '',
+      gaMeasurementId: 'G-TEST9988',
+      analyticsConsentRequired: true,
+      updatedAt: '',
+    });
+    assert.equal(initialized, true);
+    assert.equal(appended.length, 0);
+    assert.equal(fakeGtagCalls.length, 1);
+    assert.equal(fakeGtagCalls[0][0], 'config');
+    assert.equal(fakeGtagCalls[0][1], 'G-TEST9988');
+  } finally {
+    (globalThis as { window?: unknown }).window = origWindow;
+    (globalThis as { document?: unknown }).document = origDocument;
+  }
+});
+
+
 
 
 

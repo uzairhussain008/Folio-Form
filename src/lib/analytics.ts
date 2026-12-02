@@ -125,17 +125,23 @@ export function initializeAnalyticsIfPermitted(siteSettings: SiteSettingsRecord 
     return true;
   }
 
+  const hasExistingGoogleTag = Boolean(
+    document.querySelector('script[src*="googletagmanager.com/"]'),
+  );
+
   window.dataLayer = window.dataLayer || [];
-  window.gtag = function gtag(...args: unknown[]) {
-    window.dataLayer?.push(args);
-  };
-  window.gtag('js', new Date());
+  if (typeof window.gtag !== 'function') {
+    window.gtag = function gtag(...args: unknown[]) {
+      window.dataLayer?.push(args);
+    };
+    window.gtag('js', new Date());
+  }
   window.gtag('config', measurementId, {
     anonymize_ip: true,
     send_page_view: false,
   });
 
-  if (!document.getElementById('ff-ga4-script')) {
+  if (!hasExistingGoogleTag && !document.getElementById('ff-ga4-script')) {
     const script = document.createElement('script');
     script.id = 'ff-ga4-script';
     script.async = true;
