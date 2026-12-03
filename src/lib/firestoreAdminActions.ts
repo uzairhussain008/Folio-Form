@@ -54,7 +54,8 @@ import { addUnsplashUtmParams } from './unsplash.ts';
 import { flattenTaxonomyToCategoryRecords } from './categoriesTaxonomy.ts';
 import {
   buildSlugRedirectPaths,
-  isPlaceholderOrInvalidAffiliateUrl,
+  isValidRealHttpsAffiliateUrl,
+  toPublicAffiliateProjection,
 } from './editorial.ts';
 import { INITIAL_LAUNCH_DRAFTS } from './initialLaunchDrafts.ts';
 import {
@@ -593,9 +594,13 @@ export async function saveArticleToFirestore(input: UpsertArticleInput): Promise
       const oldSlug = existingSnap.exists()
         ? String(existingSnap.data().slug || '')
         : input.previousSlug || '';
+      const previousAffiliateIds = existingSnap.exists() && Array.isArray(existingSnap.data().affiliateIds)
+        ? existingSnap.data().affiliateIds.map(String)
+        : [];
       const redirPaths = buildSlugRedirectPaths(oldSlug, cleanSlug);
 
       await updateDoc(ref, basePayload);
+      await syncPublicAffiliateLinksForArticleChange([...previousAffiliateIds, ...cleanAffiliateIds]);
 
       // Safely create automatic 301 redirect in Firestore if the article slug changed
       if (redirPaths) {
@@ -614,6 +619,7 @@ export async function saveArticleToFirestore(input: UpsertArticleInput): Promise
         authorId: user.uid,
         createdAt: serverTimestamp(),
       });
+      await syncPublicAffiliateLinksForArticleChange(cleanAffiliateIds);
     }
     return docId;
   } catch (error) {
@@ -642,7 +648,14 @@ export async function updateArticleStatusInFirestore(
 
 export async function deleteArticleFromFirestore(articleId: string): Promise<void> {
   try {
-    await deleteDoc(doc(db, 'articles', articleId));
+    const artRef = doc(db, 'articles', articleId);
+    const snap = await getDoc(artRef).catch(() => null);
+    const prevAffiliateIds =
+      snap && snap.exists() && Array.isArray(snap.data().affiliateIds)
+        ? snap.data().affiliateIds.map(String)
+        : [];
+    await deleteDoc(artRef);
+    await syncPublicAffiliateLinksForArticleChange(prevAffiliateIds);
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, `articles/${articleId}`);
   }
@@ -875,6 +888,49 @@ export interface UpsertAffiliateInput {
   notes: string;
 }
 
+async function collectLinkedArticleIdsForAffiliate(affiliateId: string): Promise<string[]> {
+  const cleanAffId = sanitizeId(affiliateId, '');
+  if (!cleanAffId) return [];
+  try {
+    const snap = await getDocs(
+      query(collection(db, 'articles'), where('affiliateIds', 'array-contains', cleanAffId)),
+    );
+    return snap.docs.map((d) => d.id).slice(0, 100);
+  } catch {
+    const user = auth.currentUser;
+    if (!user) return [];
+    const [pubSnap, ownSnap] = await Promise.all([
+      getDocs(query(collection(db, 'articles'), where('status', '==', 'published'))).catch(() => null),
+      getDocs(query(collection(db, 'articles'), where('authorId', '==', user.uid))).catch(() => null),
+    ]);
+    const ids = new Set<string>();
+    pubSnap?.docs.forEach((d) => {
+      const affs = d.data().affiliateIds;
+      if (Array.isArray(affs) && affs.includes(cleanAffId)) ids.add(d.id);
+    });
+    ownSnap?.docs.forEach((d) => {
+      const affs = d.data().affiliateIds;
+      if (Array.isArray(affs) && affs.includes(cleanAffId)) ids.add(d.id);
+    });
+    return Array.from(ids).slice(0, 100);
+  }
+}
+
+async function syncPublicAffiliateLinksForArticleChange(affiliateIds: string[]): Promise<void> {
+  const uniqueIds = Array.from(new Set(affiliateIds.map((id) => sanitizeId(id, '')).filter(Boolean)));
+  for (const affId of uniqueIds) {
+    try {
+      const pubRef = doc(db, 'publicAffiliates', affId);
+      const pubSnap = await getDoc(pubRef);
+      if (!pubSnap.exists()) continue;
+      const linkedArticleIds = await collectLinkedArticleIdsForAffiliate(affId);
+      await updateDoc(pubRef, { linkedArticleIds });
+    } catch {
+      // Non-fatal if projection doc does not exist or rules disallow
+    }
+  }
+}
+
 export async function saveAffiliateLinkToFirestore(input: UpsertAffiliateInput): Promise<string> {
   const merchantName = sanitizePlainText(input.merchantName, 140);
   const productName = sanitizePlainText(input.productName, 160);
@@ -882,15 +938,25 @@ export async function saveAffiliateLinkToFirestore(input: UpsertAffiliateInput):
   if (!merchantName || !productName) {
     throw new Error('Merchant name and product name are required.');
   }
-  if (input.approvalStatus === 'approved' && isPlaceholderOrInvalidAffiliateUrl(affiliateUrl)) {
+  if (input.approvalStatus === 'approved' && !isValidRealHttpsAffiliateUrl(affiliateUrl)) {
     throw new Error(
-      `Cannot approve "${merchantName} — ${productName}" while the affiliate URL is empty or a placeholder.`,
+      `Cannot approve "${merchantName} — ${productName}" unless the affiliate URL is a valid public https:// URL (not empty or a placeholder).`,
     );
   }
 
   const docId =
     input.id ||
     sanitizeId(`aff-${sanitizeSlug(input.platform)}-${sanitizeSlug(productName)}-${Date.now()}`);
+
+  const cleanDescription = sanitizePlainText(input.description, 500);
+  const cleanCtaText = sanitizePlainText(input.ctaText || `Explore ${productName}`, 80) || `Explore ${productName}`;
+  const cleanDisclosureText =
+    sanitizePlainText(
+      input.disclosureText ||
+        'Editorial affiliate partner link. Folio & Form earns commissions on qualifying referrals.',
+      400,
+    ) || 'Editorial affiliate partner link. Folio & Form earns commissions on qualifying referrals.';
+  const cleanLastVerifiedDate = sanitizePlainText(input.lastVerifiedDate, 40);
 
   const payload = {
     platform: input.platform,
@@ -899,16 +965,12 @@ export async function saveAffiliateLinkToFirestore(input: UpsertAffiliateInput):
     productCategory: sanitizePlainText(input.productCategory, 120),
     standardUrl: isSafeUrl(input.standardUrl) ? input.standardUrl.slice(0, 1000) : '',
     affiliateUrl,
-    description: sanitizePlainText(input.description, 500),
-    ctaText: sanitizePlainText(input.ctaText || `Explore ${productName}`, 80),
+    description: cleanDescription,
+    ctaText: cleanCtaText,
     placement: input.placement,
-    disclosureText: sanitizePlainText(
-      input.disclosureText ||
-        'Editorial affiliate partner link. Folio & Form earns commissions on qualifying referrals.',
-      400,
-    ),
+    disclosureText: cleanDisclosureText,
     approvalStatus: input.approvalStatus,
-    lastVerifiedDate: sanitizePlainText(input.lastVerifiedDate, 40),
+    lastVerifiedDate: cleanLastVerifiedDate,
     notes: sanitizePlainText(input.notes, 2000),
     updatedAt: serverTimestamp(),
   };
@@ -922,6 +984,37 @@ export async function saveAffiliateLinkToFirestore(input: UpsertAffiliateInput):
         createdAt: serverTimestamp(),
       });
     }
+
+    const pubRef = doc(db, 'publicAffiliates', docId);
+    if (input.approvalStatus === 'approved') {
+      const linkedArticleIds = await collectLinkedArticleIdsForAffiliate(docId);
+      const projection = toPublicAffiliateProjection(
+        {
+          id: docId,
+          platform: input.platform,
+          merchantName,
+          productName,
+          productCategory: payload.productCategory,
+          standardUrl: payload.standardUrl,
+          affiliateUrl,
+          description: cleanDescription,
+          ctaText: cleanCtaText,
+          placement: input.placement,
+          disclosureText: cleanDisclosureText,
+          approvalStatus: input.approvalStatus,
+          lastVerifiedDate: cleanLastVerifiedDate,
+        },
+        linkedArticleIds,
+      );
+      if (projection) {
+        await setDoc(pubRef, projection);
+      } else {
+        await deleteDoc(pubRef);
+      }
+    } else {
+      await deleteDoc(pubRef);
+    }
+
     return docId;
   } catch (error) {
     handleFirestoreError(error, input.id ? OperationType.UPDATE : OperationType.CREATE, `affiliateLinks/${docId}`);
@@ -931,6 +1024,7 @@ export async function saveAffiliateLinkToFirestore(input: UpsertAffiliateInput):
 export async function deleteAffiliateLinkFromFirestore(id: string): Promise<void> {
   try {
     await deleteDoc(doc(db, 'affiliateLinks', id));
+    await deleteDoc(doc(db, 'publicAffiliates', id));
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, `affiliateLinks/${id}`);
   }

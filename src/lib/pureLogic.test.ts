@@ -1396,6 +1396,158 @@ test('HTML entry templates place GTM-MGVJLJ2C immediately after <head> and analy
   }
 });
 
+test('publicAffiliates projection exports only the 9 sanitized fields, blocks unapproved/http/placeholder items, maps for build:public, and renders rel="sponsored noopener noreferrer" with disclosure', async () => {
+  const { toPublicAffiliateProjection, isValidRealHttpsAffiliateUrl } = await import('./editorial.ts');
+  const { mapPublicAffiliateDoc } = await import('./firestorePublic.ts');
+  const { sanitizePublicStaticPayload } = await import('./staticSiteGenerator.ts');
+  const React = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { ArticleDetailPage } = await import('../pages/ArticleDetailPage.tsx');
+
+  // Strict real https validation
+  assert.equal(isValidRealHttpsAffiliateUrl('https://partner.envato.com/folio'), true);
+  assert.equal(isValidRealHttpsAffiliateUrl('http://partner.envato.com/folio'), false);
+  assert.equal(isValidRealHttpsAffiliateUrl('https://example.com/aff'), false);
+  assert.equal(isValidRealHttpsAffiliateUrl('https://adobe.com/[INSERT_LINK]'), false);
+  assert.equal(isValidRealHttpsAffiliateUrl(''), false);
+
+  // Unapproved affiliate must produce null projection
+  assert.equal(
+    toPublicAffiliateProjection(
+      {
+        id: 'aff-pending',
+        platform: 'Envato',
+        merchantName: 'Envato',
+        productName: 'Envato Elements',
+        productCategory: 'Assets',
+        standardUrl: 'https://elements.envato.com',
+        affiliateUrl: 'https://1.envato.market/folio',
+        description: 'Unlimited design templates',
+        ctaText: 'Explore Elements',
+        placement: 'in-article',
+        disclosureText: 'Affiliate partner link.',
+        approvalStatus: 'pending',
+        lastVerifiedDate: '2026-12-01',
+        notes: 'INTERNAL PARTNER COMMISSION TERMS',
+      },
+      ['art-1'],
+    ),
+    null,
+  );
+
+  // Approved affiliate projection contains strictly the 9 allowed fields
+  const projection = toPublicAffiliateProjection(
+    {
+      id: 'aff-approved',
+      platform: 'Envato',
+      merchantName: 'Envato',
+      productName: 'Envato Elements',
+      productCategory: 'Assets',
+      standardUrl: 'https://elements.envato.com',
+      affiliateUrl: 'https://1.envato.market/folio',
+      description: 'Unlimited fonts and templates.',
+      ctaText: 'Explore Elements',
+      placement: 'in-article',
+      disclosureText: 'Partner disclosure: we may earn a commission.',
+      approvalStatus: 'approved',
+      lastVerifiedDate: '2026-12-01',
+      notes: 'PRIVATE NOTES MUST NOT LEAK',
+    },
+    ['art-pub-1', 'art-pub-1', 'bad/id'],
+  );
+  assert.ok(projection !== null);
+  assert.deepEqual(Object.keys(projection).sort(), [
+    'affiliateUrl',
+    'ctaText',
+    'description',
+    'disclosure',
+    'linkedArticleIds',
+    'merchant',
+    'placement',
+    'platform',
+    'productName',
+  ]);
+  assert.deepEqual(projection.linkedArticleIds, ['art-pub-1']);
+  assert.equal('notes' in projection, false);
+
+  // mapPublicAffiliateDoc maps valid publicAffiliates docs and rejects invalid/http/unapproved
+  const mappedValid = mapPublicAffiliateDoc('aff-approved', projection);
+  assert.ok(mappedValid !== null);
+  assert.equal(mappedValid.merchantName, 'Envato');
+  assert.equal(mappedValid.disclosureText, 'Partner disclosure: we may earn a commission.');
+  assert.deepEqual(mappedValid.linkedArticleIds, ['art-pub-1']);
+
+  assert.equal(
+    mapPublicAffiliateDoc('aff-http', { ...projection, affiliateUrl: 'http://1.envato.market/folio' }),
+    null,
+  );
+  assert.equal(
+    mapPublicAffiliateDoc('aff-unapproved', { ...projection, approvalStatus: 'paused' }),
+    null,
+  );
+
+  // sanitizePublicStaticPayload strips invalid/unapproved entries
+  const sanitized = sanitizePublicStaticPayload({
+    configured: true,
+    databaseStatus: 'connected',
+    siteSettings: null,
+    categories: flattenTaxonomyToCategoryRecords(),
+    articles: [
+      {
+        id: 'art-pub-1',
+        title: 'Best Free Fonts',
+        slug: 'best-free-fonts',
+        subtitle: '',
+        excerpt: 'Curated typography guide.',
+        bodyHtml: '<h2>Typography</h2><p>Read more about open fonts.</p>',
+        coverImageUrl: 'https://images.unsplash.com/photo-1?w=1200',
+        coverImageAlt: 'Editorial book page',
+        categorySlug: 'free-resources',
+        subcategorySlug: 'free-fonts',
+        tags: ['fonts'],
+        authorId: 'u1',
+        authorName: 'Editorial Desk',
+        status: 'published',
+        isFeatured: false,
+        isEditorPick: false,
+        readingTimeMinutes: 3,
+        seoTitle: 'Best Free Fonts',
+        seoDescription: 'Curated typography guide.',
+        affiliateIds: ['aff-approved'],
+        publishedAt: '2026-12-01T00:00:00.000Z',
+        createdAt: '2026-12-01T00:00:00.000Z',
+        updatedAt: '2026-12-01T00:00:00.000Z',
+      },
+    ],
+    resources: [],
+    approvedAffiliates: [
+      mappedValid,
+      {
+        ...mappedValid,
+        id: 'aff-bad-url',
+        affiliateUrl: 'http://insecure.example.org/link',
+      },
+    ],
+  });
+
+  assert.equal(sanitized.approvedAffiliates?.length, 1);
+  assert.equal(sanitized.approvedAffiliates?.[0]?.id, 'aff-approved');
+
+  // ArticleDetailPage SSR renders approved affiliate card with rel="sponsored noopener noreferrer" and disclosure
+  const html = renderToStaticMarkup(
+    React.createElement(ArticleDetailPage, {
+      slug: 'best-free-fonts',
+      payload: sanitized,
+      onNavigate: () => {},
+    }),
+  );
+  assert.ok(html.includes('href="https://1.envato.market/folio"'));
+  assert.ok(html.includes('rel="sponsored noopener noreferrer"'));
+  assert.ok(html.includes('Partner disclosure: we may earn a commission.'));
+  assert.ok(!html.includes('insecure.example.org'));
+});
+
+
 
 
 

@@ -219,17 +219,34 @@ export function isPlaceholderOrInvalidAffiliateUrl(rawUrl: string): boolean {
   }
 }
 
+export function isValidRealHttpsAffiliateUrl(rawUrl: string): boolean {
+  const trimmed = (rawUrl || '').trim();
+  if (!trimmed.toLowerCase().startsWith('https://')) return false;
+  if (isPlaceholderOrInvalidAffiliateUrl(trimmed)) return false;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:' && Boolean(parsed.hostname) && parsed.hostname.includes('.');
+  } catch {
+    return false;
+  }
+}
+
 export function isAffiliateReadyForPublic(record: AffiliateLinkRecord): boolean {
   if (!record || record.approvalStatus !== 'approved') return false;
-  if (isPlaceholderOrInvalidAffiliateUrl(record.affiliateUrl)) return false;
+  if (!isValidRealHttpsAffiliateUrl(record.affiliateUrl)) return false;
   if (!record.productName?.trim() || !record.merchantName?.trim()) return false;
   return true;
 }
 
 export function toPublicAffiliateRecommendation(
   record: AffiliateLinkRecord,
+  linkedArticleIds?: string[],
 ): PublicAffiliateRecommendation | null {
   if (!isAffiliateReadyForPublic(record)) return null;
+  const cleanLinkedIds = (linkedArticleIds || [])
+    .map((id) => id.trim())
+    .filter((id) => /^[a-zA-Z0-9_-]{1,128}$/.test(id))
+    .slice(0, 100);
   return {
     id: record.id,
     platform: record.platform,
@@ -243,6 +260,46 @@ export function toPublicAffiliateRecommendation(
     disclosureText:
       record.disclosureText ||
       'Editorial affiliate link — Folio & Form may earn a referral commission at no added cost to you.',
+    ...(cleanLinkedIds.length > 0 ? { linkedArticleIds: cleanLinkedIds } : {}),
+  };
+}
+
+export function toPublicAffiliateProjection(
+  record: AffiliateLinkRecord,
+  linkedArticleIds: string[],
+): import('./contentTypes.ts').PublicAffiliateProjectionDoc | null {
+  if (!isAffiliateReadyForPublic(record)) return null;
+  const merchant = sanitizePlainText(record.merchantName, 140);
+  const productName = sanitizePlainText(record.productName, 160);
+  const affiliateUrl = record.affiliateUrl.trim().slice(0, 1000);
+  if (!merchant || !productName || !isValidRealHttpsAffiliateUrl(affiliateUrl)) return null;
+
+  const ctaText = sanitizePlainText(record.ctaText || `Explore ${productName}`, 80) || `Explore ${productName}`;
+  const disclosure =
+    sanitizePlainText(
+      record.disclosureText ||
+        'Editorial affiliate partner link. Folio & Form earns commissions on qualifying referrals.',
+      400,
+    ) || 'Editorial affiliate partner link. Folio & Form earns commissions on qualifying referrals.';
+  const description = sanitizePlainText(record.description || '', 500);
+  const cleanLinkedIds = Array.from(
+    new Set(
+      (linkedArticleIds || [])
+        .map((id) => String(id || '').trim())
+        .filter((id) => /^[a-zA-Z0-9_-]{1,128}$/.test(id)),
+    ),
+  ).slice(0, 100);
+
+  return {
+    merchant,
+    platform: record.platform,
+    productName,
+    description,
+    ctaText,
+    affiliateUrl,
+    disclosure,
+    placement: record.placement,
+    linkedArticleIds: cleanLinkedIds,
   };
 }
 

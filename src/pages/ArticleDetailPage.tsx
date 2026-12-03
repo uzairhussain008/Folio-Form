@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
 import type { PublicSitePayload } from '../lib/contentTypes.ts';
 import {
   extractTocAndDecorateHtml,
+  isValidRealHttpsAffiliateUrl,
   planInlineSupportingPlates,
 } from '../lib/editorial.ts';
 import { suggestRelatedArticles } from '../lib/internalLinks.ts';
@@ -81,11 +82,26 @@ export function ArticleDetailPage({ slug, payload, onNavigate }: ArticleDetailPa
     )
     .filter((item): item is NonNullable<typeof item> => Boolean(item));
 
-  // Approved affiliate recommendations (server already filters out unapproved & placeholders)
-  const approvedAffiliatePool = payload.approvedAffiliates || [];
-  const linkedAffiliates = (article.affiliateIds || [])
+  // Approved affiliate recommendations (publicAffiliates projection + strict HTTPS & disclosure validation)
+  const approvedAffiliatePool = (payload.approvedAffiliates || []).filter(
+    (a) =>
+      Boolean(
+        a.id &&
+          a.merchantName?.trim() &&
+          a.productName?.trim() &&
+          a.ctaText?.trim() &&
+          a.disclosureText?.trim(),
+      ) && isValidRealHttpsAffiliateUrl(a.affiliateUrl),
+  );
+  const directLinkedAffiliates = (article.affiliateIds || [])
     .map((affId) => approvedAffiliatePool.find((a) => a.id === affId))
     .filter((item): item is NonNullable<typeof item> => Boolean(item));
+  const projectionLinkedAffiliates = approvedAffiliatePool.filter(
+    (a) =>
+      a.linkedArticleIds?.includes(article.id) &&
+      !directLinkedAffiliates.some((existing) => existing.id === a.id),
+  );
+  const linkedAffiliates = [...directLinkedAffiliates, ...projectionLinkedAffiliates];
 
   // Related articles: explicit editorial picks first, then same-category published articles
   const explicitRelated = (article.relatedArticleSlugs || [])

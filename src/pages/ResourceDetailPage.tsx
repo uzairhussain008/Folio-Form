@@ -1,6 +1,7 @@
 import { ArrowUpRight } from 'lucide-react';
 import type { PublicSitePayload } from '../lib/contentTypes.ts';
 import { trackAffiliateClick, trackResourceOutboundClick } from '../lib/analytics.ts';
+import { isValidRealHttpsAffiliateUrl } from '../lib/editorial.ts';
 import { isSafeUrl, sanitizeRichHtml } from '../lib/sanitize.ts';
 import { EditorialPlate } from '../components/EditorialPlate.tsx';
 import { ArticleEntryCard } from '../components/ArticleEntryCard.tsx';
@@ -40,9 +41,16 @@ export function ResourceDetailPage({
   const safeBody = sanitizeRichHtml(resource.descriptionHtml);
   const safeExternalUrl = isSafeUrl(resource.externalUrl) ? resource.externalUrl : '';
 
-  const linkedAffiliate = resource.affiliateId
+  const rawLinkedAffiliate = resource.affiliateId
     ? (payload.approvedAffiliates || []).find((a) => a.id === resource.affiliateId) || null
     : null;
+  const linkedAffiliate =
+    rawLinkedAffiliate &&
+    rawLinkedAffiliate.ctaText?.trim() &&
+    rawLinkedAffiliate.disclosureText?.trim() &&
+    isValidRealHttpsAffiliateUrl(rawLinkedAffiliate.affiliateUrl)
+      ? rawLinkedAffiliate
+      : null;
 
   const relatedArticles = (resource.relatedArticleSlugs || [])
     .map((artSlug) =>

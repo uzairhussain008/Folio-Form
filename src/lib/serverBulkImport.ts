@@ -19,6 +19,8 @@ import type {
 } from './contentTypes.ts';
 import {
   isPlaceholderOrInvalidAffiliateUrl,
+  isValidRealHttpsAffiliateUrl,
+  toPublicAffiliateProjection,
 } from './editorial.ts';
 import {
   buildBaseUnsplashUrlKey,
@@ -927,7 +929,7 @@ export async function approveAffiliateByMerchantAndProductServer(
     throw new Error('merchantName and productName are required.');
   }
   const urlCheck = isSafePublicHttpsUrl(url);
-  if (!urlCheck.ok || isPlaceholderOrInvalidAffiliateUrl(url)) {
+  if (!urlCheck.ok || !isValidRealHttpsAffiliateUrl(url)) {
     throw new Error(
       `Invalid affiliateUrl: ${urlCheck.ok ? 'Placeholder or reserved domain is not allowed.' : urlCheck.reason}`,
     );
@@ -948,19 +950,50 @@ export async function approveAffiliateByMerchantAndProductServer(
 
   const verifiedDate =
     sanitizePlainText(input.lastVerifiedDate || '', 40) || new Date().toISOString().slice(0, 10);
+  const cleanUrl = url.slice(0, 1000);
 
   await targetDoc.ref.update({
-    affiliateUrl: url.slice(0, 1000),
+    affiliateUrl: cleanUrl,
     approvalStatus: 'approved',
     lastVerifiedDate: verifiedDate,
     updatedAt: FieldValue.serverTimestamp(),
   });
 
+  const existingData = targetDoc.data() || {};
+  const linkedSnap = await db
+    .collection('articles')
+    .where('affiliateIds', 'array-contains', targetDoc.id)
+    .get();
+  const linkedArticleIds = linkedSnap.docs.map((d) => d.id);
+
+  const projection = toPublicAffiliateProjection(
+    {
+      id: targetDoc.id,
+      platform: String(existingData.platform || 'Adobe') as AffiliateLinkRecord['platform'],
+      merchantName: String(existingData.merchantName || merchant),
+      productName: String(existingData.productName || product),
+      productCategory: String(existingData.productCategory || ''),
+      standardUrl: String(existingData.standardUrl || ''),
+      affiliateUrl: cleanUrl,
+      description: String(existingData.description || ''),
+      ctaText: String(existingData.ctaText || ''),
+      placement: String(existingData.placement || 'in-article') as AffiliateLinkRecord['placement'],
+      disclosureText: String(existingData.disclosureText || ''),
+      approvalStatus: 'approved',
+      lastVerifiedDate: verifiedDate,
+    },
+    linkedArticleIds,
+  );
+
+  if (projection) {
+    await db.collection('publicAffiliates').doc(targetDoc.id).set(projection);
+  }
+
   return {
     id: targetDoc.id,
-    merchantName: String(targetDoc.data().merchantName || merchant),
-    productName: String(targetDoc.data().productName || product),
-    affiliateUrl: url.slice(0, 1000),
+    merchantName: String(existingData.merchantName || merchant),
+    productName: String(existingData.productName || product),
+    affiliateUrl: cleanUrl,
   };
 }
 

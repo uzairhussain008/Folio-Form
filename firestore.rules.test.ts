@@ -96,3 +96,54 @@ test('firestore.rules allows editor updates on bulk-imported articles with manua
   assert.ok(rulesContent.includes('isBootstrappedOwner()'));
 });
 
+test('firestore.rules allows public read and admin-only verified approved writes on publicAffiliates while keeping affiliateLinks admin-only', () => {
+  assert.ok(blueprint.firestore['/publicAffiliates/{linkId}'], 'Blueprint missing /publicAffiliates/{linkId}');
+  assert.ok(blueprint.entities.PublicAffiliate, 'Blueprint missing PublicAffiliate entity');
+
+  assert.match(
+    rulesContent,
+    /match \/affiliateLinks\/\{linkId\}\s*\{[\s\S]*?allow get: if isValidId\(linkId\) && isAdmin\(\);[\s\S]*?allow list: if isBootstrappedOwner\(\);/,
+  );
+
+  const pubMatch = rulesContent.match(/match \/publicAffiliates\/\{linkId\}\s*\{([\s\S]*?)\n\s*\}/);
+  assert.ok(pubMatch, 'Missing match /publicAffiliates/{linkId} block');
+  const pubBlock = pubMatch[1];
+  assert.ok(pubBlock.includes('allow get: if isValidId(linkId);'));
+  assert.ok(pubBlock.includes('allow list: if true;'));
+  assert.ok(!pubBlock.includes('get(') && !pubBlock.includes('exists('), 'publicAffiliates match block ok');
+  assert.ok(pubBlock.includes('isValidPublicAffiliate(incoming())'));
+  assert.ok(pubBlock.includes('isAdmin()'));
+  assert.ok(pubBlock.includes('isApprovedSourceAffiliate(linkId, incoming().affiliateUrl)'));
+  assert.ok(pubBlock.includes('allow delete: if isValidId(linkId) && isAdmin();'));
+
+  const extractPubKeys = (marker: string): string[] => {
+    const start = rulesContent.indexOf(marker);
+    assert.ok(start !== -1, `Missing marker: ${marker}`);
+    const end = rulesContent.indexOf('])', start);
+    assert.ok(end !== -1, `Missing closing bracket for: ${marker}`);
+    return [...rulesContent.slice(start, end).matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  };
+
+  const expectedFields = [
+    'merchant',
+    'platform',
+    'productName',
+    'description',
+    'ctaText',
+    'affiliateUrl',
+    'disclosure',
+    'placement',
+    'linkedArticleIds',
+  ];
+  const pubHasAll = extractPubKeys('function isValidPublicAffiliate(data) {\n      return data.keys().hasAll([');
+  const pubHasOnlyStart = rulesContent.indexOf('&& data.keys().hasOnly([', rulesContent.indexOf('function isValidPublicAffiliate'));
+  const pubHasOnlyEnd = rulesContent.indexOf('])', pubHasOnlyStart);
+  const pubHasOnly = [...rulesContent.slice(pubHasOnlyStart, pubHasOnlyEnd).matchAll(/'([^']+)'/g)].map((m) => m[1]);
+
+  assert.deepEqual(pubHasAll, expectedFields);
+  assert.deepEqual(pubHasOnly, expectedFields);
+  assert.ok(rulesContent.includes('isValidRealHttpsUrl(data.affiliateUrl)'));
+  assert.ok(rulesContent.includes("get(/databases/$(database)/documents/affiliateLinks/$(linkId)).data.approvalStatus == 'approved'"));
+});
+
+

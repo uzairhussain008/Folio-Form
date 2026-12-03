@@ -280,6 +280,15 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidRealHttpsUrl(url) {
+      return url is string
+        && url.size() >= 10
+        && url.size() <= 1000
+        && url.matches('^https://[^/\\s]+\\.[^/\\s]+.*')
+        && !url.matches('(?i).*(\\[INSERT|PLACEHOLDER|YOUR_AFFILIATE|TBD).*')
+        && !url.matches('(?i)^https://([a-z0-9-]+\\.)*example\\.com([/?#].*)?$');
+    }
+
     function isValidAffiliateLink(data) {
       return data.keys().hasAll([
           'platform', 'merchantName', 'productName', 'productCategory', 'standardUrl',
@@ -296,7 +305,7 @@ service cloud.firestore {
         && data.productName is string && data.productName.size() >= 1 && data.productName.size() <= 160
         && data.productCategory is string && data.productCategory.size() <= 120
         && data.standardUrl is string && data.standardUrl.size() <= 1000
-        && data.affiliateUrl is string && data.affiliateUrl.size() <= 1000 && (data.approvalStatus != 'approved' || (data.affiliateUrl.size() >= 8 && data.affiliateUrl.matches('^https://.*')))
+        && data.affiliateUrl is string && data.affiliateUrl.size() <= 1000 && (data.approvalStatus != 'approved' || (data.affiliateUrl.size() >= 8 && isValidRealHttpsUrl(data.affiliateUrl)))
         && data.description is string && data.description.size() <= 500
         && data.ctaText is string && data.ctaText.size() >= 1 && data.ctaText.size() <= 80
         && data.placement in ['in-article', 'sidebar', 'comparison-box', 'footer-resource']
@@ -306,6 +315,32 @@ service cloud.firestore {
         && data.notes is string && data.notes.size() <= 2000
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
+    }
+
+    function isValidPublicAffiliate(data) {
+      return data.keys().hasAll([
+          'merchant', 'platform', 'productName', 'description',
+          'ctaText', 'affiliateUrl', 'disclosure', 'placement', 'linkedArticleIds'
+        ])
+        && data.keys().hasOnly([
+          'merchant', 'platform', 'productName', 'description',
+          'ctaText', 'affiliateUrl', 'disclosure', 'placement', 'linkedArticleIds'
+        ])
+        && data.merchant is string && data.merchant.size() >= 1 && data.merchant.size() <= 140
+        && data.platform in ['Adobe', 'Elementor', 'Envato', 'ClickBank', 'Hostinger']
+        && data.productName is string && data.productName.size() >= 1 && data.productName.size() <= 160
+        && data.description is string && data.description.size() <= 500
+        && data.ctaText is string && data.ctaText.size() >= 1 && data.ctaText.size() <= 80
+        && isValidRealHttpsUrl(data.affiliateUrl)
+        && data.disclosure is string && data.disclosure.size() >= 1 && data.disclosure.size() <= 400
+        && data.placement in ['in-article', 'sidebar', 'comparison-box', 'footer-resource']
+        && isValidIdList(data.linkedArticleIds, 100);
+    }
+
+    function isApprovedSourceAffiliate(linkId, affiliateUrl) {
+      return exists(/databases/$(database)/documents/affiliateLinks/$(linkId))
+        && get(/databases/$(database)/documents/affiliateLinks/$(linkId)).data.approvalStatus == 'approved'
+        && get(/databases/$(database)/documents/affiliateLinks/$(linkId)).data.affiliateUrl == affiliateUrl;
     }
 
     function isValidAuthor(data) {
@@ -526,6 +561,25 @@ service cloud.firestore {
           'platform', 'merchantName', 'productName', 'productCategory', 'standardUrl',
           'affiliateUrl', 'description', 'ctaText', 'placement', 'disclosureText',
           'approvalStatus', 'lastVerifiedDate', 'notes', 'updatedAt'
+        ]);
+      allow delete: if isValidId(linkId) && isAdmin();
+    }
+
+    // Public Affiliates: Publicly readable sanitized projection of approved affiliate links; admin-only writes
+    match /publicAffiliates/{linkId} {
+      allow get: if isValidId(linkId);
+      allow list: if true;
+      allow create: if isValidId(linkId)
+        && isValidPublicAffiliate(incoming())
+        && isAdmin()
+        && isApprovedSourceAffiliate(linkId, incoming().affiliateUrl);
+      allow update: if isValidId(linkId)
+        && isValidPublicAffiliate(incoming())
+        && isAdmin()
+        && isApprovedSourceAffiliate(linkId, incoming().affiliateUrl)
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'merchant', 'platform', 'productName', 'description',
+          'ctaText', 'affiliateUrl', 'disclosure', 'placement', 'linkedArticleIds'
         ]);
       allow delete: if isValidId(linkId) && isAdmin();
     }

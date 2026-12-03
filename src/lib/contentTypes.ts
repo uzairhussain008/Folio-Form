@@ -221,6 +221,19 @@ export interface PublicAffiliateRecommendation {
   ctaText: string;
   placement: AffiliatePlacement;
   disclosureText: string;
+  linkedArticleIds?: string[];
+}
+
+export interface PublicAffiliateProjectionDoc {
+  merchant: string;
+  platform: AffiliatePlatform;
+  productName: string;
+  description: string;
+  ctaText: string;
+  affiliateUrl: string;
+  disclosure: string;
+  placement: AffiliatePlacement;
+  linkedArticleIds: string[];
 }
 
 export interface SiteSettingsRecord {

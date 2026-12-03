@@ -12,12 +12,15 @@ import {
   type DocumentData,
 } from 'firebase/firestore';
 import type {
+  AffiliatePlacement,
+  AffiliatePlatform,
   ArticleRecord,
   CategoryRecord,
   FaqItem,
   MediaApprovalStatus,
   MediaRecord,
   MediaSlot,
+  PublicAffiliateRecommendation,
   PublicSitePayload,
   RedirectRecord,
   ResourceRecord,
@@ -26,7 +29,7 @@ import type {
   SupportingImageItem,
 } from './contentTypes.ts';
 import { normalizeCategoryDescription } from './categoriesTaxonomy.ts';
-import { mergeApprovedSupportingMedia } from './editorial.ts';
+import { isValidRealHttpsAffiliateUrl, mergeApprovedSupportingMedia } from './editorial.ts';
 import firebaseConfig from '../../firebase-applet-config.json' with { type: 'json' };
 
 const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
@@ -319,24 +322,84 @@ export function mapPublicMediaDoc(id: string, data: DocumentData): MediaRecord {
   };
 }
 
+const ALLOWED_AFFILIATE_PLATFORMS = new Set<AffiliatePlatform>([
+  'Adobe',
+  'Elementor',
+  'Envato',
+  'ClickBank',
+  'Hostinger',
+]);
+
+const ALLOWED_AFFILIATE_PLACEMENTS = new Set<AffiliatePlacement>([
+  'in-article',
+  'sidebar',
+  'comparison-box',
+  'footer-resource',
+]);
+
+export function mapPublicAffiliateDoc(
+  id: string,
+  data: DocumentData,
+): PublicAffiliateRecommendation | null {
+  if (!id) return null;
+  if ('approvalStatus' in data && data.approvalStatus !== 'approved') return null;
+
+  const merchantName = String(data.merchant || data.merchantName || '').trim();
+  const productName = String(data.productName || '').trim();
+  const affiliateUrl = String(data.affiliateUrl || '').trim();
+  const ctaText = String(data.ctaText || '').trim();
+  const disclosureText = String(data.disclosure || data.disclosureText || '').trim();
+  const rawPlatform = String(data.platform || '').trim() as AffiliatePlatform;
+  const rawPlacement = String(data.placement || '').trim() as AffiliatePlacement;
+
+  if (!merchantName || !productName || !ctaText || !disclosureText) return null;
+  if (!ALLOWED_AFFILIATE_PLATFORMS.has(rawPlatform)) return null;
+  if (!ALLOWED_AFFILIATE_PLACEMENTS.has(rawPlacement)) return null;
+  if (!isValidRealHttpsAffiliateUrl(affiliateUrl)) return null;
+
+  const linkedArticleIds = mapStringList(data.linkedArticleIds);
+
+  return {
+    id,
+    platform: rawPlatform,
+    merchantName,
+    productName,
+    productCategory: String(data.productCategory || rawPlatform),
+    affiliateUrl,
+    description: String(data.description || ''),
+    ctaText,
+    placement: rawPlacement,
+    disclosureText,
+    ...(linkedArticleIds ? { linkedArticleIds } : {}),
+  };
+}
+
 export async function loadPublicSiteFromFirestore(): Promise<PublicSitePayload> {
   try {
-    const [categoriesSnap, articlesSnap, resourcesSnap, settingsSnap, mediaSnap] = await Promise.all([
-      getDocs(query(collection(publicDb, 'categories'), orderBy('sortOrder', 'asc'), limit(200))),
-      getDocs(
-        query(collection(publicDb, 'articles'), where('status', '==', 'published'), limit(200)),
-      ),
-      getDocs(
-        query(collection(publicDb, 'resources'), where('status', '==', 'published'), limit(200)),
-      ),
-      getDoc(doc(publicDb, 'siteSettings', 'global')),
-      getDocs(
-        query(collection(publicDb, 'media'), where('approvalStatus', '==', 'approved'), limit(500)),
-      ).catch(() => null),
-    ]);
+    const [categoriesSnap, articlesSnap, resourcesSnap, settingsSnap, mediaSnap, publicAffiliatesSnap] =
+      await Promise.all([
+        getDocs(query(collection(publicDb, 'categories'), orderBy('sortOrder', 'asc'), limit(200))),
+        getDocs(
+          query(collection(publicDb, 'articles'), where('status', '==', 'published'), limit(200)),
+        ),
+        getDocs(
+          query(collection(publicDb, 'resources'), where('status', '==', 'published'), limit(200)),
+        ),
+        getDoc(doc(publicDb, 'siteSettings', 'global')),
+        getDocs(
+          query(collection(publicDb, 'media'), where('approvalStatus', '==', 'approved'), limit(500)),
+        ).catch(() => null),
+        getDocs(query(collection(publicDb, 'publicAffiliates'), limit(200))).catch(() => null),
+      ]);
 
     const approvedMedia = mediaSnap
       ? mediaSnap.docs.map((d) => mapPublicMediaDoc(d.id, d.data()))
+      : [];
+
+    const approvedAffiliates = publicAffiliatesSnap
+      ? publicAffiliatesSnap.docs
+          .map((d) => mapPublicAffiliateDoc(d.id, d.data()))
+          .filter((item): item is PublicAffiliateRecommendation => Boolean(item))
       : [];
 
     const categories = categoriesSnap.docs.map((d) => mapCategoryDoc(d.id, d.data()));
@@ -363,7 +426,7 @@ export async function loadPublicSiteFromFirestore(): Promise<PublicSitePayload> 
       categories,
       articles,
       resources,
-      approvedAffiliates: [],
+      approvedAffiliates,
     };
   } catch (err) {
     console.error('Public Firestore load error:', err);

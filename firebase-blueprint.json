@@ -169,6 +169,33 @@
       },
       "required": ["platform", "merchantName", "productName", "affiliateUrl", "ctaText", "placement", "approvalStatus", "createdAt", "updatedAt"]
     },
+    "PublicAffiliate": {
+      "title": "PublicAffiliate",
+      "description": "Publicly readable sanitized projection of an approved affiliate recommendation.",
+      "type": "object",
+      "properties": {
+        "merchant": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "platform": { "type": "string", "enum": ["Adobe", "Elementor", "Envato", "ClickBank", "Hostinger"] },
+        "productName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 500 },
+        "ctaText": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "affiliateUrl": { "type": "string", "minLength": 10, "maxLength": 1000, "pattern": "^https://" },
+        "disclosure": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "placement": { "type": "string", "enum": ["in-article", "sidebar", "comparison-box", "footer-resource"] },
+        "linkedArticleIds": { "type": "array", "description": "Up to 100 linked article IDs" }
+      },
+      "required": [
+        "merchant",
+        "platform",
+        "productName",
+        "description",
+        "ctaText",
+        "affiliateUrl",
+        "disclosure",
+        "placement",
+        "linkedArticleIds"
+      ]
+    },
     "Author": {
       "title": "Author",
       "description": "Editorial contributor profile.",
@@ -305,7 +332,11 @@
     },
     "/affiliateLinks/{linkId}": {
       "schema": { "$ref": "#/entities/AffiliateLink" },
-      "description": "Admin-only affiliate link registry (never publicly readable; approved links exposed strictly without private notes via SSR payload)."
+      "description": "Admin-only affiliate link registry (never publicly readable)."
+    },
+    "/publicAffiliates/{linkId}": {
+      "schema": { "$ref": "#/entities/PublicAffiliate" },
+      "description": "Publicly readable sanitized projection of approved affiliate links; admin-only writes requiring an approved real HTTPS URL."
     },
     "/authors/{authorId}": {
       "schema": { "$ref": "#/entities/Author" },

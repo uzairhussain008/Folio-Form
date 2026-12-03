@@ -9,7 +9,7 @@ import type {
   SiteSettingsRecord,
 } from './contentTypes.ts';
 import { SECTION_4_TAXONOMY } from './categoriesTaxonomy.ts';
-import { isPlaceholderOrInvalidAffiliateUrl } from './editorial.ts';
+import { isValidRealHttpsAffiliateUrl } from './editorial.ts';
 import type { MatchedRoute } from './router.ts';
 import { isSafeUrl, sanitizePlainText } from './sanitize.ts';
 
@@ -88,8 +88,19 @@ export function buildSiteConfigFromSettings(
 function sanitizePublicAffiliate(
   aff: PublicAffiliateRecommendation,
 ): PublicAffiliateRecommendation | null {
-  if (!aff || !aff.id || !aff.merchantName?.trim() || !aff.productName?.trim()) return null;
-  if (isPlaceholderOrInvalidAffiliateUrl(aff.affiliateUrl)) return null;
+  if (
+    !aff ||
+    !aff.id ||
+    !aff.merchantName?.trim() ||
+    !aff.productName?.trim() ||
+    !aff.ctaText?.trim() ||
+    !aff.disclosureText?.trim()
+  ) {
+    return null;
+  }
+  const maybeStatus = (aff as { approvalStatus?: string }).approvalStatus;
+  if (maybeStatus && maybeStatus !== 'approved') return null;
+  if (!isValidRealHttpsAffiliateUrl(aff.affiliateUrl)) return null;
   return aff;
 }
 
