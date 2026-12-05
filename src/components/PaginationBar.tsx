@@ -1,3 +1,5 @@
+import { toTrailingSlashUrlPath } from '../lib/router.ts';
+
 interface PaginationBarProps {
   currentPage: number;
   totalItems: number;
@@ -19,12 +21,13 @@ export function PaginationBar({
   if (totalPages <= 1) return null;
 
   const safeCurrent = Math.min(Math.max(1, currentPage), totalPages);
+  const normalizedBase = toTrailingSlashUrlPath(basePath);
 
   const buildPageHref = (pageNum: number): string => {
-    if (pageNum <= 1) return basePath;
+    if (pageNum <= 1) return normalizedBase;
     return paginationMode === 'path'
-      ? `${basePath}/page/${pageNum}`
-      : `${basePath}?page=${pageNum}`;
+      ? toTrailingSlashUrlPath(`${normalizedBase}page/${pageNum}`)
+      : `${normalizedBase}?page=${pageNum}`;
   };
 
   const handlePageLink = (e: React.MouseEvent<HTMLAnchorElement>, pageNum: number) => {

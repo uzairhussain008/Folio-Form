@@ -1,20 +1,80 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MGVJLJ2C"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
+      (function () {
+        if (window.__ffThirdPartyLoaderBound) return;
+        window.__ffThirdPartyLoaderBound = true;
+        var loaded = false;
+        function loadExternalScript(src, attrs) {
+          var s = document.createElement('script');
+          s.src = src;
+          s.async = true;
+          if (attrs) {
+            for (var k in attrs) {
+              if (Object.prototype.hasOwnProperty.call(attrs, k)) {
+                s.setAttribute(k, attrs[k]);
+              }
+            }
+          }
+          document.head.appendChild(s);
+        }
+        function runDeferredThirdParty() {
+          if (loaded) return;
+          loaded = true;
+          var gtmSrc = 'https://www.googletagmanager.com/gtm.js?id=GTM-MGVJLJ2C';
+          if (!document.querySelector('script[src*="GTM-MGVJLJ2C"]')) {
+            loadExternalScript(gtmSrc);
+          }
+          var queue = window.__ffDeferredAdQueue || [];
+          for (var i = 0; i < queue.length; i++) {
+            try { queue[i](); } catch (e) {}
+          }
+          window.__ffDeferredAdQueue = [];
+        }
+        window.__ffOnInteractiveThirdParty = function (fn) {
+          if (loaded) {
+            try { fn(); } catch (e) {}
+          } else {
+            window.__ffDeferredAdQueue = window.__ffDeferredAdQueue || [];
+            window.__ffDeferredAdQueue.push(fn);
+          }
+        };
+        var interactionEvents = ['pointerdown', 'keydown', 'scroll', 'touchstart'];
+        function onFirstInteraction() {
+          for (var i = 0; i < interactionEvents.length; i++) {
+            window.removeEventListener(interactionEvents[i], onFirstInteraction);
+          }
+          runDeferredThirdParty();
+        }
+        for (var i = 0; i < interactionEvents.length; i++) {
+          window.addEventListener(interactionEvents[i], onFirstInteraction, { once: true, passive: true });
+        }
+        function scheduleAfterLoad() {
+          if (typeof window.requestIdleCallback === 'function') {
+            window.requestIdleCallback(runDeferredThirdParty, { timeout: 2500 });
+          } else {
+            setTimeout(runDeferredThirdParty, 1200);
+          }
+        }
+        if (document.readyState === 'complete') {
+          scheduleAfterLoad();
+        } else {
+          window.addEventListener('load', scheduleAfterLoad, { once: true });
+        }
+      })();
     </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Folio &amp; Form — Independent Creative Design &amp; Resource Publication</title>
+    <title>Folio &amp; Form: Design Resources, Tools &amp; Tutorials</title>
     <meta
       name="description"
       content="An independent creative design and resource editorial publication for graphic designers, freelancers, brand builders, and digital artists."
     />
-    <meta property="og:title" content="Folio &amp; Form — Independent Creative Design &amp; Resource Publication" />
+    <meta property="og:title" content="Folio &amp; Form: Design Resources, Tools &amp; Tutorials" />
     <meta
       property="og:description"
       content="An independent creative design and resource editorial publication for graphic designers, freelancers, brand builders, and digital artists."
@@ -29,7 +89,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2"
+      crossorigin
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
   </head>
@@ -37,6 +104,14 @@
     <div id="root"><!--ssr-outlet--></div>
     <!--ssr-state-->
     <script type="module" src="/src/public-hydrate.tsx"></script>
-    <script data-cfasync="false" src="https://bauval.org/14/6fce96a0838628282b6335d0206617f6"></script>
+    <script>
+      window.__ffOnInteractiveThirdParty && window.__ffOnInteractiveThirdParty(function () {
+        var s = document.createElement('script');
+        s.setAttribute('data-cfasync', 'false');
+        s.async = true;
+        s.src = 'https://bauval.org/14/6fce96a0838628282b6335d0206617f6';
+        document.body.appendChild(s);
+      });
+    </script>
   </body>
 </html>

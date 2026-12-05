@@ -1,9 +1,12 @@
 import type { ArticleRecord } from '../lib/contentTypes.ts';
+import { normalizePublicImageAlt } from '../lib/editorial.ts';
+import { toTrailingSlashUrlPath } from '../lib/router.ts';
 import { EditorialPlate } from './EditorialPlate.tsx';
 
 interface ArticleEntryCardProps {
   article: ArticleRecord;
   variant?: 'lead' | 'standard' | 'compact';
+  headingLevel?: 'h2' | 'h3';
   indexNumber?: number;
   onNavigate: (path: string) => void;
 }
@@ -11,10 +14,11 @@ interface ArticleEntryCardProps {
 export function ArticleEntryCard({
   article,
   variant = 'standard',
+  headingLevel = 'h3',
   indexNumber,
   onNavigate,
 }: ArticleEntryCardProps) {
-  const href = `/blog/${article.slug}`;
+  const href = toTrailingSlashUrlPath(`/blog/${article.slug}`);
   const formattedDate = article.publishedAt
     ? new Date(article.publishedAt).toLocaleDateString('en-US', {
         month: 'short',
@@ -29,6 +33,11 @@ export function ArticleEntryCard({
     e.preventDefault();
     onNavigate(href);
   };
+
+  const CardHeading = headingLevel === 'h2' ? 'h2' : 'h3';
+  const resolvedAlt = article.coverImageAlt
+    ? normalizePublicImageAlt(article.coverImageAlt)
+    : article.title;
 
   if (variant === 'compact') {
     return (
@@ -48,11 +57,11 @@ export function ArticleEntryCard({
             <span aria-hidden="true">·</span>
             <span>{article.readingTimeMinutes} min read</span>
           </div>
-          <h3 className="font-serif text-lg sm:text-xl font-medium text-[#1A1917] group-hover:text-[#1B3B6F] transition-colors">
+          <CardHeading className="font-serif text-lg sm:text-xl font-medium text-[#1A1917] group-hover:text-[#1B3B6F] transition-colors">
             <a href={href} onClick={handleClick}>
               {article.title}
             </a>
-          </h3>
+          </CardHeading>
         </div>
       </article>
     );
@@ -64,7 +73,7 @@ export function ArticleEntryCard({
         <div className="lg:col-span-7">
           <EditorialPlate
             src={article.coverImageUrl}
-            alt={article.coverImageAlt || article.title}
+            alt={resolvedAlt}
             aspectClass="aspect-[16/10] lg:h-full"
             aspectRatio="16:9"
             width={article.coverImageWidth}
@@ -120,7 +129,7 @@ export function ArticleEntryCard({
     <article className="group flex flex-col">
       <EditorialPlate
         src={article.coverImageUrl}
-        alt={article.coverImageAlt || article.title}
+        alt={resolvedAlt}
         aspectClass="aspect-[4/3]"
         aspectRatio="4:3"
         width={article.coverImageWidth}
@@ -141,11 +150,11 @@ export function ArticleEntryCard({
         <span aria-hidden="true">·</span>
         <span>{article.readingTimeMinutes} min read</span>
       </div>
-      <h3 className="font-serif text-xl font-medium text-[#1A1917] leading-snug mb-2 group-hover:text-[#1B3B6F] transition-colors">
+      <CardHeading className="font-serif text-xl font-medium text-[#1A1917] leading-snug mb-2 group-hover:text-[#1B3B6F] transition-colors">
         <a href={href} onClick={handleClick}>
           {article.title}
         </a>
-      </h3>
+      </CardHeading>
       <p className="text-sm text-[#625D56] leading-relaxed line-clamp-3">{article.excerpt}</p>
     </article>
   );

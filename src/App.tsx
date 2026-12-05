@@ -6,7 +6,9 @@ import {
   matchRoute,
   normalizePathname,
   parsePageNumberFromSearch,
+  toTrailingSlashUrlPath,
 } from './lib/router.ts';
+import { buildPublicNavSummary } from './lib/editorial.ts';
 import { resolvePageSeoMeta, syncClientSeoHead } from './lib/seo.ts';
 import { buildJsonLdGraphForRoute } from './lib/schema.ts';
 import {
@@ -51,11 +53,15 @@ function normalizeUrlWithQuery(rawUrl: string): string {
   const withoutHash = rawUrl.split('#')[0] || '/';
   const qIndex = withoutHash.indexOf('?');
   if (qIndex === -1) {
-    return normalizePathname(withoutHash);
+    const clean = normalizePathname(withoutHash);
+    return clean.startsWith('/admin') ? clean : toTrailingSlashUrlPath(clean);
   }
   const cleanPath = normalizePathname(withoutHash.slice(0, qIndex));
+  const formattedPath = cleanPath.startsWith('/admin')
+    ? cleanPath
+    : toTrailingSlashUrlPath(cleanPath);
   const rawQuery = withoutHash.slice(qIndex + 1);
-  return rawQuery ? `${cleanPath}?${rawQuery}` : cleanPath;
+  return rawQuery ? `${formattedPath}?${rawQuery}` : formattedPath;
 }
 
 export function App({ initialPath, initialPayload }: AppProps) {
@@ -113,6 +119,7 @@ export function App({ initialPath, initialPayload }: AppProps) {
     () => buildSiteConfigFromSettings(payload.siteSettings),
     [payload.siteSettings],
   );
+  const navSummary = useMemo(() => buildPublicNavSummary(payload), [payload]);
 
   const currentPath = normalizePathname(currentUrl);
   const currentPage = parsePageNumberFromSearch(currentUrl);
@@ -175,7 +182,12 @@ export function App({ initialPath, initialPayload }: AppProps) {
   return (
     <ErrorBoundary>
       <div className="min-h-screen flex flex-col bg-[#FBF9F5] text-[#1A1917]">
-        <SiteHeader site={site} currentPath={currentPath} onNavigate={handleNavigate} />
+        <SiteHeader
+          site={site}
+          currentPath={currentPath}
+          navSummary={navSummary}
+          onNavigate={handleNavigate}
+        />
 
         <main className="flex-1">
           {matched.kind === 'home' && (
@@ -236,11 +248,15 @@ export function App({ initialPath, initialPayload }: AppProps) {
             <AffiliateDisclosurePage site={site} onNavigate={handleNavigate} />
           )}
           {matched.kind === 'not_found' && (
-            <NotFoundPage missingPath={matched.path} onNavigate={handleNavigate} />
+            <NotFoundPage
+              missingPath={matched.path}
+              payload={payload}
+              onNavigate={handleNavigate}
+            />
           )}
         </main>
 
-        <SiteFooter site={site} onNavigate={handleNavigate} />
+        <SiteFooter site={site} navSummary={navSummary} onNavigate={handleNavigate} />
         <AnalyticsConsentBanner
           siteSettings={payload.siteSettings}
           currentPath={currentPath}

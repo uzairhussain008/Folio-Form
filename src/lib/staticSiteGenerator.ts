@@ -10,7 +10,7 @@ import type {
 } from './contentTypes.ts';
 import { SECTION_4_TAXONOMY } from './categoriesTaxonomy.ts';
 import { isValidRealHttpsAffiliateUrl } from './editorial.ts';
-import type { MatchedRoute } from './router.ts';
+import { toTrailingSlashUrlPath, type MatchedRoute } from './router.ts';
 import { isSafeUrl, sanitizePlainText } from './sanitize.ts';
 
 export const STATIC_BLOG_PAGE_SIZE = 9;
@@ -217,20 +217,21 @@ export function planStaticPublicRoutes(payload: PublicSitePayload): StaticRouteE
   const seenPaths = new Set<string>();
 
   const pushRoute = (entry: StaticRouteEntry) => {
-    if (entry.path === '/admin' || entry.path.startsWith('/admin/')) return;
-    if (seenPaths.has(entry.path)) return;
-    seenPaths.add(entry.path);
-    routes.push(entry);
+    const formattedPath = toTrailingSlashUrlPath(entry.path);
+    if (formattedPath === '/admin/' || formattedPath.startsWith('/admin/')) return;
+    if (seenPaths.has(formattedPath)) return;
+    seenPaths.add(formattedPath);
+    routes.push({ ...entry, path: formattedPath });
   };
 
   // Home
   pushRoute({ path: '/', pageNumber: 1, matched: { kind: 'home' } });
 
-  // /blog and paginated pages (/blog/page/2...)
+  // /blog/ and paginated pages (/blog/page/2/...)
   const blogTotalPages = Math.max(1, Math.ceil(publishedArticles.length / STATIC_BLOG_PAGE_SIZE));
   for (let page = 1; page <= blogTotalPages; page += 1) {
     pushRoute({
-      path: page === 1 ? '/blog' : `/blog/page/${page}`,
+      path: page === 1 ? '/blog/' : `/blog/page/${page}/`,
       pageNumber: page,
       matched: { kind: 'blog' },
     });
@@ -239,7 +240,7 @@ export function planStaticPublicRoutes(payload: PublicSitePayload): StaticRouteE
   // Individual published articles
   for (const article of publishedArticles) {
     pushRoute({
-      path: `/blog/${article.slug}`,
+      path: `/blog/${article.slug}/`,
       pageNumber: 1,
       matched: { kind: 'article', slug: article.slug },
     });
@@ -263,7 +264,7 @@ export function planStaticPublicRoutes(payload: PublicSitePayload): StaticRouteE
     );
     for (let page = 1; page <= mainPages; page += 1) {
       pushRoute({
-        path: page === 1 ? `/${categorySlug}` : `/${categorySlug}/page/${page}`,
+        path: page === 1 ? `/${categorySlug}/` : `/${categorySlug}/page/${page}/`,
         pageNumber: page,
         matched: { kind: 'category', categorySlug },
         categorySlug,
@@ -291,8 +292,8 @@ export function planStaticPublicRoutes(payload: PublicSitePayload): StaticRouteE
         pushRoute({
           path:
             page === 1
-              ? `/${categorySlug}/${subcategorySlug}`
-              : `/${categorySlug}/${subcategorySlug}/page/${page}`,
+              ? `/${categorySlug}/${subcategorySlug}/`
+              : `/${categorySlug}/${subcategorySlug}/page/${page}/`,
           pageNumber: page,
           matched: { kind: 'subcategory', categorySlug, subcategorySlug },
           categorySlug,
@@ -302,14 +303,14 @@ export function planStaticPublicRoutes(payload: PublicSitePayload): StaticRouteE
     }
   }
 
-  // /resources and pagination
+  // /resources/ and pagination
   const resourcesTotalPages = Math.max(
     1,
     Math.ceil(publishedResources.length / STATIC_RESOURCES_PAGE_SIZE),
   );
   for (let page = 1; page <= resourcesTotalPages; page += 1) {
     pushRoute({
-      path: page === 1 ? '/resources' : `/resources/page/${page}`,
+      path: page === 1 ? '/resources/' : `/resources/page/${page}/`,
       pageNumber: page,
       matched: { kind: 'resources_index' },
     });
@@ -318,17 +319,17 @@ export function planStaticPublicRoutes(payload: PublicSitePayload): StaticRouteE
   // Individual published resources
   for (const resource of publishedResources) {
     pushRoute({
-      path: `/resources/${resource.slug}`,
+      path: `/resources/${resource.slug}/`,
       pageNumber: 1,
       matched: { kind: 'resource', slug: resource.slug },
     });
   }
 
   // Editorial info pages & 404
-  pushRoute({ path: '/about', pageNumber: 1, matched: { kind: 'about' } });
-  pushRoute({ path: '/privacy-policy', pageNumber: 1, matched: { kind: 'privacy' } });
+  pushRoute({ path: '/about/', pageNumber: 1, matched: { kind: 'about' } });
+  pushRoute({ path: '/privacy-policy/', pageNumber: 1, matched: { kind: 'privacy' } });
   pushRoute({
-    path: '/affiliate-disclosure',
+    path: '/affiliate-disclosure/',
     pageNumber: 1,
     matched: { kind: 'affiliate_disclosure' },
   });

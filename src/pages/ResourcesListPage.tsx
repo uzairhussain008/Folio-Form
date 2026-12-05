@@ -100,7 +100,7 @@ export function ResourcesListPage({
                 type="button"
                 onClick={() => {
                   setTierFilter(tier);
-                  if (currentPage !== 1) onNavigate('/resources');
+                  if (currentPage !== 1) onNavigate('/resources/');
                 }}
                 className={`px-3.5 py-2 capitalize font-medium transition-colors ${
                   tierFilter === tier
@@ -118,7 +118,7 @@ export function ResourcesListPage({
             value={deptFilter}
             onChange={(e) => {
               setDeptFilter(e.target.value as 'all' | ResourceCategorySlug);
-              if (currentPage !== 1) onNavigate('/resources');
+              if (currentPage !== 1) onNavigate('/resources/');
             }}
             className="px-3 py-2 text-xs border border-[#E3DDD3] bg-[#FBF9F5] text-[#1A1917]"
           >
@@ -141,7 +141,7 @@ export function ResourcesListPage({
             value={queryText}
             onChange={(e) => {
               setQueryText(e.target.value);
-              if (currentPage !== 1) onNavigate('/resources');
+              if (currentPage !== 1) onNavigate('/resources/');
             }}
             placeholder="Filter by title, license, or type…"
             className="w-full pl-9 pr-3 py-2 text-xs border border-[#E3DDD3] bg-[#FBF9F5] text-[#1A1917]"
@@ -179,7 +179,7 @@ export function ResourcesListPage({
                     creditName={res.coverImageCreditName}
                     creditUrl={res.coverImageCreditUrl}
                     unsplashUrl={res.coverImageUnsplashUrl}
-                    href={`/resources/${res.slug}`}
+                    href={`/resources/${res.slug}/`}
                     onNavigate={onNavigate}
                     wrapperClassName="group"
                   />
@@ -190,8 +190,8 @@ export function ResourcesListPage({
                     </p>
                     <h2 className="font-serif text-xl font-medium text-[#1A1917] leading-snug">
                       <a
-                        href={`/resources/${res.slug}`}
-                        onClick={(e) => handleLink(e, `/resources/${res.slug}`)}
+                        href={`/resources/${res.slug}/`}
+                        onClick={(e) => handleLink(e, `/resources/${res.slug}/`)}
                         className="hover:text-[#1B3B6F] transition-colors"
                       >
                         {res.title}
@@ -204,8 +204,8 @@ export function ResourcesListPage({
                 <div className="px-6 py-4 border-t border-[#E3DDD3] flex items-center justify-between text-xs">
                   <span className="text-[#625D56] truncate pr-3">{res.licenseSummary}</span>
                   <a
-                    href={`/resources/${res.slug}`}
-                    onClick={(e) => handleLink(e, `/resources/${res.slug}`)}
+                    href={`/resources/${res.slug}/`}
+                    onClick={(e) => handleLink(e, `/resources/${res.slug}/`)}
                     className="inline-flex items-center gap-1 font-semibold text-[#1B3B6F] hover:underline shrink-0"
                   >
                     View
@@ -219,7 +219,7 @@ export function ResourcesListPage({
             currentPage={safePage}
             totalItems={filtered.length}
             pageSize={RESOURCES_PER_PAGE}
-            basePath="/resources"
+            basePath="/resources/"
             paginationMode={paginationMode}
             onNavigate={onNavigate}
           />

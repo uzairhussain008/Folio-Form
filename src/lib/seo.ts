@@ -5,14 +5,21 @@ import type {
   SiteSettingsRecord,
 } from './contentTypes.ts';
 import type { SiteConfig } from '../config/site.ts';
-import type { MatchedRoute } from './router.ts';
+import { toTrailingSlashUrlPath, type MatchedRoute } from './router.ts';
 import { findTaxonomyCategory, findTaxonomySubcategory } from './categoriesTaxonomy.ts';
+import { getLocalWebpPlateInfo, normalizePublicImageAlt } from './editorial.ts';
 import { escapeAttr, isSafeUrl } from './sanitize.ts';
-import { buildUnsplashImageUrl, isUnsplashImageUrl } from './unsplash.ts';
+import { buildUnsplashImageUrl, buildUnsplashSrcSet, isUnsplashImageUrl } from './unsplash.ts';
 
 const DEFAULT_OG_IMAGE_PATH = '/og-default.jpg';
 const DEFAULT_OG_IMAGE_WIDTH = 1200;
 const DEFAULT_OG_IMAGE_HEIGHT = 630;
+
+export interface HeroPreloadMeta {
+  href: string;
+  imageSrcSet?: string;
+  imageSizes?: string;
+}
 
 export interface PageSeoMeta {
   title: string;
@@ -29,6 +36,7 @@ export interface PageSeoMeta {
   ogType: 'website' | 'article';
   siteName: string;
   googleSiteVerification?: string;
+  preloadHero?: HeroPreloadMeta;
   httpStatus: 200 | 404;
 }
 
@@ -60,9 +68,11 @@ export function resolvePageSeoMeta(
       : '';
 
   switch (route.kind) {
-    case 'home':
+    case 'home': {
+      const heroSrc = site.plates.heroStudio.url;
+      const localHero = getLocalWebpPlateInfo(heroSrc);
       return {
-        title: `${site.brandName} — ${site.tagline}`,
+        title: `${site.brandName}: Design Resources, Tools & Tutorials`,
         description: site.description,
         robots: 'index, follow',
         canonicalPath: '/',
@@ -73,14 +83,22 @@ export function resolvePageSeoMeta(
         ogType: 'website',
         siteName: site.brandName,
         googleSiteVerification: gscToken,
+        preloadHero: heroSrc
+          ? {
+              href: heroSrc,
+              ...(localHero ? { imageSrcSet: localHero.srcSet } : {}),
+              imageSizes: '(max-width: 1024px) 100vw, 50vw',
+            }
+          : undefined,
         httpStatus: 200,
       };
+    }
     case 'blog':
       return {
         title: `Latest Articles${pageSuffix} — ${brand}`,
         description: `Essays, tutorials, and creative industry notes published by ${site.brandName}.`,
         robots: 'index, follow',
-        canonicalPath: `/blog${paginatedPathSuffix}`,
+        canonicalPath: toTrailingSlashUrlPath(`/blog${paginatedPathSuffix}`),
         ogImage: fallbackOgImage,
         ogImageWidth: fallbackOgWidth,
         ogImageHeight: fallbackOgHeight,
@@ -96,7 +114,7 @@ export function resolvePageSeoMeta(
         title: `Creative Resource Library${pageSuffix} — ${brand}`,
         description: `Guides and recommendations for free and commercial fonts, mockups, vectors, and creative tools from ${site.brandName}.`,
         robots: hasPublishedResources ? 'index, follow' : 'noindex, follow',
-        canonicalPath: `/resources${paginatedPathSuffix}`,
+        canonicalPath: toTrailingSlashUrlPath(`/resources${paginatedPathSuffix}`),
         ogImage: fallbackOgImage,
         ogImageWidth: fallbackOgWidth,
         ogImageHeight: fallbackOgHeight,
@@ -114,7 +132,7 @@ export function resolvePageSeoMeta(
           title: `Article Not Found — ${brand}`,
           description: 'The requested editorial article could not be located.',
           robots: 'noindex, follow',
-          canonicalPath: `/blog/${route.slug}`,
+          canonicalPath: toTrailingSlashUrlPath(`/blog/${route.slug}`),
           ogImage: fallbackOgImage,
           ogImageWidth: fallbackOgWidth,
           ogImageHeight: fallbackOgHeight,
@@ -135,13 +153,35 @@ export function resolvePageSeoMeta(
           : rawHero
         : fallbackOgImage;
       const articleOgAlt = hasArticleHero
-        ? article.coverImageAlt?.trim() || article.ogTitle || article.seoTitle || article.title
+        ? normalizePublicImageAlt(
+            article.coverImageAlt?.trim() || article.ogTitle || article.seoTitle || article.title,
+          )
         : fallbackOgAlt;
+      const articleCoverUrl = (article.coverImageUrl || '').trim();
+      const hasCoverPreload = Boolean(articleCoverUrl && isSafeUrl(articleCoverUrl));
+      const preloadHref = hasCoverPreload
+        ? isUnsplashImageUrl(articleCoverUrl)
+          ? buildUnsplashImageUrl(articleCoverUrl, {
+              width: 1400,
+              aspectRatio: '16:9',
+              quality: 80,
+            })
+          : articleCoverUrl
+        : '';
+      const preloadSrcSet = hasCoverPreload
+        ? isUnsplashImageUrl(articleCoverUrl)
+          ? buildUnsplashSrcSet(articleCoverUrl, {
+              widths: [480, 800, 1200, 1600],
+              aspectRatio: '16:9',
+              quality: 80,
+            })
+          : getLocalWebpPlateInfo(articleCoverUrl)?.srcSet
+        : undefined;
       return {
         title: article.seoTitle || `${article.title} — ${brand}`,
         description: article.seoDescription || article.excerpt || site.description,
         robots: 'index, follow',
-        canonicalPath: `/blog/${article.slug}`,
+        canonicalPath: toTrailingSlashUrlPath(`/blog/${article.slug}`),
         canonicalOverride:
           article.canonicalUrl && isSafeUrl(article.canonicalUrl) ? article.canonicalUrl : undefined,
         ogTitle: article.ogTitle || article.seoTitle || article.title,
@@ -153,6 +193,13 @@ export function resolvePageSeoMeta(
         ogType: 'article',
         siteName: site.brandName,
         googleSiteVerification: gscToken,
+        preloadHero: preloadHref
+          ? {
+              href: preloadHref,
+              ...(preloadSrcSet ? { imageSrcSet: preloadSrcSet } : {}),
+              imageSizes: '(max-width: 768px) 100vw, 1200px',
+            }
+          : undefined,
         httpStatus: 200,
       };
     }
@@ -168,7 +215,7 @@ export function resolvePageSeoMeta(
         title: `${name}${pageSuffix} — ${brand}`,
         description: desc,
         robots: hasContent ? 'index, follow' : 'noindex, follow',
-        canonicalPath: `/${route.categorySlug}${paginatedPathSuffix}`,
+        canonicalPath: toTrailingSlashUrlPath(`/${route.categorySlug}${paginatedPathSuffix}`),
         ogImage: fallbackOgImage,
         ogImageWidth: fallbackOgWidth,
         ogImageHeight: fallbackOgHeight,
@@ -204,7 +251,9 @@ export function resolvePageSeoMeta(
         title: `${name} · ${parentName}${pageSuffix} — ${brand}`,
         description: desc,
         robots: hasContent ? 'index, follow' : 'noindex, follow',
-        canonicalPath: `/${route.categorySlug}/${route.subcategorySlug}${paginatedPathSuffix}`,
+        canonicalPath: toTrailingSlashUrlPath(
+          `/${route.categorySlug}/${route.subcategorySlug}${paginatedPathSuffix}`,
+        ),
         ogImage: fallbackOgImage,
         ogImageWidth: fallbackOgWidth,
         ogImageHeight: fallbackOgHeight,
@@ -222,7 +271,7 @@ export function resolvePageSeoMeta(
           title: `Resource Not Found — ${brand}`,
           description: 'The requested creative resource could not be located.',
           robots: 'noindex, follow',
-          canonicalPath: `/resources/${route.slug}`,
+          canonicalPath: toTrailingSlashUrlPath(`/resources/${route.slug}`),
           ogImage: fallbackOgImage,
           ogImageWidth: fallbackOgWidth,
           ogImageHeight: fallbackOgHeight,
@@ -232,11 +281,23 @@ export function resolvePageSeoMeta(
           httpStatus: 404,
         };
       }
+      const resCover = (resource.coverImageUrl || '').trim();
+      const hasResCover = Boolean(resCover && isSafeUrl(resCover));
+      const resPreloadHref = hasResCover
+        ? isUnsplashImageUrl(resCover)
+          ? buildUnsplashImageUrl(resCover, { width: 1400, aspectRatio: '4:3', quality: 80 })
+          : resCover
+        : '';
+      const resPreloadSrcSet = hasResCover
+        ? isUnsplashImageUrl(resCover)
+          ? buildUnsplashSrcSet(resCover, { widths: [480, 800, 1200, 1600], aspectRatio: '4:3', quality: 80 })
+          : getLocalWebpPlateInfo(resCover)?.srcSet
+        : undefined;
       return {
         title: resource.seoTitle || `${resource.title} — ${brand}`,
         description: resource.seoDescription || resource.summary || site.description,
         robots: 'index, follow',
-        canonicalPath: `/resources/${resource.slug}`,
+        canonicalPath: toTrailingSlashUrlPath(`/resources/${resource.slug}`),
         ogImage: fallbackOgImage,
         ogImageWidth: fallbackOgWidth,
         ogImageHeight: fallbackOgHeight,
@@ -244,15 +305,24 @@ export function resolvePageSeoMeta(
         ogType: 'website',
         siteName: site.brandName,
         googleSiteVerification: gscToken,
+        preloadHero: resPreloadHref
+          ? {
+              href: resPreloadHref,
+              ...(resPreloadSrcSet ? { imageSrcSet: resPreloadSrcSet } : {}),
+              imageSizes: '(max-width: 768px) 100vw, 1200px',
+            }
+          : undefined,
         httpStatus: 200,
       };
     }
-    case 'about':
+    case 'about': {
+      const aboutHero = site.plates.aboutAtelier.url;
+      const localAbout = getLocalWebpPlateInfo(aboutHero);
       return {
         title: `About — ${brand}`,
         description: `Editorial mission, curation standards, and independent ethos of ${site.brandName}.`,
         robots: 'index, follow',
-        canonicalPath: '/about',
+        canonicalPath: '/about/',
         ogImage: fallbackOgImage,
         ogImageWidth: fallbackOgWidth,
         ogImageHeight: fallbackOgHeight,
@@ -260,14 +330,22 @@ export function resolvePageSeoMeta(
         ogType: 'website',
         siteName: site.brandName,
         googleSiteVerification: gscToken,
+        preloadHero: aboutHero
+          ? {
+              href: aboutHero,
+              ...(localAbout ? { imageSrcSet: localAbout.srcSet } : {}),
+              imageSizes: '(max-width: 1024px) 100vw, 42vw',
+            }
+          : undefined,
         httpStatus: 200,
       };
+    }
     case 'privacy':
       return {
         title: `Privacy Policy — ${brand}`,
         description: `How ${site.brandName} handles reader privacy, analytics minimalism, and data protection.`,
         robots: 'index, follow',
-        canonicalPath: '/privacy-policy',
+        canonicalPath: '/privacy-policy/',
         ogImage: fallbackOgImage,
         ogImageWidth: fallbackOgWidth,
         ogImageHeight: fallbackOgHeight,
@@ -282,7 +360,7 @@ export function resolvePageSeoMeta(
         title: `Affiliate Disclosure — ${brand}`,
         description: `Transparent editorial guidelines explaining how ${site.brandName} selects tools and discloses affiliate relationships.`,
         robots: 'index, follow',
-        canonicalPath: '/affiliate-disclosure',
+        canonicalPath: '/affiliate-disclosure/',
         ogImage: fallbackOgImage,
         ogImageWidth: fallbackOgWidth,
         ogImageHeight: fallbackOgHeight,
@@ -323,11 +401,13 @@ export function resolveCanonicalUrl(meta: PageSeoMeta, baseUrl: string): string 
   const cleanBase = (baseUrl || '').trim().replace(/\/+$/, '');
   if (meta.canonicalOverride) {
     if (meta.canonicalOverride.startsWith('/')) {
-      return cleanBase ? `${cleanBase}${meta.canonicalOverride}` : '';
+      const normalizedOverride = toTrailingSlashUrlPath(meta.canonicalOverride);
+      return cleanBase ? `${cleanBase}${normalizedOverride}` : '';
     }
     return meta.canonicalOverride;
   }
-  return cleanBase ? `${cleanBase}${meta.canonicalPath}` : '';
+  const normalizedCanonicalPath = toTrailingSlashUrlPath(meta.canonicalPath);
+  return cleanBase ? `${cleanBase}${normalizedCanonicalPath}` : '';
 }
 
 export function resolveAbsoluteMediaUrl(rawUrl: string | undefined, baseUrl: string): string {
@@ -380,6 +460,18 @@ export function renderSeoHeadTags(
       tags.push(`<meta property="og:image:alt" content="${escapeAttr(meta.ogImageAlt)}" />`);
     }
     tags.push(`<meta name="twitter:image" content="${escapeAttr(resolvedOgImage)}" />`);
+  }
+
+  if (meta.preloadHero?.href) {
+    const srcSetAttr = meta.preloadHero.imageSrcSet
+      ? ` imagesrcset="${escapeAttr(meta.preloadHero.imageSrcSet)}"`
+      : '';
+    const sizesAttr = meta.preloadHero.imageSizes
+      ? ` imagesizes="${escapeAttr(meta.preloadHero.imageSizes)}"`
+      : '';
+    tags.push(
+      `<link rel="preload" as="image" href="${escapeAttr(meta.preloadHero.href)}"${srcSetAttr}${sizesAttr} fetchpriority="high" />`,
+    );
   }
 
   if (meta.googleSiteVerification) {
@@ -517,25 +609,28 @@ export function buildSitemapXml(
 
   const staticPaths = [
     '/',
-    '/blog',
-    ...(publishedResources.length > 0 ? ['/resources'] : []),
-    '/about',
-    '/privacy-policy',
-    '/affiliate-disclosure',
+    '/blog/',
+    ...(publishedResources.length > 0 ? ['/resources/'] : []),
+    '/about/',
+    '/privacy-policy/',
+    '/affiliate-disclosure/',
   ];
 
   const categoryLastmod = new Map<string, string>();
   for (const c of categories) {
-    const catPath = c.parentSlug ? `/${c.parentSlug}/${c.slug}` : `/${c.slug}`;
+    const catPath = toTrailingSlashUrlPath(
+      c.parentSlug ? `/${c.parentSlug}/${c.slug}` : `/${c.slug}`,
+    );
     categoryLastmod.set(catPath, (c.updatedAt || '').slice(0, 10));
   }
 
   const populatedCategoryLastmod = new Map<string, string>();
   const registerCategoryPath = (catPath: string, itemDate: string) => {
-    const existing = populatedCategoryLastmod.get(catPath) || '';
-    const candidate = itemDate || categoryLastmod.get(catPath) || '';
+    const normalizedPath = toTrailingSlashUrlPath(catPath);
+    const existing = populatedCategoryLastmod.get(normalizedPath) || '';
+    const candidate = itemDate || categoryLastmod.get(normalizedPath) || '';
     if (!existing || candidate > existing) {
-      populatedCategoryLastmod.set(catPath, candidate);
+      populatedCategoryLastmod.set(normalizedPath, candidate);
     }
   };
 
@@ -563,25 +658,25 @@ export function buildSitemapXml(
     lastmod,
   }));
   const articleEntries = publishedArticles.map((a) => ({
-    path: `/blog/${a.slug}`,
+    path: toTrailingSlashUrlPath(`/blog/${a.slug}`),
     lastmod: (a.updatedAt || a.publishedAt || '').slice(0, 10),
   }));
   const resourceEntries = publishedResources.map((r) => ({
-    path: `/resources/${r.slug}`,
+    path: toTrailingSlashUrlPath(`/resources/${r.slug}`),
     lastmod: (r.updatedAt || '').slice(0, 10),
   }));
 
   const deduped = new Map<string, string>();
-  for (const p of staticPaths) deduped.set(p, '');
+  for (const p of staticPaths) deduped.set(toTrailingSlashUrlPath(p), '');
   for (const item of [...categoryEntries, ...articleEntries, ...resourceEntries]) {
-    deduped.set(item.path, item.lastmod);
+    deduped.set(toTrailingSlashUrlPath(item.path), item.lastmod);
   }
 
   const urlNodes = Array.from(deduped.entries())
     .map(([p, lastmod]) => {
       const lastModTag = lastmod ? `\n    <lastmod>${escapeAttr(lastmod)}</lastmod>` : '';
       const locValue = cleanBase ? `${cleanBase}${p}` : p;
-      return `  <url>\n    <loc>${escapeAttr(locValue)}</loc>${lastModTag}\n    <changefreq>${p === '/' || p === '/blog' ? 'daily' : 'weekly'}</changefreq>\n  </url>`;
+      return `  <url>\n    <loc>${escapeAttr(locValue)}</loc>${lastModTag}\n    <changefreq>${p === '/' || p === '/blog/' ? 'daily' : 'weekly'}</changefreq>\n  </url>`;
     })
     .join('\n');
 

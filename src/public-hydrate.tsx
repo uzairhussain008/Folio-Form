@@ -1,6 +1,7 @@
 import { hydrateRoot } from 'react-dom/client';
 import type { SiteConfig } from './config/site.ts';
 import type { PublicSitePayload, SiteSettingsRecord } from './lib/contentTypes.ts';
+import type { PublicNavSummary } from './lib/editorial.ts';
 import { buildSiteConfigFromSettings } from './lib/staticSiteGenerator.ts';
 import {
   initializeAnalyticsIfPermitted,
@@ -16,6 +17,7 @@ import './index.css';
 interface PublicStaticBootstrap {
   site?: { brandName?: string };
   siteSettings?: SiteSettingsRecord | null;
+  navSummary?: PublicNavSummary;
   archiveKind?: 'blog' | 'resources_index';
   currentPage?: number;
   archivePayload?: PublicSitePayload;
@@ -52,7 +54,12 @@ if (headerMount) {
   const headerPath = headerMount.getAttribute('data-current-path') || currentPath;
   hydrateRoot(
     headerMount,
-    <SiteHeader site={site} currentPath={headerPath} onNavigate={staticNavigate} />,
+    <SiteHeader
+      site={site}
+      currentPath={headerPath}
+      navSummary={bootstrap.navSummary}
+      onNavigate={staticNavigate}
+    />,
   );
 }
 

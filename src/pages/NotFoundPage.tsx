@@ -1,13 +1,17 @@
+import type { PublicSitePayload } from '../lib/contentTypes.ts';
 import { SECTION_4_TAXONOMY } from '../lib/categoriesTaxonomy.ts';
+import { buildPublicNavSummary } from '../lib/editorial.ts';
 
 interface NotFoundPageProps {
   missingPath: string;
+  payload?: PublicSitePayload;
   onNavigate: (path: string) => void;
   customHeadline?: string;
 }
 
 export function NotFoundPage({
   missingPath,
+  payload,
   onNavigate,
   customHeadline,
 }: NotFoundPageProps) {
@@ -16,6 +20,13 @@ export function NotFoundPage({
     e.preventDefault();
     onNavigate(path);
   };
+
+  const navSummary = payload ? buildPublicNavSummary(payload) : null;
+  const populatedCatSet = navSummary ? new Set(navSummary.populatedCategorySlugs) : null;
+  const populatedSubSet = navSummary ? new Set(navSummary.populatedSubcategoryKeys) : null;
+  const visibleDepartments = populatedCatSet
+    ? SECTION_4_TAXONOMY.filter((cat) => populatedCatSet.has(cat.slug))
+    : SECTION_4_TAXONOMY;
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
@@ -38,36 +49,45 @@ export function NotFoundPage({
           Return to Front Page
         </a>
         <a
-          href="/blog"
-          onClick={(e) => handleLink(e, '/blog')}
+          href="/blog/"
+          onClick={(e) => handleLink(e, '/blog/')}
           className="px-6 py-3 text-sm font-medium border border-[#E3DDD3] bg-[#FFFFFF] text-[#1A1917] hover:border-[#1A1917] transition-colors"
         >
           Browse Latest Articles
         </a>
       </div>
 
-      <div className="pt-10">
-        <p className="text-xs font-medium uppercase tracking-widest text-[#625D56] mb-4">
-          Explore Departments
-        </p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-          {SECTION_4_TAXONOMY.map((cat) => (
-            <a
-              key={cat.id}
-              href={`/${cat.slug}`}
-              onClick={(e) => handleLink(e, `/${cat.slug}`)}
-              className="p-4 border border-[#E3DDD3] bg-[#FFFFFF] hover:border-[#1B3B6F] transition-colors"
-            >
-              <span className="font-serif text-lg font-medium text-[#1A1917] block">
-                {cat.name}
-              </span>
-              <span className="text-xs text-[#625D56]">
-                {cat.subcategories.length} subcategories
-              </span>
-            </a>
-          ))}
+      {visibleDepartments.length > 0 && (
+        <div className="pt-10">
+          <p className="text-xs font-medium uppercase tracking-widest text-[#625D56] mb-4">
+            Explore Departments
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+            {visibleDepartments.map((cat) => {
+              const subCount = populatedSubSet
+                ? cat.subcategories.filter((sub) =>
+                    populatedSubSet.has(`${cat.slug}/${sub.slug}`),
+                  ).length
+                : cat.subcategories.length;
+              return (
+                <a
+                  key={cat.id}
+                  href={`/${cat.slug}/`}
+                  onClick={(e) => handleLink(e, `/${cat.slug}/`)}
+                  className="p-4 border border-[#E3DDD3] bg-[#FFFFFF] hover:border-[#1B3B6F] transition-colors"
+                >
+                  <span className="font-serif text-lg font-medium text-[#1A1917] block">
+                    {cat.name}
+                  </span>
+                  <span className="text-xs text-[#625D56]">
+                    {subCount} {subCount === 1 ? 'subcategory' : 'subcategories'}
+                  </span>
+                </a>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

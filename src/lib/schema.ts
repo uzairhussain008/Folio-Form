@@ -5,9 +5,9 @@ import type {
   ResourceRecord,
 } from './contentTypes.ts';
 import type { SiteConfig } from '../config/site.ts';
-import type { MatchedRoute } from './router.ts';
+import { toTrailingSlashUrlPath, type MatchedRoute } from './router.ts';
 import { findTaxonomyCategory, findTaxonomySubcategory } from './categoriesTaxonomy.ts';
-import { extractTocAndDecorateHtml } from './editorial.ts';
+import { extractTocAndDecorateHtml, normalizePublicImageAlt } from './editorial.ts';
 import { isSafeUrl } from './sanitize.ts';
 
 export interface BreadcrumbItem {
@@ -29,20 +29,20 @@ export function buildBreadcrumbsForRoute(
     case 'not_found':
       return [];
     case 'blog':
-      return [root, { name: 'Latest Articles', path: '/blog' }];
+      return [root, { name: 'Latest Articles', path: '/blog/' }];
     case 'resources_index':
-      return [root, { name: 'Resource Library', path: '/resources' }];
+      return [root, { name: 'Resource Library', path: '/resources/' }];
     case 'about':
-      return [root, { name: 'About', path: '/about' }];
+      return [root, { name: 'About', path: '/about/' }];
     case 'privacy':
-      return [root, { name: 'Privacy Policy', path: '/privacy-policy' }];
+      return [root, { name: 'Privacy Policy', path: '/privacy-policy/' }];
     case 'affiliate_disclosure':
-      return [root, { name: 'Affiliate Disclosure', path: '/affiliate-disclosure' }];
+      return [root, { name: 'Affiliate Disclosure', path: '/affiliate-disclosure/' }];
     case 'category': {
       const dbCat = categories.find((c) => c.slug === route.categorySlug && c.parentId === null);
       const tax = findTaxonomyCategory(route.categorySlug);
       const name = dbCat?.name || tax?.name || route.categorySlug;
-      return [root, { name, path: `/${route.categorySlug}` }];
+      return [root, { name, path: toTrailingSlashUrlPath(`/${route.categorySlug}`) }];
     }
     case 'subcategory': {
       const dbCat = categories.find((c) => c.slug === route.categorySlug && c.parentId === null);
@@ -54,19 +54,22 @@ export function buildBreadcrumbsForRoute(
       const subName = dbSub?.name || tax?.sub.name || route.subcategorySlug;
       return [
         root,
-        { name: parentName, path: `/${route.categorySlug}` },
-        { name: subName, path: `/${route.categorySlug}/${route.subcategorySlug}` },
+        { name: parentName, path: toTrailingSlashUrlPath(`/${route.categorySlug}`) },
+        {
+          name: subName,
+          path: toTrailingSlashUrlPath(`/${route.categorySlug}/${route.subcategorySlug}`),
+        },
       ];
     }
     case 'article': {
       const article = articles.find((a) => a.slug === route.slug && a.status === 'published');
-      if (!article) return [root, { name: 'Latest Articles', path: '/blog' }];
+      if (!article) return [root, { name: 'Latest Articles', path: '/blog/' }];
       const dbCat = categories.find((c) => c.slug === article.categorySlug && c.parentId === null);
       const tax = findTaxonomyCategory(article.categorySlug);
       const catName = dbCat?.name || tax?.name || article.categorySlug;
       const items: BreadcrumbItem[] = [
         root,
-        { name: catName, path: `/${article.categorySlug}` },
+        { name: catName, path: toTrailingSlashUrlPath(`/${article.categorySlug}`) },
       ];
       if (article.subcategorySlug) {
         const dbSub = categories.find(
@@ -76,19 +79,19 @@ export function buildBreadcrumbsForRoute(
         const subName = dbSub?.name || taxSub?.sub.name || article.subcategorySlug;
         items.push({
           name: subName,
-          path: `/${article.categorySlug}/${article.subcategorySlug}`,
+          path: toTrailingSlashUrlPath(`/${article.categorySlug}/${article.subcategorySlug}`),
         });
       }
-      items.push({ name: article.title, path: `/blog/${article.slug}` });
+      items.push({ name: article.title, path: toTrailingSlashUrlPath(`/blog/${article.slug}`) });
       return items;
     }
     case 'resource': {
       const resource = resources.find((r) => r.slug === route.slug && r.status === 'published');
-      if (!resource) return [root, { name: 'Resource Library', path: '/resources' }];
+      if (!resource) return [root, { name: 'Resource Library', path: '/resources/' }];
       return [
         root,
-        { name: 'Resource Library', path: '/resources' },
-        { name: resource.title, path: `/resources/${resource.slug}` },
+        { name: 'Resource Library', path: '/resources/' },
+        { name: resource.title, path: toTrailingSlashUrlPath(`/resources/${resource.slug}`) },
       ];
     }
   }
@@ -112,7 +115,7 @@ export function buildJsonLdGraphForRoute(
     '@type': 'Organization',
     '@id': orgId,
     name: site.brandName,
-    url: cleanBase || '/',
+    url: cleanBase ? `${cleanBase}/` : '/',
     description: site.description,
     ...(site.editorialEmail ? { email: site.editorialEmail } : {}),
   };
@@ -121,7 +124,7 @@ export function buildJsonLdGraphForRoute(
     '@type': 'WebSite',
     '@id': websiteId,
     name: site.brandName,
-    url: cleanBase || '/',
+    url: cleanBase ? `${cleanBase}/` : '/',
     description: site.description,
     publisher: { '@id': orgId },
     inLanguage: 'en-US',
@@ -155,7 +158,7 @@ export function buildJsonLdGraphForRoute(
       return null;
     }
 
-    const articleUrl = `${cleanBase}/blog/${article.slug}`;
+    const articleUrl = `${cleanBase}${toTrailingSlashUrlPath(`/blog/${article.slug}`)}`;
     const faqList = (article.faqItems || []).filter((f) => f.question && f.answer);
 
     const imageObject =
@@ -169,7 +172,9 @@ export function buildJsonLdGraphForRoute(
             ...(article.coverImageHeight && article.coverImageHeight > 0
               ? { height: article.coverImageHeight }
               : {}),
-            ...(article.coverImageAlt ? { caption: article.coverImageAlt } : {}),
+            ...(article.coverImageAlt
+              ? { caption: normalizePublicImageAlt(article.coverImageAlt) }
+              : {}),
           }
         : undefined;
 
@@ -272,7 +277,7 @@ export function buildJsonLdGraphForRoute(
       return null;
     }
 
-    const resUrl = `${cleanBase}/resources/${resource.slug}`;
+    const resUrl = `${cleanBase}${toTrailingSlashUrlPath(`/resources/${resource.slug}`)}`;
     graph.push({
       '@type': 'CreativeWork',
       '@id': `${resUrl}#resource`,
@@ -286,7 +291,9 @@ export function buildJsonLdGraphForRoute(
             image: {
               '@type': 'ImageObject',
               url: resource.coverImageUrl,
-              ...(resource.coverImageAlt ? { caption: resource.coverImageAlt } : {}),
+              ...(resource.coverImageAlt
+                ? { caption: normalizePublicImageAlt(resource.coverImageAlt) }
+                : {}),
             },
           }
         : {}),
@@ -300,14 +307,15 @@ export function buildJsonLdGraphForRoute(
     route.kind === 'category' ||
     route.kind === 'subcategory'
   ) {
-    const pagePath =
+    const pagePath = toTrailingSlashUrlPath(
       route.kind === 'blog'
         ? '/blog'
         : route.kind === 'resources_index'
           ? '/resources'
           : route.kind === 'category'
             ? `/${route.categorySlug}`
-            : `/${route.categorySlug}/${route.subcategorySlug}`;
+            : `/${route.categorySlug}/${route.subcategorySlug}`,
+    );
 
     graph.push({
       '@type': 'CollectionPage',

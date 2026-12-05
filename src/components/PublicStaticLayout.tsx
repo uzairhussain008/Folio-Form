@@ -1,6 +1,7 @@
 import type { SiteConfig } from '../config/site.ts';
 import type { PublicSitePayload } from '../lib/contentTypes.ts';
 import type { MatchedRoute } from '../lib/router.ts';
+import { buildPublicNavSummary } from '../lib/editorial.ts';
 import { SiteHeader } from './SiteHeader.tsx';
 import { SiteFooter } from './SiteFooter.tsx';
 import { AnalyticsConsentBanner } from './AnalyticsConsentBanner.tsx';
@@ -28,15 +29,29 @@ interface PublicStaticLayoutProps {
 const noopNavigate = () => {};
 
 const BANNER_468X60_SNIPPET = `<script>
-  atOptions = {
-    'key' : '3d07fccaf2ee2b455ef16e22d5c26553',
-    'format' : 'iframe',
-    'height' : 60,
-    'width' : 468,
-    'params' : {}
-  };
-</script>
-<script data-cfasync="false" src="https://bauval.org/22/3d07fccaf2ee2b455ef16e22d5c26553"></script>`;
+  (function () {
+    var slot = document.getElementById('ff-banner-468x60-slot');
+    var loadBanner = function () {
+      window.atOptions = {
+        'key' : '3d07fccaf2ee2b455ef16e22d5c26553',
+        'format' : 'iframe',
+        'height' : 60,
+        'width' : 468,
+        'params' : {}
+      };
+      var s = document.createElement('script');
+      s.setAttribute('data-cfasync', 'false');
+      s.async = true;
+      s.src = 'https://bauval.org/22/3d07fccaf2ee2b455ef16e22d5c26553';
+      (slot || document.body).appendChild(s);
+    };
+    if (window.__ffOnInteractiveThirdParty) {
+      window.__ffOnInteractiveThirdParty(loadBanner);
+    } else {
+      loadBanner();
+    }
+  })();
+</script>`;
 
 /**
  * Renders the static HTML document body using the exact public components and design.
@@ -50,10 +65,17 @@ export function PublicStaticLayout({
   site,
   payload,
 }: PublicStaticLayoutProps) {
+  const navSummary = buildPublicNavSummary(payload);
+
   return (
     <div className="min-h-screen flex flex-col bg-[#FBF9F5] text-[#1A1917]">
       <div id="ff-island-header" data-current-path={currentPath}>
-        <SiteHeader site={site} currentPath={currentPath} onNavigate={noopNavigate} />
+        <SiteHeader
+          site={site}
+          currentPath={currentPath}
+          navSummary={navSummary}
+          onNavigate={noopNavigate}
+        />
       </div>
 
       <main className="flex-1">
@@ -124,7 +146,7 @@ export function PublicStaticLayout({
           <AffiliateDisclosurePage site={site} onNavigate={noopNavigate} />
         )}
         {matched.kind === 'not_found' && (
-          <NotFoundPage missingPath={matched.path} onNavigate={noopNavigate} />
+          <NotFoundPage missingPath={matched.path} payload={payload} onNavigate={noopNavigate} />
         )}
       </main>
 
@@ -133,12 +155,13 @@ export function PublicStaticLayout({
         className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-10 -mb-8 flex justify-center overflow-x-auto"
       >
         <div
+          id="ff-banner-468x60-slot"
           className="min-h-[60px] flex items-center justify-center"
           dangerouslySetInnerHTML={{ __html: BANNER_468X60_SNIPPET }}
         />
       </aside>
 
-      <SiteFooter site={site} onNavigate={noopNavigate} />
+      <SiteFooter site={site} navSummary={navSummary} onNavigate={noopNavigate} />
 
       <div id="ff-island-consent" data-current-path={currentPath}>
         <AnalyticsConsentBanner

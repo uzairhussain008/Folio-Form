@@ -25,7 +25,8 @@ export function ResourceDetailPage({
   if (!resource) {
     return (
       <NotFoundPage
-        missingPath={`/resources/${slug}`}
+        missingPath={`/resources/${slug}/`}
+        payload={payload}
         onNavigate={onNavigate}
         customHeadline="This creative resource could not be found in the public index."
       />
@@ -70,8 +71,8 @@ export function ResourceDetailPage({
           <li aria-hidden="true">/</li>
           <li>
             <a
-              href="/resources"
-              onClick={(e) => handleLink(e, '/resources')}
+              href="/resources/"
+              onClick={(e) => handleLink(e, '/resources/')}
               className="hover:text-[#1A1917]"
             >
               Resource Library

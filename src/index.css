@@ -32,6 +32,10 @@
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }
+
+  strong, b {
+    font-weight: 600;
+  }
 }
 
 .editorial-dropcap > p:first-of-type::first-letter {

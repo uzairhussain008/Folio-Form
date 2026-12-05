@@ -72,20 +72,20 @@ export function AboutPage({ site, onNavigate }: InfoPageProps) {
 
           <div className="pt-6 border-t border-[#E3DDD3] flex flex-wrap gap-4">
             <a
-              href="/blog"
+              href="/blog/"
               onClick={(e) => {
                 e.preventDefault();
-                onNavigate('/blog');
+                onNavigate('/blog/');
               }}
               className="px-5 py-2.5 text-sm font-semibold bg-[#1B3B6F] text-[#FBF9F5] hover:bg-[#132A52] transition-colors"
             >
               Read Latest Articles
             </a>
             <a
-              href="/affiliate-disclosure"
+              href="/affiliate-disclosure/"
               onClick={(e) => {
                 e.preventDefault();
-                onNavigate('/affiliate-disclosure');
+                onNavigate('/affiliate-disclosure/');
               }}
               className="px-5 py-2.5 text-sm font-medium border border-[#E3DDD3] bg-[#FFFFFF] text-[#1A1917] hover:border-[#1A1917] transition-colors"
             >

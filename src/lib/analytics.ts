@@ -126,7 +126,8 @@ export function initializeAnalyticsIfPermitted(siteSettings: SiteSettingsRecord 
   }
 
   const hasExistingGoogleTag = Boolean(
-    document.querySelector('script[src*="googletagmanager.com/"]'),
+    (window as Window & { __ffThirdPartyLoaderBound?: boolean }).__ffThirdPartyLoaderBound ||
+      document.querySelector('script[src*="googletagmanager.com/"]'),
   );
 
   window.dataLayer = window.dataLayer || [];

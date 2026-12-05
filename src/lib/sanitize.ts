@@ -1,3 +1,5 @@
+import { toTrailingSlashUrlPath } from './router.ts';
+
 const ALLOWED_TAGS = new Set([
   'p',
   'h2',
@@ -73,7 +75,11 @@ export function sanitizeRichHtml(html: string): string {
       const targetMatch = rawAttrs.match(/target\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
       const relMatch = rawAttrs.match(/rel\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
       const rawHref = (hrefMatch?.[1] || hrefMatch?.[2] || hrefMatch?.[3] || '').trim();
-      const safeHref = isSafeUrl(rawHref) ? escapeAttr(rawHref) : '#';
+      const normalizedHref =
+        isSafeUrl(rawHref) && rawHref.startsWith('/') && !rawHref.startsWith('//')
+          ? toTrailingSlashUrlPath(rawHref)
+          : rawHref;
+      const safeHref = isSafeUrl(normalizedHref) ? escapeAttr(normalizedHref) : '#';
       const isBlank = (targetMatch?.[1] || targetMatch?.[2] || '').toLowerCase() === '_blank';
       const rawRel = (relMatch?.[1] || relMatch?.[2] || '').toLowerCase();
       const hasSponsored = rawRel.includes('sponsored');

@@ -2,23 +2,39 @@ import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import type { SiteConfig } from '../config/site.ts';
 import { SECTION_4_TAXONOMY } from '../lib/categoriesTaxonomy.ts';
+import type { PublicNavSummary } from '../lib/editorial.ts';
+import { normalizePathname } from '../lib/router.ts';
 
 interface SiteHeaderProps {
   site: SiteConfig;
   currentPath: string;
+  navSummary?: PublicNavSummary;
   onNavigate: (path: string) => void;
 }
 
-const PRIMARY_NAV_LINKS = [
-  { label: 'Latest', path: '/blog' },
-  { label: 'Inspiration', path: '/inspiration' },
-  { label: 'Free Resources', path: '/free-resources' },
-  { label: 'Design Tools', path: '/design-tools' },
-  { label: 'Tutorials', path: '/tutorials-guides' },
+const PRIMARY_NAV_LINKS: Array<{ label: string; path: string; categorySlug?: string }> = [
+  { label: 'Latest', path: '/blog/' },
+  { label: 'Inspiration', path: '/inspiration/', categorySlug: 'inspiration' },
+  { label: 'Free Resources', path: '/free-resources/', categorySlug: 'free-resources' },
+  { label: 'Design Tools', path: '/design-tools/', categorySlug: 'design-tools' },
+  { label: 'Tutorials', path: '/tutorials-guides/', categorySlug: 'tutorials-guides' },
 ];
 
-export function SiteHeader({ site, currentPath, onNavigate }: SiteHeaderProps) {
+export function SiteHeader({ site, currentPath, navSummary, onNavigate }: SiteHeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const populatedSet = navSummary
+    ? new Set(navSummary.populatedCategorySlugs)
+    : null;
+  const visiblePrimaryLinks = populatedSet
+    ? PRIMARY_NAV_LINKS.filter((item) => !item.categorySlug || populatedSet.has(item.categorySlug))
+    : PRIMARY_NAV_LINKS;
+  const visibleDepartments = populatedSet
+    ? SECTION_4_TAXONOMY.filter((cat) => populatedSet.has(cat.slug))
+    : SECTION_4_TAXONOMY;
+  const showPremiumCta = populatedSet ? populatedSet.has('premium-resources') : false;
+
+  const normalizedCurrent = normalizePathname(currentPath);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -52,14 +68,16 @@ export function SiteHeader({ site, currentPath, onNavigate }: SiteHeaderProps) {
           {site.brandName}
         </a>
 
-        {/* Zone 2: 5 concise single-line text navigation links */}
+        {/* Zone 2: Concise single-line text navigation links */}
         <nav
           aria-label="Primary navigation"
           className="hidden lg:flex items-center gap-7 text-sm font-medium text-[#625D56]"
         >
-          {PRIMARY_NAV_LINKS.map((item) => {
+          {visiblePrimaryLinks.map((item) => {
+            const normalizedItem = normalizePathname(item.path);
             const isActive =
-              currentPath === item.path || currentPath.startsWith(`${item.path}/`);
+              normalizedCurrent === normalizedItem ||
+              normalizedCurrent.startsWith(`${normalizedItem}/`);
             return (
               <a
                 key={item.path}
@@ -80,13 +98,23 @@ export function SiteHeader({ site, currentPath, onNavigate }: SiteHeaderProps) {
 
         {/* Zone 3: 1 Primary CTA + mobile menu toggle */}
         <div className="flex items-center gap-3 shrink-0">
-          <a
-            href="/premium-resources"
-            onClick={(e) => handleLinkClick(e, '/premium-resources')}
-            className="hidden sm:inline-flex items-center justify-center px-4 py-2 text-xs font-semibold tracking-wide bg-[#1B3B6F] text-[#FBF9F5] hover:bg-[#132A52] transition-colors duration-150 whitespace-nowrap shrink-0"
-          >
-            Premium Picks
-          </a>
+          {showPremiumCta ? (
+            <a
+              href="/premium-resources/"
+              onClick={(e) => handleLinkClick(e, '/premium-resources/')}
+              className="hidden sm:inline-flex items-center justify-center px-4 py-2 text-xs font-semibold tracking-wide bg-[#1B3B6F] text-[#FBF9F5] hover:bg-[#132A52] transition-colors duration-150 whitespace-nowrap shrink-0"
+            >
+              Premium Picks
+            </a>
+          ) : (
+            <a
+              href="/blog/"
+              onClick={(e) => handleLinkClick(e, '/blog/')}
+              className="hidden sm:inline-flex items-center justify-center px-4 py-2 text-xs font-semibold tracking-wide bg-[#1B3B6F] text-[#FBF9F5] hover:bg-[#132A52] transition-colors duration-150 whitespace-nowrap shrink-0"
+            >
+              Latest
+            </a>
+          )}
 
           <button
             type="button"
@@ -125,18 +153,18 @@ export function SiteHeader({ site, currentPath, onNavigate }: SiteHeaderProps) {
                 </li>
                 <li>
                   <a
-                    href="/blog"
-                    onClick={(e) => handleLinkClick(e, '/blog')}
+                    href="/blog/"
+                    onClick={(e) => handleLinkClick(e, '/blog/')}
                     className="block py-2.5 text-base font-medium text-[#1A1917] border-b border-[#E3DDD3]/60"
                   >
                     Latest Articles
                   </a>
                 </li>
-                {SECTION_4_TAXONOMY.map((cat) => (
+                {visibleDepartments.map((cat) => (
                   <li key={cat.id}>
                     <a
-                      href={`/${cat.slug}`}
-                      onClick={(e) => handleLinkClick(e, `/${cat.slug}`)}
+                      href={`/${cat.slug}/`}
+                      onClick={(e) => handleLinkClick(e, `/${cat.slug}/`)}
                       className="block py-2.5 text-base font-medium text-[#1A1917] border-b border-[#E3DDD3]/60"
                     >
                       {cat.name}
@@ -153,8 +181,8 @@ export function SiteHeader({ site, currentPath, onNavigate }: SiteHeaderProps) {
               <ul className="space-y-1">
                 <li>
                   <a
-                    href="/about"
-                    onClick={(e) => handleLinkClick(e, '/about')}
+                    href="/about/"
+                    onClick={(e) => handleLinkClick(e, '/about/')}
                     className="block py-2 text-sm text-[#625D56] hover:text-[#1A1917]"
                   >
                     About
@@ -162,8 +190,8 @@ export function SiteHeader({ site, currentPath, onNavigate }: SiteHeaderProps) {
                 </li>
                 <li>
                   <a
-                    href="/affiliate-disclosure"
-                    onClick={(e) => handleLinkClick(e, '/affiliate-disclosure')}
+                    href="/affiliate-disclosure/"
+                    onClick={(e) => handleLinkClick(e, '/affiliate-disclosure/')}
                     className="block py-2 text-sm text-[#625D56] hover:text-[#1A1917]"
                   >
                     Affiliate Disclosure
@@ -171,8 +199,8 @@ export function SiteHeader({ site, currentPath, onNavigate }: SiteHeaderProps) {
                 </li>
                 <li>
                   <a
-                    href="/privacy-policy"
-                    onClick={(e) => handleLinkClick(e, '/privacy-policy')}
+                    href="/privacy-policy/"
+                    onClick={(e) => handleLinkClick(e, '/privacy-policy/')}
                     className="block py-2 text-sm text-[#625D56] hover:text-[#1A1917]"
                   >
                     Privacy Policy

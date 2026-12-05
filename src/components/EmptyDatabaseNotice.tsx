@@ -1,6 +1,9 @@
+import { toTrailingSlashUrlPath } from '../lib/router.ts';
+
 interface EmptyEditorialStateProps {
   sectionLabel: string;
   heading: string;
+  headingLevel?: 'h2' | 'h3';
   description: string;
   databaseStatus: 'connected' | 'not_provisioned' | 'error';
   showDatabaseNotice?: boolean;
@@ -12,6 +15,7 @@ interface EmptyEditorialStateProps {
 export function EmptyEditorialState({
   sectionLabel,
   heading,
+  headingLevel = 'h3',
   description,
   databaseStatus,
   showDatabaseNotice = false,
@@ -19,14 +23,17 @@ export function EmptyEditorialState({
   actionHref,
   onNavigate,
 }: EmptyEditorialStateProps) {
+  const HeadingTag = headingLevel === 'h2' ? 'h2' : 'h3';
+  const normalizedActionHref = actionHref ? toTrailingSlashUrlPath(actionHref) : undefined;
+
   return (
     <div className="border border-[#E3DDD3] bg-[#FFFFFF] p-8 sm:p-10">
       <p className="text-xs font-medium uppercase tracking-widest text-[#625D56] mb-2">
         {sectionLabel}
       </p>
-      <h3 className="font-serif text-xl sm:text-2xl font-medium text-[#1A1917] mb-3">
+      <HeadingTag className="font-serif text-xl sm:text-2xl font-medium text-[#1A1917] mb-3">
         {heading}
-      </h3>
+      </HeadingTag>
       <p className="text-sm text-[#625D56] leading-relaxed max-w-2xl">
         {description}
       </p>
@@ -35,13 +42,13 @@ export function EmptyEditorialState({
           Database status: Content archive is awaiting setup. No placeholder articles are shown.
         </p>
       )}
-      {actionLabel && actionHref && onNavigate && (
+      {actionLabel && normalizedActionHref && onNavigate && (
         <div className="mt-5">
           <a
-            href={actionHref}
+            href={normalizedActionHref}
             onClick={(e) => {
               e.preventDefault();
-              onNavigate(actionHref);
+              onNavigate(normalizedActionHref);
             }}
             className="inline-flex items-center text-xs font-semibold text-[#1B3B6F] hover:underline underline-offset-4"
           >

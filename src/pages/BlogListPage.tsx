@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import type { PublicSitePayload } from '../lib/contentTypes.ts';
 import { SECTION_4_TAXONOMY } from '../lib/categoriesTaxonomy.ts';
+import { buildPublicNavSummary } from '../lib/editorial.ts';
 import { ArticleEntryCard } from '../components/ArticleEntryCard.tsx';
 import { EmptyEditorialState } from '../components/EmptyDatabaseNotice.tsx';
 import { PaginationBar } from '../components/PaginationBar.tsx';
@@ -29,6 +30,16 @@ export function BlogListPage({
     [payload.articles],
   );
 
+  const navSummary = useMemo(() => buildPublicNavSummary(payload), [payload]);
+  const populatedCatSet = useMemo(
+    () => new Set(navSummary.populatedCategorySlugs),
+    [navSummary.populatedCategorySlugs],
+  );
+  const populatedDepartments = useMemo(
+    () => SECTION_4_TAXONOMY.filter((cat) => populatedCatSet.has(cat.slug)),
+    [populatedCatSet],
+  );
+
   const filteredArticles = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
     return publishedArticles.filter((article) => {
@@ -52,7 +63,7 @@ export function BlogListPage({
 
   const handleFilterChange = (categorySlug: string) => {
     setSelectedCategory(categorySlug);
-    if (currentPage !== 1) onNavigate('/blog');
+    if (currentPage !== 1) onNavigate('/blog/');
   };
 
   const handleLink = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
@@ -105,7 +116,7 @@ export function BlogListPage({
           >
             All Departments
           </button>
-          {SECTION_4_TAXONOMY.map((cat) => (
+          {populatedDepartments.map((cat) => (
             <button
               key={cat.id}
               type="button"
@@ -135,7 +146,7 @@ export function BlogListPage({
             value={searchTerm}
             onChange={(e) => {
               setSearchTerm(e.target.value);
-              if (currentPage !== 1) onNavigate('/blog');
+              if (currentPage !== 1) onNavigate('/blog/');
             }}
             placeholder="Search articles or topics..."
             className="w-full pl-9 pr-3 py-2 text-sm bg-[#FFFFFF] border border-[#E3DDD3] text-[#1A1917] placeholder:text-[#625D56]/70"
@@ -150,6 +161,7 @@ export function BlogListPage({
               <ArticleEntryCard
                 key={article.id}
                 article={article}
+                headingLevel="h2"
                 onNavigate={onNavigate}
               />
             ))}
@@ -158,7 +170,7 @@ export function BlogListPage({
             currentPage={safePage}
             totalItems={filteredArticles.length}
             pageSize={ARTICLES_PER_PAGE}
-            basePath="/blog"
+            basePath="/blog/"
             paginationMode={paginationMode}
             onNavigate={onNavigate}
           />
@@ -166,6 +178,7 @@ export function BlogListPage({
       ) : (
         <EmptyEditorialState
           sectionLabel="Journal Index"
+          headingLevel="h2"
           heading={
             publishedArticles.length === 0
               ? 'No published articles yet'
@@ -177,8 +190,8 @@ export function BlogListPage({
               : 'Try clearing your search query or switching to All Departments.'
           }
           databaseStatus={payload.databaseStatus}
-          actionLabel="Explore Editorial Departments"
-          actionHref="/inspiration"
+          actionLabel="Return to Front Page"
+          actionHref="/"
           onNavigate={onNavigate}
         />
       )}

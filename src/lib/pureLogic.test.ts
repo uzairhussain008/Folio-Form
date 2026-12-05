@@ -72,8 +72,8 @@ test('SEO helpers mark admin noindex, missing article 404, and build robots/site
   const categories = flattenTaxonomyToCategoryRecords();
   const emptySitemap = buildSitemapXml('https://folioandform.press', categories, [], []);
   assert.ok(emptySitemap.includes('<loc>https://folioandform.press/</loc>'));
-  assert.ok(emptySitemap.includes('<loc>https://folioandform.press/blog</loc>'));
-  assert.ok(emptySitemap.includes('<loc>https://folioandform.press/about</loc>'));
+  assert.ok(emptySitemap.includes('<loc>https://folioandform.press/blog/</loc>'));
+  assert.ok(emptySitemap.includes('<loc>https://folioandform.press/about/</loc>'));
   assert.ok(!emptySitemap.includes('/inspiration/typography-inspiration'));
   assert.ok(!emptySitemap.includes('/resources'));
   assert.ok(!emptySitemap.includes('/admin'));
@@ -186,9 +186,9 @@ test('router matches /resources index cleanly and sitemap includes lastmod', () 
   );
 
   assert.ok(!sitemap.includes('https://folioandform.press/resources'));
-  assert.ok(sitemap.includes('<loc>https://folioandform.press/inspiration</loc>'));
+  assert.ok(sitemap.includes('<loc>https://folioandform.press/inspiration/</loc>'));
   assert.ok(!sitemap.includes('/inspiration/typography-inspiration'));
-  assert.ok(sitemap.includes('<loc>https://folioandform.press/blog/published-guide</loc>'));
+  assert.ok(sitemap.includes('<loc>https://folioandform.press/blog/published-guide/</loc>'));
   assert.ok(sitemap.includes('<lastmod>2026-06-02</lastmod>'));
   assert.ok(!sitemap.includes('secret-draft'));
 });
@@ -273,7 +273,7 @@ test('editorial helpers extract TOC headings, block affiliate placeholders, and 
     },
     'https://folioandform.press',
   );
-  assert.equal(pin.destinationUrl, 'https://folioandform.press/blog/my-guide');
+  assert.equal(pin.destinationUrl, 'https://folioandform.press/blog/my-guide/');
   assert.ok(pin.photographerCredit.includes('utm_source=Folio+and+Form'));
 });
 
@@ -324,13 +324,13 @@ test('Part 3 SEO helpers emit paginated canonicals, GSC tag, robots extra rules,
     2,
   );
   assert.equal(meta.title, 'Latest Articles — Page 2 — Folio Studio');
-  assert.equal(meta.canonicalPath, '/blog?page=2');
+  assert.equal(meta.canonicalPath, '/blog/?page=2');
 
   const headHtml = renderSeoHeadTags(meta, 'https://folioandform.press', {
     '@context': 'https://schema.org',
     '@graph': [{ '@type': 'Organization', name: 'Folio & Form' }],
   });
-  assert.ok(headHtml.includes('<link rel="canonical" href="https://folioandform.press/blog?page=2" />'));
+  assert.ok(headHtml.includes('<link rel="canonical" href="https://folioandform.press/blog/?page=2" />'));
   assert.ok(headHtml.includes('<meta name="google-site-verification" content="gsc-verify-token-123" />'));
   assert.equal(headHtml.match(/folio-structured-data/g)?.length, 1);
 
@@ -395,7 +395,7 @@ test('Schema.org JSON-LD builder generates accurate BreadcrumbList, BlogPosting,
   );
   assert.equal(crumbs.length, 4);
   assert.equal(crumbs[0].path, '/');
-  assert.equal(crumbs[3].path, '/blog/grid-systems-editorial');
+  assert.equal(crumbs[3].path, '/blog/grid-systems-editorial/');
 
   const graphDoc = buildJsonLdGraphForRoute(
     { kind: 'article', slug: 'grid-systems-editorial' },
@@ -965,16 +965,16 @@ test('staticSiteGenerator strips non-published content & invalid affiliates, pla
   const routes = planStaticPublicRoutes(sanitized);
   const paths = routes.map((r) => r.path);
   assert.ok(paths.includes('/'));
-  assert.ok(paths.includes('/blog'));
-  assert.ok(paths.includes('/blog/page/2'));
-  assert.ok(paths.includes('/inspiration/page/2'));
-  assert.ok(paths.includes('/inspiration/typography-inspiration/page/2'));
-  assert.ok(paths.includes('/blog/published-essay-1'));
-  assert.ok(paths.includes('/resources'));
-  assert.ok(paths.includes('/resources/public-font'));
-  assert.ok(paths.includes('/about'));
-  assert.ok(paths.includes('/privacy-policy'));
-  assert.ok(paths.includes('/affiliate-disclosure'));
+  assert.ok(paths.includes('/blog/'));
+  assert.ok(paths.includes('/blog/page/2/'));
+  assert.ok(paths.includes('/inspiration/page/2/'));
+  assert.ok(paths.includes('/inspiration/typography-inspiration/page/2/'));
+  assert.ok(paths.includes('/blog/published-essay-1/'));
+  assert.ok(paths.includes('/resources/'));
+  assert.ok(paths.includes('/resources/public-font/'));
+  assert.ok(paths.includes('/about/'));
+  assert.ok(paths.includes('/privacy-policy/'));
+  assert.ok(paths.includes('/affiliate-disclosure/'));
   assert.ok(paths.includes('/404.html'));
   assert.ok(!paths.some((p) => p.includes('admin')));
   assert.ok(!paths.some((p) => p.includes('secret-draft-slug')));
@@ -983,7 +983,7 @@ test('staticSiteGenerator strips non-published content & invalid affiliates, pla
 
   assert.equal(routePathToOutputFile('/'), 'index.html');
   assert.equal(routePathToOutputFile('/404.html'), '404.html');
-  assert.equal(routePathToOutputFile('/blog/page/2'), 'blog/page/2/index.html');
+  assert.equal(routePathToOutputFile('/blog/page/2/'), 'blog/page/2/index.html');
 
   const pathMeta = resolvePageSeoMeta(
     { kind: 'blog' },
@@ -995,7 +995,7 @@ test('staticSiteGenerator strips non-published content & invalid affiliates, pla
     2,
     'path',
   );
-  assert.equal(pathMeta.canonicalPath, '/blog/page/2');
+  assert.equal(pathMeta.canonicalPath, '/blog/page/2/');
 
   const redirectsText = buildCloudflareRedirectsFile([
     { id: 'r1', fromPath: '/blog/old-post', toPath: '/blog/new-post', statusCode: 301, active: true },
@@ -1325,29 +1325,37 @@ test('SEO helpers emit og:image, width/height/alt, and twitter:image across publ
   assert.ok(noHeroHead.includes('<meta property="og:image" content="https://folio-form.pages.dev/og-default.jpg" />'));
 });
 
-test('HTML entry templates place GTM-MGVJLJ2C immediately after <head> and analytics avoids injecting a second Google tag', async () => {
+test('HTML entry templates place GTM-MGVJLJ2C immediately after <head>, defer public third-party scripts until interactive, and analytics avoids injecting a second Google tag', async () => {
   const { readFileSync } = await import('node:fs');
   const { resolve } = await import('node:path');
   const { initializeAnalyticsIfPermitted } = await import('./analytics.ts');
 
-  for (const relPath of ['index.html', 'index.public.html']) {
-    const html = readFileSync(resolve(process.cwd(), relPath), 'utf-8');
-    const headMatch = html.match(/<head>\s*([\s\S]*?)<\/head>/i);
-    assert.ok(headMatch, `${relPath} must have <head>`);
-    const headInner = headMatch[1].trimStart();
-    assert.ok(
-      headInner.startsWith(
-        '<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MGVJLJ2C"></script>',
-      ),
-      `${relPath} must place GTM-MGVJLJ2C immediately after <head>`,
-    );
-    assert.ok(
-      headInner.includes("gtag('js', new Date());"),
-      `${relPath} must include the gtag bootstrap snippet`,
-    );
-    const gtmMatches = html.match(/googletagmanager\.com/g) || [];
-    assert.equal(gtmMatches.length, 1, `${relPath} must contain exactly one Google tag`);
-  }
+  const spaHtml = readFileSync(resolve(process.cwd(), 'index.html'), 'utf-8');
+  const spaHead = spaHtml.match(/<head>\s*([\s\S]*?)<\/head>/i)?.[1].trimStart() || '';
+  assert.ok(
+    spaHead.startsWith('<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MGVJLJ2C"></script>'),
+    'index.html must place GTM-MGVJLJ2C immediately after <head>',
+  );
+  assert.equal((spaHtml.match(/googletagmanager\.com/g) || []).length, 1);
+
+  const pubHtml = readFileSync(resolve(process.cwd(), 'index.public.html'), 'utf-8');
+  const pubHead = pubHtml.match(/<head>\s*([\s\S]*?)<\/head>/i)?.[1].trimStart() || '';
+  assert.ok(pubHead.startsWith('<script>'), 'index.public.html must start <head> with the GTM bootstrap & deferred loader script');
+  assert.ok(
+    pubHead.includes('https://www.googletagmanager.com/gtm.js?id=GTM-MGVJLJ2C'),
+    'index.public.html must load GTM-MGVJLJ2C in the head bootstrap loader',
+  );
+  assert.ok(pubHead.includes("gtag('js', new Date());"), 'index.public.html must include gtag bootstrap');
+  assert.ok(pubHead.includes('__ffOnInteractiveThirdParty'), 'index.public.html must expose interactive deferral queue');
+  assert.equal((pubHtml.match(/googletagmanager\.com/g) || []).length, 1);
+  assert.ok(
+    !pubHtml.includes('<script async src="https://www.googletagmanager.com'),
+    'index.public.html must not block first paint with an upfront GTM tag',
+  );
+  assert.ok(
+    !pubHtml.includes('<script data-cfasync="false" src="https://bauval.org'),
+    'index.public.html must defer bauval.org social bar until interactive',
+  );
 
   // Verify analytics initializer does not inject a second script when a Google tag is already present
   const appended: Array<{ id?: string; src?: string }> = [];
@@ -1546,6 +1554,149 @@ test('publicAffiliates projection exports only the 9 sanitized fields, blocks un
   assert.ok(html.includes('Partner disclosure: we may earn a commission.'));
   assert.ok(!html.includes('insecure.example.org'));
 });
+
+test('Public SEO & UI audit fixes: home title, hero preload, generic alt normalization, heading hierarchy, single TOC, and empty nav hiding', async () => {
+  const { renderSeoHeadTags } = await import('./seo.ts');
+  const { buildPublicNavSummary, normalizePublicImageAlt } = await import('./editorial.ts');
+  const { planStaticPublicRoutes } = await import('./staticSiteGenerator.ts');
+  const React = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { SiteHeader } = await import('../components/SiteHeader.tsx');
+  const { SiteFooter } = await import('../components/SiteFooter.tsx');
+  const { HomePage } = await import('../pages/HomePage.tsx');
+  const { BlogListPage } = await import('../pages/BlogListPage.tsx');
+  const { ArticleDetailPage } = await import('../pages/ArticleDetailPage.tsx');
+
+  // 1. Home title & hero preload fetchpriority="high"
+  const homeMeta = resolvePageSeoMeta({ kind: 'home' }, DEFAULT_SITE_CONFIG, [], [], []);
+  assert.equal(homeMeta.title, 'Folio & Form: Design Resources, Tools & Tutorials');
+  const homeHead = renderSeoHeadTags(homeMeta, 'https://folio-form.pages.dev', null);
+  assert.ok(homeHead.includes('rel="preload" as="image"'));
+  assert.ok(homeHead.includes('fetchpriority="high"'));
+  assert.ok(homeHead.includes('editorial_studio_hero_1794931012686.webp'));
+
+  // 2. Single-word generic alt normalization
+  assert.equal(normalizePublicImageAlt('text'), 'Creative design workspace');
+  assert.equal(normalizePublicImageAlt('image', 'Graphic designer color palette'), 'Graphic designer color palette');
+  assert.equal(normalizePublicImageAlt('Open notebook on studio desk'), 'Open notebook on studio desk');
+
+  // 3. Empty-department & empty-resource navigation filtering
+  const categories = flattenTaxonomyToCategoryRecords();
+  const payload = {
+    configured: true,
+    databaseStatus: 'connected' as const,
+    siteSettings: null,
+    categories,
+    articles: [
+      {
+        id: 'a-font',
+        title: '25 Free Fonts',
+        slug: '25-free-fonts',
+        subtitle: '',
+        excerpt: 'Curated typography picks.',
+        bodyHtml: '<h2>Serif Typefaces</h2><p>Read <a href="/blog/next-guide">next guide</a>.</p><h2>Sans Typefaces</h2><p>Body text.</p>',
+        coverImageUrl: 'https://images.unsplash.com/photo-1?w=1200',
+        coverImageAlt: 'Open editorial book on wooden table',
+        supportingImages: [
+          {
+            url: 'https://images.unsplash.com/photo-2?w=1000',
+            alt: 'text',
+          },
+        ],
+        categorySlug: 'free-resources' as const,
+        subcategorySlug: 'free-fonts',
+        tags: ['fonts'],
+        authorId: 'u1',
+        authorName: 'Editorial Desk',
+        status: 'published' as const,
+        isFeatured: true,
+        isEditorPick: false,
+        readingTimeMinutes: 4,
+        seoTitle: '',
+        seoDescription: '',
+        publishedAt: '2026-12-01T00:00:00.000Z',
+        createdAt: '2026-12-01T00:00:00.000Z',
+        updatedAt: '2026-12-01T00:00:00.000Z',
+      },
+    ],
+    resources: [],
+    approvedAffiliates: [],
+  };
+
+  const navSummary = buildPublicNavSummary(payload);
+  assert.deepEqual(navSummary.populatedCategorySlugs, ['free-resources']);
+  assert.equal(navSummary.hasPublishedResources, false);
+
+  const headerHtml = renderToStaticMarkup(
+    React.createElement(SiteHeader, {
+      site: DEFAULT_SITE_CONFIG,
+      currentPath: '/',
+      navSummary,
+      onNavigate: () => {},
+    }),
+  );
+  assert.ok(!headerHtml.includes('Premium Picks'));
+  assert.ok(!headerHtml.includes('/premium-resources/'));
+  assert.ok(headerHtml.includes('Latest'));
+  assert.ok(headerHtml.includes('/free-resources/'));
+  assert.ok(!headerHtml.includes('/inspiration/'));
+
+  const footerHtml = renderToStaticMarkup(
+    React.createElement(SiteFooter, {
+      site: DEFAULT_SITE_CONFIG,
+      navSummary,
+      onNavigate: () => {},
+    }),
+  );
+  assert.ok(!footerHtml.includes('Resource Library'));
+  assert.ok(!footerHtml.includes('/resources/'));
+  assert.ok(!footerHtml.includes('/creator-tools/'));
+
+  const homeHtml = renderToStaticMarkup(
+    React.createElement(HomePage, {
+      site: DEFAULT_SITE_CONFIG,
+      payload,
+      onNavigate: () => {},
+    }),
+  );
+  assert.ok(homeHtml.includes('Free Resources'));
+  assert.ok(!homeHtml.includes('Premium Resources'));
+  assert.ok(!homeHtml.includes('Creator Tools'));
+
+  // Empty pages stay reachable in planStaticPublicRoutes with noindex, follow
+  const plannedPaths = planStaticPublicRoutes(payload).map((r) => r.path);
+  assert.ok(plannedPaths.includes('/premium-resources/'));
+  assert.ok(plannedPaths.includes('/creator-tools/'));
+  assert.ok(plannedPaths.includes('/resources/'));
+
+  // 4. /blog heading hierarchy: <h1> followed by <h2> cards, zero <h3> before <h2>
+  const blogHtml = renderToStaticMarkup(
+    React.createElement(BlogListPage, {
+      payload,
+      currentPage: 1,
+      paginationMode: 'path',
+      onNavigate: () => {},
+    }),
+  );
+  const headingTags = Array.from(blogHtml.matchAll(/<(h[1-6])\b/gi)).map((m) => m[1].toLowerCase());
+  assert.equal(headingTags[0], 'h1');
+  assert.equal(headingTags[1], 'h2');
+
+  // 5. ArticleDetailPage renders TOC nav ONLY ONCE, fixes "text" alt, normalizes body link trailing slash, and hides "Open Resource Library"
+  const articleHtml = renderToStaticMarkup(
+    React.createElement(ArticleDetailPage, {
+      slug: '25-free-fonts',
+      payload,
+      onNavigate: () => {},
+    }),
+  );
+  assert.equal((articleHtml.match(/aria-label="Table of contents"/g) || []).length, 1);
+  assert.ok(articleHtml.includes('alt="Creative design workspace"'));
+  assert.ok(!articleHtml.includes('alt="text"'));
+  assert.ok(articleHtml.includes('href="/blog/next-guide/"'));
+  assert.ok(!articleHtml.includes('Open Resource Library'));
+});
+
 
 
 

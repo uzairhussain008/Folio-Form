@@ -22,6 +22,7 @@ import {
   sanitizePublicStaticPayload,
 } from '../src/lib/staticSiteGenerator.ts';
 import { buildJsonLdGraphForRoute } from '../src/lib/schema.ts';
+import { buildPublicNavSummary } from '../src/lib/editorial.ts';
 import { escapeAttr } from '../src/lib/sanitize.ts';
 import {
   buildRobotsTxt,
@@ -79,6 +80,7 @@ async function main() {
 
   const consentSettings = buildAnalyticsConsentBootstrapSettings(publicPayload.siteSettings);
   const minimalSite = buildMinimalBootstrapSite(site);
+  const navSummary = buildPublicNavSummary(publicPayload);
 
   for (const route of routes) {
     const seo = resolvePageSeoMeta(
@@ -94,7 +96,7 @@ async function main() {
     const jsonLd = buildJsonLdGraphForRoute(route.matched, site, publicPayload, baseUrl);
     const seoTags = renderSeoHeadTags(seo, baseUrl, jsonLd);
 
-    const bodyHtml = renderToString(
+    const rawBodyHtml = renderToString(
       React.createElement(PublicStaticLayout, {
         matched: route.matched,
         currentPath: route.path,
@@ -103,10 +105,14 @@ async function main() {
         payload: publicPayload,
       }),
     );
+    // React 19 renderToString prepends <link rel="preload"> for fetchPriority="high" images
+    // into the root markup; <head> already carries the authoritative preload tag with href.
+    const bodyHtml = rawBodyHtml.replace(/^(?:<link\b[^>]*rel=["']preload["'][^>]*\/?>)+/i, '');
 
     const bootstrapObj: Record<string, unknown> = {
       site: minimalSite,
       siteSettings: consentSettings,
+      navSummary,
     };
 
     if (route.matched.kind === 'blog' || route.matched.kind === 'resources_index') {
@@ -120,8 +126,15 @@ async function main() {
     const serializedBootstrap = JSON.stringify(bootstrapObj).replace(/</g, '\\u003c');
     const stateScript = `<script>window.__FF_PUBLIC_BOOTSTRAP__ = ${serializedBootstrap};</script>`;
 
-    const popunderScript =
-      '<script data-cfasync="false" src="https://abscloud.org/1/7504aa5776cc808dd65a260b454e860d"></script>';
+    const popunderScript = `<script>
+      window.__ffOnInteractiveThirdParty && window.__ffOnInteractiveThirdParty(function () {
+        var s = document.createElement('script');
+        s.setAttribute('data-cfasync', 'false');
+        s.async = true;
+        s.src = 'https://abscloud.org/1/7504aa5776cc808dd65a260b454e860d';
+        document.head.appendChild(s);
+      });
+    </script>`;
 
     const finalHtml = templateHtml
       .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeAttr(seo.title)}</title>`)

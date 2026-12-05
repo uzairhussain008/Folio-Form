@@ -1,18 +1,28 @@
 import type { SiteConfig } from '../config/site.ts';
 import { SECTION_4_TAXONOMY } from '../lib/categoriesTaxonomy.ts';
+import type { PublicNavSummary } from '../lib/editorial.ts';
 
 interface SiteFooterProps {
   site: SiteConfig;
+  navSummary?: PublicNavSummary;
   onNavigate: (path: string) => void;
 }
 
-export function SiteFooter({ site, onNavigate }: SiteFooterProps) {
+export function SiteFooter({ site, navSummary, onNavigate }: SiteFooterProps) {
   const handleLink = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     onNavigate(path);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  const populatedSet = navSummary
+    ? new Set(navSummary.populatedCategorySlugs)
+    : null;
+  const visibleDepartments = populatedSet
+    ? SECTION_4_TAXONOMY.filter((cat) => populatedSet.has(cat.slug))
+    : SECTION_4_TAXONOMY;
+  const showResourceLibraryLink = navSummary ? navSummary.hasPublishedResources : false;
 
   const hasEmail = Boolean(site.editorialEmail && site.editorialEmail.trim());
   const socialItems = [
@@ -61,11 +71,11 @@ export function SiteFooter({ site, onNavigate }: SiteFooterProps) {
               Departments
             </h2>
             <ul className="space-y-2.5 text-sm">
-              {SECTION_4_TAXONOMY.map((cat) => (
+              {visibleDepartments.map((cat) => (
                 <li key={cat.id}>
                   <a
-                    href={`/${cat.slug}`}
-                    onClick={(e) => handleLink(e, `/${cat.slug}`)}
+                    href={`/${cat.slug}/`}
+                    onClick={(e) => handleLink(e, `/${cat.slug}/`)}
                     className="text-[#1A1917] hover:text-[#1B3B6F] transition-colors"
                   >
                     {cat.name}
@@ -83,26 +93,28 @@ export function SiteFooter({ site, onNavigate }: SiteFooterProps) {
             <ul className="space-y-2.5 text-sm">
               <li>
                 <a
-                  href="/blog"
-                  onClick={(e) => handleLink(e, '/blog')}
+                  href="/blog/"
+                  onClick={(e) => handleLink(e, '/blog/')}
                   className="text-[#1A1917] hover:text-[#1B3B6F] transition-colors"
                 >
                   Latest Articles
                 </a>
               </li>
+              {showResourceLibraryLink && (
+                <li>
+                  <a
+                    href="/resources/"
+                    onClick={(e) => handleLink(e, '/resources/')}
+                    className="text-[#1A1917] hover:text-[#1B3B6F] transition-colors"
+                  >
+                    Resource Library
+                  </a>
+                </li>
+              )}
               <li>
                 <a
-                  href="/resources"
-                  onClick={(e) => handleLink(e, '/resources')}
-                  className="text-[#1A1917] hover:text-[#1B3B6F] transition-colors"
-                >
-                  Resource Library
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/about"
-                  onClick={(e) => handleLink(e, '/about')}
+                  href="/about/"
+                  onClick={(e) => handleLink(e, '/about/')}
                   className="text-[#1A1917] hover:text-[#1B3B6F] transition-colors"
                 >
                   About
@@ -110,8 +122,8 @@ export function SiteFooter({ site, onNavigate }: SiteFooterProps) {
               </li>
               <li>
                 <a
-                  href="/affiliate-disclosure"
-                  onClick={(e) => handleLink(e, '/affiliate-disclosure')}
+                  href="/affiliate-disclosure/"
+                  onClick={(e) => handleLink(e, '/affiliate-disclosure/')}
                   className="text-[#1A1917] hover:text-[#1B3B6F] transition-colors"
                 >
                   Affiliate Disclosure
@@ -119,8 +131,8 @@ export function SiteFooter({ site, onNavigate }: SiteFooterProps) {
               </li>
               <li>
                 <a
-                  href="/privacy-policy"
-                  onClick={(e) => handleLink(e, '/privacy-policy')}
+                  href="/privacy-policy/"
+                  onClick={(e) => handleLink(e, '/privacy-policy/')}
                   className="text-[#1A1917] hover:text-[#1B3B6F] transition-colors"
                 >
                   Privacy Policy

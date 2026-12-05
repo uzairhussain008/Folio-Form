@@ -54,10 +54,10 @@ export function AnalyticsConsentBanner({
       <p className="text-xs text-[#625D56] leading-relaxed">
         We use lightweight, anonymized analytics only with your permission to see which studio essays and tools readers find useful. No behavioral ad profiling.{' '}
         <a
-          href="/privacy-policy"
+          href="/privacy-policy/"
           onClick={(e) => {
             e.preventDefault();
-            onNavigate('/privacy-policy');
+            onNavigate('/privacy-policy/');
           }}
           className="text-[#1B3B6F] underline underline-offset-4"
         >

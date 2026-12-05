@@ -3,10 +3,103 @@ import type {
   ArticleRecord,
   MediaRecord,
   PublicAffiliateRecommendation,
+  PublicSitePayload,
   SupportingImageItem,
 } from './contentTypes.ts';
 import { addUnsplashUtmParams } from './unsplash.ts';
+import { toTrailingSlashUrlPath } from './router.ts';
 import { isSafeUrl, sanitizePlainText, sanitizeSlug } from './sanitize.ts';
+
+const GENERIC_SINGLE_WORD_ALT_RE = /^[a-z0-9._-]+$/i;
+
+export function normalizePublicImageAlt(
+  rawAlt?: string | null,
+  betterDescription?: string | null,
+): string {
+  const trimmed = (rawAlt || '').trim();
+  const fallback = (betterDescription || '').trim();
+  if (!trimmed || GENERIC_SINGLE_WORD_ALT_RE.test(trimmed)) {
+    if (fallback && !GENERIC_SINGLE_WORD_ALT_RE.test(fallback)) {
+      return fallback;
+    }
+    return 'Creative design workspace';
+  }
+  return trimmed;
+}
+
+export interface LocalWebpPlateInfo {
+  srcSet: string;
+  width: number;
+  height: number;
+}
+
+const LOCAL_WEBP_PLATE_MAP: Record<string, LocalWebpPlateInfo> = {
+  '/src/assets/images/editorial_studio_hero_1794931012686.webp': {
+    srcSet:
+      '/src/assets/images/editorial_studio_hero_1794931012686-480w.webp 480w, /src/assets/images/editorial_studio_hero_1794931012686-800w.webp 800w, /src/assets/images/editorial_studio_hero_1794931012686.webp 1200w',
+    width: 1200,
+    height: 670,
+  },
+  '/src/assets/images/editorial_print_specimens_1794931012737.webp': {
+    srcSet:
+      '/src/assets/images/editorial_print_specimens_1794931012737-480w.webp 480w, /src/assets/images/editorial_print_specimens_1794931012737-800w.webp 800w, /src/assets/images/editorial_print_specimens_1794931012737.webp 1200w',
+    width: 1200,
+    height: 896,
+  },
+  '/src/assets/images/editorial_creator_desk_1794931013324.webp': {
+    srcSet:
+      '/src/assets/images/editorial_creator_desk_1794931013324-480w.webp 480w, /src/assets/images/editorial_creator_desk_1794931013324-800w.webp 800w, /src/assets/images/editorial_creator_desk_1794931013324.webp 1200w',
+    width: 1200,
+    height: 896,
+  },
+  '/src/assets/images/editorial_about_atelier_1794931014687.webp': {
+    srcSet:
+      '/src/assets/images/editorial_about_atelier_1794931014687-480w.webp 480w, /src/assets/images/editorial_about_atelier_1794931014687-720w.webp 720w, /src/assets/images/editorial_about_atelier_1794931014687.webp 896w',
+    width: 896,
+    height: 1200,
+  },
+};
+
+export function getLocalWebpPlateInfo(src: string): LocalWebpPlateInfo | undefined {
+  return LOCAL_WEBP_PLATE_MAP[(src || '').trim()];
+}
+
+export interface PublicNavSummary {
+  populatedCategorySlugs: string[];
+  populatedSubcategoryKeys: string[];
+  hasPublishedResources: boolean;
+}
+
+export function buildPublicNavSummary(payload?: PublicSitePayload | null): PublicNavSummary {
+  const publishedArticles = (payload?.articles || []).filter((a) => a.status === 'published');
+  const publishedResources = (payload?.resources || []).filter((r) => r.status === 'published');
+
+  const catSlugs = new Set<string>();
+  const subKeys = new Set<string>();
+
+  for (const a of publishedArticles) {
+    if (a.categorySlug) {
+      catSlugs.add(a.categorySlug);
+      if (a.subcategorySlug) {
+        subKeys.add(`${a.categorySlug}/${a.subcategorySlug}`);
+      }
+    }
+  }
+  for (const r of publishedResources) {
+    if (r.categorySlug) {
+      catSlugs.add(r.categorySlug);
+      if (r.subcategorySlug) {
+        subKeys.add(`${r.categorySlug}/${r.subcategorySlug}`);
+      }
+    }
+  }
+
+  return {
+    populatedCategorySlugs: Array.from(catSlugs).sort(),
+    populatedSubcategoryKeys: Array.from(subKeys).sort(),
+    hasPublishedResources: publishedResources.length > 0,
+  };
+}
 
 export interface TocHeading {
   id: string;
@@ -336,7 +429,9 @@ export function buildPinterestCopyPack(
   baseUrl: string,
 ): PinterestCopyPack {
   const cleanBase = baseUrl.replace(/\/+$/, '');
-  const destinationUrl = article.slug ? `${cleanBase}/blog/${article.slug}` : `${cleanBase}/blog`;
+  const destinationUrl = article.slug
+    ? `${cleanBase}${toTrailingSlashUrlPath(`/blog/${article.slug}`)}`
+    : `${cleanBase}/blog/`;
   const creditName = article.pinterestImageCreditName?.trim();
   const creditUrl = article.pinterestImageCreditUrl
     ? addUnsplashUtmParams(article.pinterestImageCreditUrl)

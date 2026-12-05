@@ -45,6 +45,28 @@ export function normalizePathname(rawUrl: string): string {
   return withoutQuery.replace(/\/+$/, '') || '/';
 }
 
+export function toTrailingSlashUrlPath(rawPath: string): string {
+  const input = (rawPath || '').trim();
+  if (!input) return '/';
+  if (!input.startsWith('/') || input.startsWith('//')) return input;
+
+  const hashIdx = input.indexOf('#');
+  const beforeHash = hashIdx === -1 ? input : input.slice(0, hashIdx);
+  const hashPart = hashIdx === -1 ? '' : input.slice(hashIdx);
+
+  const qIdx = beforeHash.indexOf('?');
+  const rawPathname = qIdx === -1 ? beforeHash : beforeHash.slice(0, qIdx);
+  const queryPart = qIdx === -1 ? '' : beforeHash.slice(qIdx);
+
+  const cleanedPath = rawPathname.replace(/\/+$/, '') || '/';
+  const lastSegment = cleanedPath.split('/').pop() || '';
+  const isFilePath = cleanedPath !== '/' && lastSegment.includes('.');
+  const formattedPath =
+    cleanedPath === '/' || isFilePath ? cleanedPath : `${cleanedPath}/`;
+
+  return `${formattedPath}${queryPart}${hashPart}`;
+}
+
 export function parsePageNumberFromSearch(rawSearchOrUrl: string): number {
   try {
     const queryPart = rawSearchOrUrl.includes('?')

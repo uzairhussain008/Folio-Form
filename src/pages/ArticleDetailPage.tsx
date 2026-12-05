@@ -4,10 +4,12 @@ import type { PublicSitePayload } from '../lib/contentTypes.ts';
 import {
   extractTocAndDecorateHtml,
   isValidRealHttpsAffiliateUrl,
+  normalizePublicImageAlt,
   planInlineSupportingPlates,
 } from '../lib/editorial.ts';
 import { suggestRelatedArticles } from '../lib/internalLinks.ts';
 import { trackAffiliateClick, trackArticleEngagement } from '../lib/analytics.ts';
+import { toTrailingSlashUrlPath } from '../lib/router.ts';
 import { isSafeUrl, sanitizeRichHtml } from '../lib/sanitize.ts';
 import { EditorialPlate } from '../components/EditorialPlate.tsx';
 import { ArticleEntryCard } from '../components/ArticleEntryCard.tsx';
@@ -28,7 +30,8 @@ export function ArticleDetailPage({ slug, payload, onNavigate }: ArticleDetailPa
   if (!article) {
     return (
       <NotFoundPage
-        missingPath={`/blog/${slug}`}
+        missingPath={toTrailingSlashUrlPath(`/blog/${slug}`)}
+        payload={payload}
         onNavigate={onNavigate}
         customHeadline="This article has not been published or moved."
       />
@@ -74,6 +77,12 @@ export function ArticleDetailPage({ slug, payload, onNavigate }: ArticleDetailPa
   const categoryLabel = categoryRecord?.name || article.categorySlug.replace(/-/g, ' ');
   const subcategoryLabel =
     subcategoryRecord?.name || article.subcategorySlug?.replace(/-/g, ' ') || '';
+  const categoryHref = toTrailingSlashUrlPath(`/${article.categorySlug}`);
+  const subcategoryHref = article.subcategorySlug
+    ? toTrailingSlashUrlPath(`/${article.categorySlug}/${article.subcategorySlug}`)
+    : '';
+
+  const hasPublishedResources = payload.resources.some((r) => r.status === 'published');
 
   // Linked free/premium resources (published only)
   const linkedResources = (article.relatedResourceSlugs || [])
@@ -161,6 +170,10 @@ export function ArticleDetailPage({ slug, payload, onNavigate }: ArticleDetailPa
     return () => window.removeEventListener('scroll', onScroll);
   }, [article.slug, payload.siteSettings]);
 
+  const coverAlt = article.coverImageAlt
+    ? normalizePublicImageAlt(article.coverImageAlt)
+    : article.title;
+
   return (
     <article className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
 
@@ -180,8 +193,8 @@ export function ArticleDetailPage({ slug, payload, onNavigate }: ArticleDetailPa
             <li aria-hidden="true">/</li>
             <li>
               <a
-                href={`/${article.categorySlug}`}
-                onClick={(e) => handleLink(e, `/${article.categorySlug}`)}
+                href={categoryHref}
+                onClick={(e) => handleLink(e, categoryHref)}
                 className="uppercase tracking-widest font-semibold text-[#1B3B6F] hover:underline"
               >
                 {categoryLabel}
@@ -192,10 +205,8 @@ export function ArticleDetailPage({ slug, payload, onNavigate }: ArticleDetailPa
                 <li aria-hidden="true">/</li>
                 <li>
                   <a
-                    href={`/${article.categorySlug}/${article.subcategorySlug}`}
-                    onClick={(e) =>
-                      handleLink(e, `/${article.categorySlug}/${article.subcategorySlug}`)
-                    }
+                    href={subcategoryHref}
+                    onClick={(e) => handleLink(e, subcategoryHref)}
                     className="hover:text-[#1A1917] transition-colors"
                   >
                     {subcategoryLabel}
@@ -254,7 +265,7 @@ export function ArticleDetailPage({ slug, payload, onNavigate }: ArticleDetailPa
         <div className="max-w-4xl mx-auto mb-12">
           <EditorialPlate
             src={article.coverImageUrl}
-            alt={article.coverImageAlt || article.title}
+            alt={coverAlt}
             aspectClass="aspect-[16/9]"
             aspectRatio="16:9"
             width={article.coverImageWidth}
@@ -267,18 +278,23 @@ export function ArticleDetailPage({ slug, payload, onNavigate }: ArticleDetailPa
         </div>
       )}
 
-      {/* 6. Reading Body + Optional Desktop TOC / Rail */}
+      {/* 6. Reading Body + Single Responsive Table of Contents / Desktop Rail */}
       <div
         className={
           showDesktopRail
-            ? 'max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start'
+            ? 'max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-x-10 lg:gap-x-12 items-start'
             : 'max-w-2xl mx-auto'
         }
       >
-        {/* Main 65-75ch Editorial Column */}
-        <div className={showDesktopRail ? 'lg:col-span-8 max-w-2xl w-full mx-auto lg:mx-0' : ''}>
-          {/* Quick Answer & Key Takeaways */}
-          {hasQuickSummary && (
+        {/* Quick Answer & Key Takeaways */}
+        {hasQuickSummary && (
+          <div
+            className={
+              showDesktopRail
+                ? 'lg:col-span-8 lg:col-start-1 max-w-2xl w-full mx-auto lg:mx-0'
+                : ''
+            }
+          >
             <section
               aria-label="Key takeaways and quick answer"
               className="border border-[#E3DDD3] bg-[#F2EEE6]/55 p-6 mb-9 space-y-4"
@@ -301,32 +317,53 @@ export function ArticleDetailPage({ slug, payload, onNavigate }: ArticleDetailPa
                 </ul>
               )}
             </section>
-          )}
+          </div>
+        )}
 
-          {/* Mobile / Tablet Table of Contents */}
-          {toc.length >= 2 && (
-            <nav
-              aria-label="Table of contents"
-              className="lg:hidden border border-[#E3DDD3] bg-[#FFFFFF] p-5 mb-8"
-            >
-              <p className="text-[11px] font-semibold uppercase tracking-widest text-[#625D56] mb-3">
-                In This Dispatch
-              </p>
-              <ol className="space-y-2 text-xs">
-                {toc.map((heading) => (
-                  <li key={heading.id} className={heading.level === 3 ? 'pl-4' : ''}>
-                    <a
-                      href={`#${heading.id}`}
-                      className="text-[#1A1917] hover:text-[#1B3B6F] underline decoration-[#E3DDD3] underline-offset-4"
-                    >
-                      {heading.text}
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            </nav>
-          )}
+        {/* Single Responsive Table of Contents (Mobile inline above body / Sticky Desktop Rail) */}
+        {showDesktopRail && (
+          <aside className="lg:col-span-4 lg:col-start-9 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-24 space-y-6 max-w-2xl w-full mx-auto lg:mx-0 mb-8 lg:mb-0">
+            {toc.length >= 2 && (
+              <nav
+                aria-label="Table of contents"
+                className="border border-[#E3DDD3] bg-[#FFFFFF] p-5 lg:p-6 space-y-3 lg:space-y-4"
+              >
+                <p className="text-[11px] font-semibold uppercase tracking-widest text-[#625D56]">
+                  Table of Contents
+                </p>
+                <ol className="space-y-2 lg:space-y-2.5 text-xs border-t border-[#E3DDD3] pt-3 lg:pt-4">
+                  {toc.map((heading) => (
+                    <li key={heading.id} className={heading.level === 3 ? 'pl-3.5 text-[#625D56]' : ''}>
+                      <a
+                        href={`#${heading.id}`}
+                        className="text-[#1A1917] hover:text-[#1B3B6F] underline decoration-[#E3DDD3] lg:no-underline underline-offset-4 transition-colors leading-snug block"
+                      >
+                        {heading.text}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            )}
 
+            <div className="hidden lg:block">
+              <AdPlacementSlot
+                variant="desktop-rail"
+                siteSettings={payload.siteSettings}
+                articleShowAds={article.showAdPlacements}
+              />
+            </div>
+          </aside>
+        )}
+
+        {/* Main 65-75ch Editorial Column */}
+        <div
+          className={
+            showDesktopRail
+              ? 'lg:col-span-8 lg:col-start-1 max-w-2xl w-full mx-auto lg:mx-0'
+              : ''
+          }
+        >
           {/* Semantic Article Body with Inline Supporting Plates */}
           {introHtml && (
             <div
@@ -347,7 +384,7 @@ export function ArticleDetailPage({ slug, payload, onNavigate }: ArticleDetailPa
                 <div className="my-8">
                   <EditorialPlate
                     src={section.plate.url}
-                    alt={section.plate.alt || article.title}
+                    alt={normalizePublicImageAlt(section.plate.alt)}
                     aspectClass="aspect-[4/3]"
                     aspectRatio="4:3"
                     width={section.plate.width}
@@ -382,7 +419,7 @@ export function ArticleDetailPage({ slug, payload, onNavigate }: ArticleDetailPa
                   <EditorialPlate
                     key={`${img.url}-${index}`}
                     src={img.url}
-                    alt={img.alt || article.title}
+                    alt={normalizePublicImageAlt(img.alt)}
                     aspectClass="aspect-[4/3]"
                     aspectRatio="4:3"
                     width={img.width}
@@ -411,37 +448,40 @@ export function ArticleDetailPage({ slug, payload, onNavigate }: ArticleDetailPa
                 </h2>
               </div>
               <div className="divide-y divide-[#E3DDD3] border border-[#E3DDD3] bg-[#FFFFFF]">
-                {linkedResources.map((res) => (
-                  <div
-                    key={res.id}
-                    className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                  >
-                    <div className="space-y-1">
-                      <p className="text-[11px] uppercase tracking-wider text-[#625D56]">
-                        {res.pricingTier === 'free' ? 'Free Resource' : 'Premium Release'} ·{' '}
-                        {res.licenseSummary}
-                      </p>
-                      <h3 className="font-serif text-lg font-medium text-[#1A1917]">
-                        <a
-                          href={`/resources/${res.slug}`}
-                          onClick={(e) => handleLink(e, `/resources/${res.slug}`)}
-                          className="hover:text-[#1B3B6F] transition-colors"
-                        >
-                          {res.title}
-                        </a>
-                      </h3>
-                      <p className="text-xs text-[#625D56] leading-relaxed">{res.summary}</p>
-                    </div>
-                    <a
-                      href={`/resources/${res.slug}`}
-                      onClick={(e) => handleLink(e, `/resources/${res.slug}`)}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1B3B6F] hover:underline shrink-0"
+                {linkedResources.map((res) => {
+                  const resHref = toTrailingSlashUrlPath(`/resources/${res.slug}`);
+                  return (
+                    <div
+                      key={res.id}
+                      className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                     >
-                      Inspect Resource
-                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                    </a>
-                  </div>
-                ))}
+                      <div className="space-y-1">
+                        <p className="text-[11px] uppercase tracking-wider text-[#625D56]">
+                          {res.pricingTier === 'free' ? 'Free Resource' : 'Premium Release'} ·{' '}
+                          {res.licenseSummary}
+                        </p>
+                        <h3 className="font-serif text-lg font-medium text-[#1A1917]">
+                          <a
+                            href={resHref}
+                            onClick={(e) => handleLink(e, resHref)}
+                            className="hover:text-[#1B3B6F] transition-colors"
+                          >
+                            {res.title}
+                          </a>
+                        </h3>
+                        <p className="text-xs text-[#625D56] leading-relaxed">{res.summary}</p>
+                      </div>
+                      <a
+                        href={resHref}
+                        onClick={(e) => handleLink(e, resHref)}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1B3B6F] hover:underline shrink-0"
+                      >
+                        Inspect Resource
+                        <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                      </a>
+                    </div>
+                  );
+                })}
               </div>
             </section>
           )}
@@ -581,63 +621,31 @@ export function ArticleDetailPage({ slug, payload, onNavigate }: ArticleDetailPa
             articleShowAds={article.showAdPlacements}
           />
 
-          {/* Final Editorial CTA */}
-          <aside className="mt-12 border border-[#E3DDD3] bg-[#F2EEE6]/70 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-            <div className="space-y-1.5 max-w-md">
-              <p className="text-[11px] font-semibold uppercase tracking-widest text-[#1B3B6F]">
-                Continue Exploring
-              </p>
-              <h2 className="font-serif text-2xl font-medium text-[#1A1917]">
-                Explore Fonts, Mockups &amp; Studio Tools
-              </h2>
-              <p className="text-xs text-[#625D56] leading-relaxed">
-                Guides and recommendations across our Creative Resource Library with clear licensing notes and practical usage scope.
-              </p>
-            </div>
-            <a
-              href="/resources"
-              onClick={(e) => handleLink(e, '/resources')}
-              className="inline-flex items-center gap-2 px-5 py-3 text-xs font-semibold bg-[#1B3B6F] text-[#FBF9F5] hover:bg-[#132A52] transition-colors shrink-0 self-start sm:self-center"
-            >
-              Open Resource Library
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </a>
-          </aside>
-        </div>
-
-        {/* Sticky Desktop Table of Contents & Controlled Rail */}
-        {showDesktopRail && (
-          <aside className="hidden lg:block lg:col-span-4 lg:sticky lg:top-24 space-y-6">
-            {toc.length >= 2 && (
-              <nav
-                aria-label="Article table of contents"
-                className="border border-[#E3DDD3] bg-[#FFFFFF] p-6 space-y-4"
-              >
-                <p className="text-[11px] font-semibold uppercase tracking-widest text-[#625D56]">
-                  Table of Contents
+          {/* Final Editorial CTA (Hidden while no published resources exist) */}
+          {hasPublishedResources && (
+            <aside className="mt-12 border border-[#E3DDD3] bg-[#F2EEE6]/70 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+              <div className="space-y-1.5 max-w-md">
+                <p className="text-[11px] font-semibold uppercase tracking-widest text-[#1B3B6F]">
+                  Continue Exploring
                 </p>
-                <ol className="space-y-2.5 text-xs border-t border-[#E3DDD3] pt-4">
-                  {toc.map((heading) => (
-                    <li key={heading.id} className={heading.level === 3 ? 'pl-3.5 text-[#625D56]' : ''}>
-                      <a
-                        href={`#${heading.id}`}
-                        className="hover:text-[#1B3B6F] transition-colors leading-snug block"
-                      >
-                        {heading.text}
-                      </a>
-                    </li>
-                  ))}
-                </ol>
-              </nav>
-            )}
-
-            <AdPlacementSlot
-              variant="desktop-rail"
-              siteSettings={payload.siteSettings}
-              articleShowAds={article.showAdPlacements}
-            />
-          </aside>
-        )}
+                <h2 className="font-serif text-2xl font-medium text-[#1A1917]">
+                  Explore Fonts, Mockups &amp; Studio Tools
+                </h2>
+                <p className="text-xs text-[#625D56] leading-relaxed">
+                  Guides and recommendations across our Creative Resource Library with clear licensing notes and practical usage scope.
+                </p>
+              </div>
+              <a
+                href="/resources/"
+                onClick={(e) => handleLink(e, '/resources/')}
+                className="inline-flex items-center gap-2 px-5 py-3 text-xs font-semibold bg-[#1B3B6F] text-[#FBF9F5] hover:bg-[#132A52] transition-colors shrink-0 self-start sm:self-center"
+              >
+                Open Resource Library
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </a>
+            </aside>
+          )}
+        </div>
       </div>
 
       {/* 16. Further Reading / Related Articles */}

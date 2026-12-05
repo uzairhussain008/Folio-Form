@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { ImageOff } from 'lucide-react';
+import { getLocalWebpPlateInfo, normalizePublicImageAlt } from '../lib/editorial.ts';
+import { toTrailingSlashUrlPath } from '../lib/router.ts';
 import {
   addUnsplashUtmParams,
   buildUnsplashImageUrl,
@@ -45,6 +47,7 @@ export function EditorialPlate({
   const [failed, setFailed] = useState(false);
 
   const isUnsplash = isUnsplashImageUrl(src);
+  const localWebp = !isUnsplash ? getLocalWebpPlateInfo(src) : undefined;
   const resolvedSrc = isUnsplash
     ? buildUnsplashImageUrl(src, {
         width: priority ? 1400 : 900,
@@ -58,24 +61,37 @@ export function EditorialPlate({
         aspectRatio,
         quality: 80,
       })
-    : undefined;
+    : localWebp?.srcSet;
+  const resolvedSizes = isUnsplash
+    ? '(max-width: 768px) 100vw, 1200px'
+    : localWebp
+      ? priority && aspectClass.includes('lg:h-full')
+        ? '(max-width: 1024px) 100vw, 50vw'
+        : '(max-width: 768px) 100vw, 600px'
+      : undefined;
 
-  const fallbackWidth = width && width > 0 ? width : aspectRatio === '2:3' ? 800 : 1200;
+  const fallbackWidth =
+    width && width > 0
+      ? width
+      : localWebp?.width || (aspectRatio === '2:3' ? 800 : 1200);
   const fallbackHeight =
     height && height > 0
       ? height
-      : aspectRatio === '2:3'
-        ? 1200
-        : aspectRatio === '16:9'
-          ? 675
-          : 900;
+      : localWebp?.height ||
+        (aspectRatio === '2:3' ? 1200 : aspectRatio === '16:9' ? 675 : 900);
+
+  const resolvedAlt = normalizePublicImageAlt(alt);
+  const resolvedHref =
+    href && href.startsWith('/') && !href.startsWith('//')
+      ? toTrailingSlashUrlPath(href)
+      : href;
 
   const handleImageClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (!href) return;
+    if (!resolvedHref) return;
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if (onNavigate) {
       e.preventDefault();
-      onNavigate(href);
+      onNavigate(resolvedHref);
     }
   };
 
@@ -87,12 +103,13 @@ export function EditorialPlate({
         <img
           src={resolvedSrc}
           srcSet={resolvedSrcSet}
-          sizes={resolvedSrcSet ? '(max-width: 768px) 100vw, 1200px' : undefined}
-          alt={alt}
+          sizes={resolvedSizes}
+          alt={resolvedAlt}
           width={fallbackWidth}
           height={fallbackHeight}
           referrerPolicy="no-referrer"
           loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : undefined}
           decoding="async"
           onError={() => setFailed(true)}
           className={imgClassName}
@@ -100,7 +117,7 @@ export function EditorialPlate({
       ) : (
         <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-[#F2EEE6] to-[#E8E2D6] text-[#625D56]">
           <ImageOff className="w-6 h-6 mb-2 opacity-60" aria-hidden="true" />
-          <span className="text-xs font-medium tracking-wide">{alt}</span>
+          <span className="text-xs font-medium tracking-wide">{resolvedAlt}</span>
         </div>
       )}
     </div>
@@ -108,8 +125,8 @@ export function EditorialPlate({
 
   return (
     <figure className={wrapperClassName ? `m-0 ${wrapperClassName}` : 'm-0'}>
-      {href ? (
-        <a href={href} onClick={handleImageClick} className="block">
+      {resolvedHref ? (
+        <a href={resolvedHref} onClick={handleImageClick} className="block">
           {imageFrame}
         </a>
       ) : (

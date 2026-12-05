@@ -3,6 +3,8 @@ import {
   findTaxonomyCategory,
   findTaxonomySubcategory,
 } from '../lib/categoriesTaxonomy.ts';
+import { buildPublicNavSummary } from '../lib/editorial.ts';
+import { toTrailingSlashUrlPath } from '../lib/router.ts';
 import { ArticleEntryCard } from '../components/ArticleEntryCard.tsx';
 import { EmptyEditorialState } from '../components/EmptyDatabaseNotice.tsx';
 import { PaginationBar } from '../components/PaginationBar.tsx';
@@ -42,13 +44,20 @@ export function CategoryPage({
     : undefined;
 
   if (!taxMain && !dbMain) {
-    return <NotFoundPage missingPath={`/${categorySlug}`} onNavigate={onNavigate} />;
+    return (
+      <NotFoundPage
+        missingPath={toTrailingSlashUrlPath(`/${categorySlug}`)}
+        payload={payload}
+        onNavigate={onNavigate}
+      />
+    );
   }
 
   if (subcategorySlug && !taxSub && !dbSub) {
     return (
       <NotFoundPage
-        missingPath={`/${categorySlug}/${subcategorySlug}`}
+        missingPath={toTrailingSlashUrlPath(`/${categorySlug}/${subcategorySlug}`)}
+        payload={payload}
         onNavigate={onNavigate}
       />
     );
@@ -58,12 +67,21 @@ export function CategoryPage({
   const mainDescription = dbMain?.description || taxMain?.description || '';
   const leadNote = taxMain?.leadNote || 'Editorial Department';
 
-  const subcategories =
+  const allSubcategories =
     payload.categories.filter((c) => c.parentSlug === categorySlug).length > 0
       ? payload.categories
           .filter((c) => c.parentSlug === categorySlug)
           .map((c) => ({ id: c.id, name: c.name, slug: c.slug, description: c.description }))
       : taxMain?.subcategories || [];
+
+  const navSummary = buildPublicNavSummary(payload);
+  const populatedCatSet = new Set(navSummary.populatedCategorySlugs);
+  const populatedSubSet = new Set(navSummary.populatedSubcategoryKeys);
+
+  const populatedSubcategories = allSubcategories.filter((sub) =>
+    populatedSubSet.has(`${categorySlug}/${sub.slug}`),
+  );
+  const parentHasContent = populatedCatSet.has(categorySlug);
 
   const activeSubTitle = dbSub?.name || taxSub?.sub.name;
   const activeSubDesc = dbSub?.description || taxSub?.sub.description;
@@ -92,7 +110,10 @@ export function CategoryPage({
     safePage * CATEGORY_ARTICLES_PER_PAGE,
   );
 
-  const basePath = subcategorySlug ? `/${categorySlug}/${subcategorySlug}` : `/${categorySlug}`;
+  const categoryHref = toTrailingSlashUrlPath(`/${categorySlug}`);
+  const basePath = subcategorySlug
+    ? toTrailingSlashUrlPath(`/${categorySlug}/${subcategorySlug}`)
+    : categoryHref;
 
   const handleLink = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -119,8 +140,8 @@ export function CategoryPage({
             <>
               <li>
                 <a
-                  href={`/${categorySlug}`}
-                  onClick={(e) => handleLink(e, `/${categorySlug}`)}
+                  href={categoryHref}
+                  onClick={(e) => handleLink(e, categoryHref)}
                   className="hover:text-[#1A1917]"
                 >
                   {mainTitle}
@@ -148,8 +169,8 @@ export function CategoryPage({
         </p>
       </header>
 
-      {/* Subcategory Index */}
-      {subcategories.length > 0 && (
+      {/* Subcategory Index (Only Populated Subcategories) */}
+      {(parentHasContent && populatedSubcategories.length > 0) && (
         <section
           aria-label="Subcategories"
           className="border-y border-[#E3DDD3] py-6 mb-12"
@@ -159,8 +180,8 @@ export function CategoryPage({
           </p>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
             <a
-              href={`/${categorySlug}`}
-              onClick={(e) => handleLink(e, `/${categorySlug}`)}
+              href={categoryHref}
+              onClick={(e) => handleLink(e, categoryHref)}
               className={`p-3.5 border text-sm transition-colors ${
                 !subcategorySlug
                   ? 'border-[#1B3B6F] bg-[#1B3B6F] text-[#FBF9F5] font-medium'
@@ -169,13 +190,14 @@ export function CategoryPage({
             >
               All {mainTitle}
             </a>
-            {subcategories.map((sub) => {
+            {populatedSubcategories.map((sub) => {
               const active = subcategorySlug === sub.slug;
+              const subHref = toTrailingSlashUrlPath(`/${categorySlug}/${sub.slug}`);
               return (
                 <a
                   key={sub.id}
-                  href={`/${categorySlug}/${sub.slug}`}
-                  onClick={(e) => handleLink(e, `/${categorySlug}/${sub.slug}`)}
+                  href={subHref}
+                  onClick={(e) => handleLink(e, subHref)}
                   className={`p-3.5 border text-sm transition-colors ${
                     active
                       ? 'border-[#1B3B6F] bg-[#1B3B6F] text-[#FBF9F5] font-medium'
@@ -197,28 +219,31 @@ export function CategoryPage({
             Curated Resources
           </h2>
           <div className="divide-y divide-[#E3DDD3] border-y border-[#E3DDD3] bg-[#FFFFFF]">
-            {matchingResources.map((res) => (
-              <div
-                key={res.id}
-                className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-              >
-                <div>
-                  <h3 className="font-serif text-xl font-medium text-[#1A1917]">
-                    <a
-                      href={`/resources/${res.slug}`}
-                      onClick={(e) => handleLink(e, `/resources/${res.slug}`)}
-                      className="hover:text-[#1B3B6F]"
-                    >
-                      {res.title}
-                    </a>
-                  </h3>
-                  <p className="text-sm text-[#625D56] mt-1">{res.summary}</p>
+            {matchingResources.map((res) => {
+              const resHref = toTrailingSlashUrlPath(`/resources/${res.slug}`);
+              return (
+                <div
+                  key={res.id}
+                  className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                >
+                  <div>
+                    <h3 className="font-serif text-xl font-medium text-[#1A1917]">
+                      <a
+                        href={resHref}
+                        onClick={(e) => handleLink(e, resHref)}
+                        className="hover:text-[#1B3B6F]"
+                      >
+                        {res.title}
+                      </a>
+                    </h3>
+                    <p className="text-sm text-[#625D56] mt-1">{res.summary}</p>
+                  </div>
+                  <span className="text-xs font-mono text-[#1B3B6F] shrink-0">
+                    {res.pricingTier === 'free' ? 'Free License' : 'Commercial'}
+                  </span>
                 </div>
-                <span className="text-xs font-mono text-[#1B3B6F] shrink-0">
-                  {res.pricingTier === 'free' ? 'Free License' : 'Commercial'}
-                </span>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </section>
       )}
@@ -254,8 +279,8 @@ export function CategoryPage({
             heading={`No published entries in ${activeSubTitle || mainTitle} yet`}
             description="Published articles and resources for this category will appear here automatically."
             databaseStatus={payload.databaseStatus}
-            actionLabel="Return to All Departments"
-            actionHref="/blog"
+            actionLabel="Browse Latest Articles"
+            actionHref="/blog/"
             onNavigate={onNavigate}
           />
         )}

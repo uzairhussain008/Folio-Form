@@ -2,6 +2,7 @@ import { ArrowUpRight } from 'lucide-react';
 import type { SiteConfig } from '../config/site.ts';
 import type { PublicSitePayload } from '../lib/contentTypes.ts';
 import { SECTION_4_TAXONOMY } from '../lib/categoriesTaxonomy.ts';
+import { buildPublicNavSummary } from '../lib/editorial.ts';
 import { EditorialPlate } from '../components/EditorialPlate.tsx';
 import { ArticleEntryCard } from '../components/ArticleEntryCard.tsx';
 
@@ -11,9 +12,46 @@ interface HomePageProps {
   onNavigate: (path: string) => void;
 }
 
+const TUTORIAL_GUIDES_LIST = [
+  {
+    title: 'Graphic design tutorials',
+    desc: 'Typographic hierarchy, grid proportions, and print pre-press.',
+    subKey: 'tutorials-guides/graphic-design-tutorials',
+    href: '/tutorials-guides/graphic-design-tutorials/',
+  },
+  {
+    title: 'Branding guides',
+    desc: 'Discovery frameworks, positioning, and client delivery.',
+    subKey: 'tutorials-guides/branding-guides',
+    href: '/tutorials-guides/branding-guides/',
+  },
+  {
+    title: 'Freelancing and creative workflow guides',
+    desc: 'Sustainable studio scoping, retainers, and client rituals.',
+    subKey: 'tutorials-guides/freelancing-workflow-guides',
+    href: '/tutorials-guides/freelancing-workflow-guides/',
+  },
+  {
+    title: 'Creative business guides',
+    desc: 'Pricing licensing rights and building independent studio margin.',
+    subKey: 'tutorials-guides/creative-business-guides',
+    href: '/tutorials-guides/creative-business-guides/',
+  },
+];
+
 export function HomePage({ site, payload, onNavigate }: HomePageProps) {
   const publishedArticles = payload.articles.filter((a) => a.status === 'published');
   const publishedResources = payload.resources.filter((r) => r.status === 'published');
+  const navSummary = buildPublicNavSummary(payload);
+  const populatedCatSet = new Set(navSummary.populatedCategorySlugs);
+  const populatedSubSet = new Set(navSummary.populatedSubcategoryKeys);
+
+  const populatedDepartments = SECTION_4_TAXONOMY.filter((cat) =>
+    populatedCatSet.has(cat.slug),
+  );
+  const visibleTutorialGuides = TUTORIAL_GUIDES_LIST.filter((item) =>
+    populatedSubSet.has(item.subKey),
+  );
 
   const featuredArticle =
     publishedArticles.find((a) => a.isFeatured) || publishedArticles[0] || null;
@@ -34,6 +72,17 @@ export function HomePage({ site, payload, onNavigate }: HomePageProps) {
     .filter((a) => a.categorySlug === 'design-tools' || a.categorySlug === 'creator-tools')
     .slice(0, 3);
   const editorPicks = publishedArticles.filter((a) => a.isEditorPick).slice(0, 4);
+
+  const showFreeResourcesHeroLink = populatedCatSet.has('free-resources');
+  const showDesignToolsLink = populatedCatSet.has('design-tools');
+  const showCreatorToolsLink = populatedCatSet.has('creator-tools');
+
+  const categoryGridCols =
+    populatedDepartments.length <= 1
+      ? 'grid-cols-1'
+      : populatedDepartments.length === 2 || populatedDepartments.length === 4
+        ? 'grid-cols-1 md:grid-cols-2'
+        : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3';
 
   const handleLink = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -63,20 +112,22 @@ export function HomePage({ site, payload, onNavigate }: HomePageProps) {
 
             <div className="flex flex-wrap items-center gap-5 pt-4 border-t border-[#E3DDD3]">
               <a
-                href="/blog"
-                onClick={(e) => handleLink(e, '/blog')}
+                href="/blog/"
+                onClick={(e) => handleLink(e, '/blog/')}
                 className="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold bg-[#1B3B6F] text-[#FBF9F5] hover:bg-[#132A52] transition-colors duration-150 whitespace-nowrap shrink-0"
               >
                 Read Latest Journal
               </a>
-              <a
-                href="/free-resources"
-                onClick={(e) => handleLink(e, '/free-resources')}
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1A1917] hover:text-[#1B3B6F] underline underline-offset-4 decoration-[#E3DDD3] whitespace-nowrap shrink-0"
-              >
-                Explore Free Resources
-                <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-              </a>
+              {showFreeResourcesHeroLink && (
+                <a
+                  href="/free-resources/"
+                  onClick={(e) => handleLink(e, '/free-resources/')}
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1A1917] hover:text-[#1B3B6F] underline underline-offset-4 decoration-[#E3DDD3] whitespace-nowrap shrink-0"
+                >
+                  Explore Free Resources
+                  <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                </a>
+              )}
             </div>
           </div>
 
@@ -106,8 +157,8 @@ export function HomePage({ site, payload, onNavigate }: HomePageProps) {
                 </h2>
               </div>
               <a
-                href="/blog"
-                onClick={(e) => handleLink(e, '/blog')}
+                href="/blog/"
+                onClick={(e) => handleLink(e, '/blog/')}
                 className="text-xs font-semibold text-[#1B3B6F] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
               >
                 All Dispatches →
@@ -137,8 +188,8 @@ export function HomePage({ site, payload, onNavigate }: HomePageProps) {
                 </h2>
               </div>
               <a
-                href="/blog"
-                onClick={(e) => handleLink(e, '/blog')}
+                href="/blog/"
+                onClick={(e) => handleLink(e, '/blog/')}
                 className="text-xs font-semibold text-[#1B3B6F] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
               >
                 View Archive →
@@ -158,72 +209,85 @@ export function HomePage({ site, payload, onNavigate }: HomePageProps) {
         </section>
       )}
 
-      {/* 4. Browse by Category (6 Departments + 40 Subcategories) */}
-      <section className="border-t border-[#E3DDD3] py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl mb-10">
-            <p className="text-xs font-medium uppercase tracking-widest text-[#625D56]">
-              Index of Departments
-            </p>
-            <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[#1A1917] mt-1 mb-3">
-              Browse by Category
-            </h2>
-            <p className="text-sm text-[#625D56] leading-relaxed">
-              Six editorial departments spanning visual inspiration, open and commercial resources, software guides, studio hardware recommendations, and foundational craft tutorials.
-            </p>
-          </div>
+      {/* 4. Browse by Category (Populated Departments Only) */}
+      {populatedDepartments.length > 0 && (
+        <section className="border-t border-[#E3DDD3] py-16">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="max-w-2xl mb-10">
+              <p className="text-xs font-medium uppercase tracking-widest text-[#625D56]">
+                Index of Departments
+              </p>
+              <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[#1A1917] mt-1 mb-3">
+                Browse by Category
+              </h2>
+              <p className="text-sm text-[#625D56] leading-relaxed">
+                Editorial departments spanning visual inspiration, open resources, software guides, and foundational craft tutorials.
+              </p>
+            </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-[#E3DDD3] border border-[#E3DDD3]">
-            {SECTION_4_TAXONOMY.map((cat) => (
-              <div key={cat.id} className="bg-[#FBF9F5] p-7 flex flex-col justify-between">
-                <div>
-                  <p className="text-[11px] font-medium uppercase tracking-widest text-[#625D56] mb-2">
-                    {cat.leadNote}
-                  </p>
-                  <h3 className="font-serif text-2xl font-medium text-[#1A1917] mb-2">
-                    <a
-                      href={`/${cat.slug}`}
-                      onClick={(e) => handleLink(e, `/${cat.slug}`)}
-                      className="hover:text-[#1B3B6F] transition-colors"
-                    >
-                      {cat.name}
-                    </a>
-                  </h3>
-                  <p className="text-sm text-[#625D56] leading-relaxed mb-5">
-                    {cat.description}
-                  </p>
-                </div>
-
-                <div className="pt-4 border-t border-[#E3DDD3]">
-                  <p className="text-xs text-[#625D56] leading-relaxed">
-                    {cat.subcategories.slice(0, 4).map((sub, idx) => (
-                      <span key={sub.id}>
-                        {idx > 0 && <span aria-hidden="true"> · </span>}
+            <div
+              className={`grid ${categoryGridCols} gap-px bg-[#E3DDD3] border border-[#E3DDD3]`}
+            >
+              {populatedDepartments.map((cat) => {
+                const populatedSubs = cat.subcategories.filter((sub) =>
+                  populatedSubSet.has(`${cat.slug}/${sub.slug}`),
+                );
+                return (
+                  <div key={cat.id} className="bg-[#FBF9F5] p-7 flex flex-col justify-between">
+                    <div>
+                      <p className="text-[11px] font-medium uppercase tracking-widest text-[#625D56] mb-2">
+                        {cat.leadNote}
+                      </p>
+                      <h3 className="font-serif text-2xl font-medium text-[#1A1917] mb-2">
                         <a
-                          href={`/${cat.slug}/${sub.slug}`}
-                          onClick={(e) => handleLink(e, `/${cat.slug}/${sub.slug}`)}
+                          href={`/${cat.slug}/`}
+                          onClick={(e) => handleLink(e, `/${cat.slug}/`)}
                           className="hover:text-[#1B3B6F] transition-colors"
                         >
-                          {sub.name}
+                          {cat.name}
                         </a>
-                      </span>
-                    ))}
-                  </p>
-                  <div className="mt-4">
-                    <a
-                      href={`/${cat.slug}`}
-                      onClick={(e) => handleLink(e, `/${cat.slug}`)}
-                      className="text-xs font-semibold text-[#1B3B6F] hover:underline underline-offset-4"
-                    >
-                      Explore {cat.subcategories.length} Subcategories →
-                    </a>
+                      </h3>
+                      <p className="text-sm text-[#625D56] leading-relaxed mb-5">
+                        {cat.description}
+                      </p>
+                    </div>
+
+                    <div className="pt-4 border-t border-[#E3DDD3]">
+                      {populatedSubs.length > 0 && (
+                        <p className="text-xs text-[#625D56] leading-relaxed">
+                          {populatedSubs.slice(0, 4).map((sub, idx) => (
+                            <span key={sub.id}>
+                              {idx > 0 && <span aria-hidden="true"> · </span>}
+                              <a
+                                href={`/${cat.slug}/${sub.slug}/`}
+                                onClick={(e) => handleLink(e, `/${cat.slug}/${sub.slug}/`)}
+                                className="hover:text-[#1B3B6F] transition-colors"
+                              >
+                                {sub.name}
+                              </a>
+                            </span>
+                          ))}
+                        </p>
+                      )}
+                      <div className={populatedSubs.length > 0 ? 'mt-4' : ''}>
+                        <a
+                          href={`/${cat.slug}/`}
+                          onClick={(e) => handleLink(e, `/${cat.slug}/`)}
+                          className="text-xs font-semibold text-[#1B3B6F] hover:underline underline-offset-4"
+                        >
+                          {populatedSubs.length > 0
+                            ? `Explore ${populatedSubs.length} ${populatedSubs.length === 1 ? 'Subcategory' : 'Subcategories'} →`
+                            : `Explore ${cat.name} →`}
+                        </a>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
-            ))}
+                );
+              })}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* 5. Design Inspiration Highlights (Asymmetric Split with Studio Plate) */}
       {inspirationArticles.length > 0 && (
@@ -250,8 +314,8 @@ export function HomePage({ site, payload, onNavigate }: HomePageProps) {
                     </h2>
                   </div>
                   <a
-                    href="/inspiration"
-                    onClick={(e) => handleLink(e, '/inspiration')}
+                    href="/inspiration/"
+                    onClick={(e) => handleLink(e, '/inspiration/')}
                     className="text-xs font-semibold text-[#1B3B6F] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
                   >
                     Open Inspiration →
@@ -295,13 +359,15 @@ export function HomePage({ site, payload, onNavigate }: HomePageProps) {
                       Free Resource Highlights
                     </h2>
                   </div>
-                  <a
-                    href="/free-resources"
-                    onClick={(e) => handleLink(e, '/free-resources')}
-                    className="text-xs font-semibold text-[#1B3B6F] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
-                  >
-                    All Freebies →
-                  </a>
+                  {populatedCatSet.has('free-resources') && (
+                    <a
+                      href="/free-resources/"
+                      onClick={(e) => handleLink(e, '/free-resources/')}
+                      className="text-xs font-semibold text-[#1B3B6F] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
+                    >
+                      All Freebies →
+                    </a>
+                  )}
                 </div>
 
                 <div className="divide-y divide-[#E3DDD3] border-b border-[#E3DDD3]">
@@ -310,8 +376,8 @@ export function HomePage({ site, payload, onNavigate }: HomePageProps) {
                       <div>
                         <h3 className="font-serif text-lg font-medium text-[#1A1917]">
                           <a
-                            href={`/resources/${res.slug}`}
-                            onClick={(e) => handleLink(e, `/resources/${res.slug}`)}
+                            href={`/resources/${res.slug}/`}
+                            onClick={(e) => handleLink(e, `/resources/${res.slug}/`)}
                             className="hover:text-[#1B3B6F]"
                           >
                             {res.title}
@@ -340,13 +406,15 @@ export function HomePage({ site, payload, onNavigate }: HomePageProps) {
                       Premium Resource Picks
                     </h2>
                   </div>
-                  <a
-                    href="/premium-resources"
-                    onClick={(e) => handleLink(e, '/premium-resources')}
-                    className="text-xs font-semibold text-[#1B3B6F] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
-                  >
-                    All Premium →
-                  </a>
+                  {populatedCatSet.has('premium-resources') && (
+                    <a
+                      href="/premium-resources/"
+                      onClick={(e) => handleLink(e, '/premium-resources/')}
+                      className="text-xs font-semibold text-[#1B3B6F] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
+                    >
+                      All Premium →
+                    </a>
+                  )}
                 </div>
 
                 <div className="divide-y divide-[#E3DDD3] border-b border-[#E3DDD3]">
@@ -355,8 +423,8 @@ export function HomePage({ site, payload, onNavigate }: HomePageProps) {
                       <div>
                         <h3 className="font-serif text-lg font-medium text-[#1A1917]">
                           <a
-                            href={`/resources/${res.slug}`}
-                            onClick={(e) => handleLink(e, `/resources/${res.slug}`)}
+                            href={`/resources/${res.slug}/`}
+                            onClick={(e) => handleLink(e, `/resources/${res.slug}/`)}
                             className="hover:text-[#1B3B6F]"
                           >
                             {res.title}
@@ -391,22 +459,28 @@ export function HomePage({ site, payload, onNavigate }: HomePageProps) {
                       Design &amp; Creator Tool Recommendations
                     </h2>
                   </div>
-                  <div className="flex items-center gap-4 text-xs font-semibold">
-                    <a
-                      href="/design-tools"
-                      onClick={(e) => handleLink(e, '/design-tools')}
-                      className="text-[#1B3B6F] hover:underline underline-offset-4"
-                    >
-                      Design Tools →
-                    </a>
-                    <a
-                      href="/creator-tools"
-                      onClick={(e) => handleLink(e, '/creator-tools')}
-                      className="text-[#1B3B6F] hover:underline underline-offset-4"
-                    >
-                      Creator Tools →
-                    </a>
-                  </div>
+                  {(showDesignToolsLink || showCreatorToolsLink) && (
+                    <div className="flex items-center gap-4 text-xs font-semibold">
+                      {showDesignToolsLink && (
+                        <a
+                          href="/design-tools/"
+                          onClick={(e) => handleLink(e, '/design-tools/')}
+                          className="text-[#1B3B6F] hover:underline underline-offset-4"
+                        >
+                          Design Tools →
+                        </a>
+                      )}
+                      {showCreatorToolsLink && (
+                        <a
+                          href="/creator-tools/"
+                          onClick={(e) => handleLink(e, '/creator-tools/')}
+                          className="text-[#1B3B6F] hover:underline underline-offset-4"
+                        >
+                          Creator Tools →
+                        </a>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 <div>
@@ -436,83 +510,66 @@ export function HomePage({ site, payload, onNavigate }: HomePageProps) {
       )}
 
       {/* 9. Editor-Selected Articles & 10. Related Discovery */}
-      <section className="border-t border-[#E3DDD3] py-16">
-        <div
-          className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 gap-12 ${
-            editorPicks.length > 0 ? 'lg:grid-cols-12' : ''
-          }`}
-        >
-          {editorPicks.length > 0 && (
-            <div className="lg:col-span-7">
-              <p className="text-xs font-medium uppercase tracking-widest text-[#625D56]">
-                Curated Reading List
-              </p>
-              <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[#1A1917] mt-1 mb-6">
-                Editor-Selected Articles
-              </h2>
-              <div className="border-t border-[#E3DDD3]">
-                {editorPicks.map((article, idx) => (
-                  <ArticleEntryCard
-                    key={article.id}
-                    article={article}
-                    variant="compact"
-                    indexNumber={idx + 1}
-                    onNavigate={onNavigate}
-                  />
-                ))}
+      {(editorPicks.length > 0 || visibleTutorialGuides.length > 0) && (
+        <section className="border-t border-[#E3DDD3] py-16">
+          <div
+            className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 gap-12 ${
+              editorPicks.length > 0 && visibleTutorialGuides.length > 0 ? 'lg:grid-cols-12' : ''
+            }`}
+          >
+            {editorPicks.length > 0 && (
+              <div className={visibleTutorialGuides.length > 0 ? 'lg:col-span-7' : ''}>
+                <p className="text-xs font-medium uppercase tracking-widest text-[#625D56]">
+                  Curated Reading List
+                </p>
+                <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[#1A1917] mt-1 mb-6">
+                  Editor-Selected Articles
+                </h2>
+                <div className="border-t border-[#E3DDD3]">
+                  {editorPicks.map((article, idx) => (
+                    <ArticleEntryCard
+                      key={article.id}
+                      article={article}
+                      variant="compact"
+                      indexNumber={idx + 1}
+                      onNavigate={onNavigate}
+                    />
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
+            )}
 
-          <div className={editorPicks.length > 0 ? 'lg:col-span-5' : 'max-w-3xl'}>
-            <p className="text-xs font-medium uppercase tracking-widest text-[#625D56]">
-              Related Discovery
-            </p>
-            <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[#1A1917] mt-1 mb-6">
-              Tutorials &amp; Craft Guides
-            </h2>
-            <div className="border border-[#E3DDD3] bg-[#FFFFFF] divide-y divide-[#E3DDD3]">
-              {[
-                {
-                  title: 'Graphic design tutorials',
-                  desc: 'Typographic hierarchy, grid proportions, and print pre-press.',
-                  href: '/tutorials-guides/graphic-design-tutorials',
-                },
-                {
-                  title: 'Branding guides',
-                  desc: 'Discovery frameworks, positioning, and client delivery.',
-                  href: '/tutorials-guides/branding-guides',
-                },
-                {
-                  title: 'Freelancing and creative workflow guides',
-                  desc: 'Sustainable studio scoping, retainers, and client rituals.',
-                  href: '/tutorials-guides/freelancing-workflow-guides',
-                },
-                {
-                  title: 'Creative business guides',
-                  desc: 'Pricing licensing rights and building independent studio margin.',
-                  href: '/tutorials-guides/creative-business-guides',
-                },
-              ].map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  onClick={(e) => handleLink(e, item.href)}
-                  className="block p-5 hover:bg-[#F2EEE6]/50 transition-colors"
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <h3 className="font-serif text-lg font-medium text-[#1A1917]">
-                      {item.title}
-                    </h3>
-                    <ArrowUpRight className="w-4 h-4 text-[#1B3B6F] shrink-0" aria-hidden="true" />
-                  </div>
-                  <p className="text-xs text-[#625D56] mt-1">{item.desc}</p>
-                </a>
-              ))}
-            </div>
+            {visibleTutorialGuides.length > 0 && (
+              <div className={editorPicks.length > 0 ? 'lg:col-span-5' : 'max-w-3xl'}>
+                <p className="text-xs font-medium uppercase tracking-widest text-[#625D56]">
+                  Related Discovery
+                </p>
+                <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[#1A1917] mt-1 mb-6">
+                  Tutorials &amp; Craft Guides
+                </h2>
+                <div className="border border-[#E3DDD3] bg-[#FFFFFF] divide-y divide-[#E3DDD3]">
+                  {visibleTutorialGuides.map((item) => (
+                    <a
+                      key={item.href}
+                      href={item.href}
+                      onClick={(e) => handleLink(e, item.href)}
+                      className="block p-5 hover:bg-[#F2EEE6]/50 transition-colors"
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        <h3 className="font-serif text-lg font-medium text-[#1A1917]">
+                          {item.title}
+                        </h3>
+                        <ArrowUpRight className="w-4 h-4 text-[#1B3B6F] shrink-0" aria-hidden="true" />
+                      </div>
+                      <p className="text-xs text-[#625D56] mt-1">{item.desc}</p>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* 11. Subtle Final Editorial CTA */}
       <section className="border-t border-[#E3DDD3] pt-16 pb-4">
@@ -528,15 +585,15 @@ export function HomePage({ site, payload, onNavigate }: HomePageProps) {
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
             <a
-              href="/about"
-              onClick={(e) => handleLink(e, '/about')}
+              href="/about/"
+              onClick={(e) => handleLink(e, '/about/')}
               className="px-6 py-3 text-sm font-semibold bg-[#1A1917] text-[#FBF9F5] hover:bg-[#1B3B6F] transition-colors"
             >
               Read Our Editorial Charter
             </a>
             <a
-              href="/affiliate-disclosure"
-              onClick={(e) => handleLink(e, '/affiliate-disclosure')}
+              href="/affiliate-disclosure/"
+              onClick={(e) => handleLink(e, '/affiliate-disclosure/')}
               className="px-6 py-3 text-sm font-medium border border-[#E3DDD3] bg-[#FFFFFF] text-[#1A1917] hover:border-[#1A1917] transition-colors"
             >
               Affiliate Disclosure
