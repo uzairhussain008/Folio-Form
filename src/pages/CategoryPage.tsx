@@ -1,5 +1,6 @@
 import type { PublicSitePayload } from '../lib/contentTypes.ts';
 import {
+  SECTION_4_TAXONOMY,
   findTaxonomyCategory,
   findTaxonomySubcategory,
 } from '../lib/categoriesTaxonomy.ts';
@@ -63,9 +64,24 @@ export function CategoryPage({
     );
   }
 
+  const navSummary = buildPublicNavSummary(payload);
+  const populatedCatSet = new Set(navSummary.populatedCategorySlugs);
+  const populatedSubSet = new Set(navSummary.populatedSubcategoryKeys);
+
+  const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+  const populatedDepartments = SECTION_4_TAXONOMY.filter((cat) =>
+    populatedCatSet.has(cat.slug),
+  );
+  const populatedDeptIndex = populatedDepartments.findIndex((cat) => cat.slug === categorySlug);
+  const subtitle = (taxMain?.leadNote || '').replace(/^Department\s+[IVX]+\s*·\s*/i, '');
   const mainTitle = dbMain?.name || taxMain?.name || categorySlug;
   const mainDescription = dbMain?.description || taxMain?.description || '';
-  const leadNote = taxMain?.leadNote || 'Editorial Department';
+  const leadNote =
+    populatedDeptIndex >= 0
+      ? `Department ${ROMAN_NUMERALS[populatedDeptIndex] || populatedDeptIndex + 1}${subtitle ? ` · ${subtitle}` : ''}`
+      : subtitle
+        ? `Editorial Department · ${subtitle}`
+        : 'Editorial Department';
 
   const allSubcategories =
     payload.categories.filter((c) => c.parentSlug === categorySlug).length > 0
@@ -73,10 +89,6 @@ export function CategoryPage({
           .filter((c) => c.parentSlug === categorySlug)
           .map((c) => ({ id: c.id, name: c.name, slug: c.slug, description: c.description }))
       : taxMain?.subcategories || [];
-
-  const navSummary = buildPublicNavSummary(payload);
-  const populatedCatSet = new Set(navSummary.populatedCategorySlugs);
-  const populatedSubSet = new Set(navSummary.populatedSubcategoryKeys);
 
   const populatedSubcategories = allSubcategories.filter((sub) =>
     populatedSubSet.has(`${categorySlug}/${sub.slug}`),

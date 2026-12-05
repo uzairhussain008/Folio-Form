@@ -44,18 +44,18 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   plates: {
     heroStudio: {
       url: '/src/assets/images/editorial_studio_hero_1794931012686.webp',
-      alt: 'Graphic designer studio desk with cotton paper typography specimen sheets, brass ruler, and linen-bound monograph in morning window light',
-      caption: 'Plate 01 — Typography specimens & archival layout study in natural morning light.',
+      alt: 'AI-generated illustration of typography specimen sheets, a brass ruler, pen, mug, and bound book on a desk',
+      caption: 'Plate 01 — AI-generated illustration of typography specimen sheets and layout tools.',
     },
     printSpecimens: {
       url: '/src/assets/images/editorial_print_specimens_1794931012737.webp',
-      alt: 'Overhead flat-lay of Risograph print samples, Japanese paper swatches, geometric grid sketches, and ceramic ink dish on limestone',
-      caption: 'Plate 02 — Risograph print proofs, paper weights, and Swiss grid proportions.',
+      alt: 'AI-generated illustration of paper swatches, grid sketches in an open notebook, patterned prints, and an ink dish with brush',
+      caption: 'Plate 02 — AI-generated illustration of paper swatches, grid sketches, and print studies.',
     },
     creatorDesk: {
       url: '/src/assets/images/editorial_creator_desk_1794931013324.webp',
-      alt: 'Minimalist digital artist desk featuring a matte pen display tablet on an aluminum stand beside an oak window workspace',
-      caption: 'Plate 03 — Modern studio hardware calibrated for illustration and brand systems.',
+      alt: 'AI-generated illustration of a drawing display on a wooden desk with a keyboard, mouse, notebook, and shelving',
+      caption: 'Plate 03 — AI-generated illustration of a digital illustration desk and display workspace.',
     },
     aboutAtelier: {
       url: '/src/assets/images/editorial_about_atelier_1794931014687.webp',

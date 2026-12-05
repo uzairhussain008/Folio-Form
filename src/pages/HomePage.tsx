@@ -12,28 +12,30 @@ interface HomePageProps {
   onNavigate: (path: string) => void;
 }
 
+const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+
 const TUTORIAL_GUIDES_LIST = [
   {
     title: 'Graphic design tutorials',
-    desc: 'Typographic hierarchy, grid proportions, and print pre-press.',
+    desc: 'Practical guides to pairing fonts, visual contrast, and readable typographic hierarchy.',
     subKey: 'tutorials-guides/graphic-design-tutorials',
     href: '/tutorials-guides/graphic-design-tutorials/',
   },
   {
     title: 'Branding guides',
-    desc: 'Discovery frameworks, positioning, and client delivery.',
+    desc: 'Editorial directory for branding guides.',
     subKey: 'tutorials-guides/branding-guides',
     href: '/tutorials-guides/branding-guides/',
   },
   {
     title: 'Freelancing and creative workflow guides',
-    desc: 'Sustainable studio scoping, retainers, and client rituals.',
+    desc: 'Editorial directory for freelancing and workflow guides.',
     subKey: 'tutorials-guides/freelancing-workflow-guides',
     href: '/tutorials-guides/freelancing-workflow-guides/',
   },
   {
     title: 'Creative business guides',
-    desc: 'Pricing licensing rights and building independent studio margin.',
+    desc: 'Practical guides for presenting work, writing case studies, and building a designer portfolio.',
     subKey: 'tutorials-guides/creative-business-guides',
     href: '/tutorials-guides/creative-business-guides/',
   },
@@ -59,9 +61,19 @@ export function HomePage({ site, payload, onNavigate }: HomePageProps) {
     publishedArticles.length < 4
       ? publishedArticles.slice(0, 6)
       : publishedArticles.filter((a) => a.id !== featuredArticle?.id).slice(0, 6);
+  const shownInTopIds = new Set<string>([
+    ...(featuredArticle ? [featuredArticle.id] : []),
+    ...latestArticles.map((a) => a.id),
+  ]);
   const inspirationArticles = publishedArticles
-    .filter((a) => a.categorySlug === 'inspiration')
+    .filter((a) => !shownInTopIds.has(a.id) && a.categorySlug === 'inspiration')
     .slice(0, 3);
+  const showInspirationHighlights = inspirationArticles.length >= 2;
+  const inspirationOrdinalIdx = populatedDepartments.findIndex((c) => c.slug === 'inspiration');
+  const inspirationLabel =
+    inspirationOrdinalIdx >= 0 && ROMAN_NUMERALS[inspirationOrdinalIdx]
+      ? `Department ${ROMAN_NUMERALS[inspirationOrdinalIdx]}`
+      : 'Editorial Department';
   const freeResources = publishedResources
     .filter((r) => r.pricingTier === 'free')
     .slice(0, 4);
@@ -69,8 +81,13 @@ export function HomePage({ site, payload, onNavigate }: HomePageProps) {
     .filter((r) => r.pricingTier === 'premium')
     .slice(0, 3);
   const toolArticles = publishedArticles
-    .filter((a) => a.categorySlug === 'design-tools' || a.categorySlug === 'creator-tools')
+    .filter(
+      (a) =>
+        !shownInTopIds.has(a.id) &&
+        (a.categorySlug === 'design-tools' || a.categorySlug === 'creator-tools'),
+    )
     .slice(0, 3);
+  const showToolRecommendations = toolArticles.length >= 2;
   const editorPicks = publishedArticles.filter((a) => a.isEditorPick).slice(0, 4);
 
   const showFreeResourcesHeroLink = populatedCatSet.has('free-resources');
@@ -221,22 +238,24 @@ export function HomePage({ site, payload, onNavigate }: HomePageProps) {
                 Browse by Category
               </h2>
               <p className="text-sm text-[#625D56] leading-relaxed">
-                Editorial departments spanning visual inspiration, open resources, software guides, and foundational craft tutorials.
+                Editorial departments covering visual inspiration, free font guides, design software, and practical craft tutorials.
               </p>
             </div>
 
             <div
               className={`grid ${categoryGridCols} gap-px bg-[#E3DDD3] border border-[#E3DDD3]`}
             >
-              {populatedDepartments.map((cat) => {
+              {populatedDepartments.map((cat, deptIdx) => {
                 const populatedSubs = cat.subcategories.filter((sub) =>
                   populatedSubSet.has(`${cat.slug}/${sub.slug}`),
                 );
+                const subtitle = cat.leadNote.replace(/^Department\s+[IVX]+\s*·\s*/i, '');
+                const roman = ROMAN_NUMERALS[deptIdx] || String(deptIdx + 1);
                 return (
                   <div key={cat.id} className="bg-[#FBF9F5] p-7 flex flex-col justify-between">
                     <div>
                       <p className="text-[11px] font-medium uppercase tracking-widest text-[#625D56] mb-2">
-                        {cat.leadNote}
+                        Department {roman} · {subtitle}
                       </p>
                       <h3 className="font-serif text-2xl font-medium text-[#1A1917] mb-2">
                         <a
@@ -290,7 +309,7 @@ export function HomePage({ site, payload, onNavigate }: HomePageProps) {
       )}
 
       {/* 5. Design Inspiration Highlights (Asymmetric Split with Studio Plate) */}
-      {inspirationArticles.length > 0 && (
+      {showInspirationHighlights && (
         <section className="border-t border-[#E3DDD3] py-16 bg-[#FFFFFF]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
@@ -307,7 +326,7 @@ export function HomePage({ site, payload, onNavigate }: HomePageProps) {
                 <div className="flex items-baseline justify-between gap-4 mb-6 pb-4 border-b border-[#E3DDD3]">
                   <div>
                     <p className="text-xs font-medium uppercase tracking-widest text-[#625D56]">
-                      Department I
+                      {inspirationLabel}
                     </p>
                     <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[#1A1917] mt-1">
                       Design Inspiration Highlights
@@ -445,7 +464,7 @@ export function HomePage({ site, payload, onNavigate }: HomePageProps) {
       )}
 
       {/* 8. Design & Creator Tool Recommendations */}
-      {toolArticles.length > 0 && (
+      {showToolRecommendations && (
         <section className="border-t border-[#E3DDD3] py-16 bg-[#F2EEE6]/40">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
@@ -581,7 +600,7 @@ export function HomePage({ site, payload, onNavigate }: HomePageProps) {
             Built for designers who value substance over hype.
           </h2>
           <p className="text-base text-[#625D56] leading-relaxed max-w-2xl mx-auto mb-8">
-            Every typeface, mockup, software suite, and studio tool featured in {site.brandName} is selected for practical studio longevity—with clear licensing notes and transparent affiliate disclosure.
+            Every typeface, software tool and resource we feature is chosen for practical use, with licensing notes where relevant and transparent affiliate disclosure.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
             <a

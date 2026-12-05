@@ -1697,11 +1697,151 @@ test('Public SEO & UI audit fixes: home title, hero preload, generic alt normali
   assert.ok(!articleHtml.includes('Open Resource Library'));
 });
 
+test('Public copy & deduplication fixes: AI-generated Plate labels, HomePage highlight thresholds, consecutive Roman numerals, truthful descriptions, and Editorial Independence text', async () => {
+  const { normalizeCategoryDescription } = await import('./categoriesTaxonomy.ts');
+  const React = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { HomePage } = await import('../pages/HomePage.tsx');
+  const { CategoryPage } = await import('../pages/CategoryPage.tsx');
 
+  // 1. Plate 01, 02, 03 accurately labeled as AI-generated illustrations with no real-studio/light/calibration claims
+  for (const plate of [
+    DEFAULT_SITE_CONFIG.plates.heroStudio,
+    DEFAULT_SITE_CONFIG.plates.printSpecimens,
+    DEFAULT_SITE_CONFIG.plates.creatorDesk,
+  ]) {
+    assert.ok(plate.alt.includes('AI-generated illustration'));
+    assert.ok(plate.caption.includes('AI-generated illustration'));
+    assert.ok(!/natural morning light|calibrated/i.test(plate.alt));
+    assert.ok(!/natural morning light|calibrated/i.test(plate.caption));
+  }
 
+  // 2. Normalized category descriptions replace unpublished-content promises cleanly
+  assert.ok(!/pen displays, cameras, audio/i.test(normalizeCategoryDescription(
+    'Guides and workspace recommendations covering pen displays, cameras, audio, and studio ergonomics.',
+  )));
+  assert.ok(!/print pre-press/i.test(normalizeCategoryDescription(
+    'Grids, kerning, print pre-press, and editorial hierarchy.',
+  )));
+  assert.ok(!/pricing retainers/i.test(normalizeCategoryDescription(
+    'Pricing retainers, licensing art, and studio operations.',
+  )));
 
+  const makeArticle = (
+    id: string,
+    title: string,
+    categorySlug: 'inspiration' | 'free-resources' | 'design-tools' | 'tutorials-guides',
+    subcategorySlug: string,
+    publishedAt: string,
+  ) => ({
+    id,
+    title,
+    slug: id,
+    subtitle: '',
+    excerpt: `${title} summary`,
+    bodyHtml: '<h2>Overview</h2><p>Practical craft guide.</p>',
+    coverImageUrl: 'https://images.unsplash.com/photo-1?w=1200',
+    coverImageAlt: 'Design workspace desk',
+    categorySlug,
+    subcategorySlug,
+    tags: ['design'],
+    authorId: 'u1',
+    authorName: 'Editorial Desk',
+    status: 'published' as const,
+    isFeatured: false,
+    isEditorPick: false,
+    readingTimeMinutes: 4,
+    seoTitle: '',
+    seoDescription: '',
+    publishedAt,
+    createdAt: publishedAt,
+    updatedAt: publishedAt,
+  });
 
+  // 3. With 5 articles across 4 populated departments, all 5 are in Featured + Latest -> Highlights sections stay hidden, numerals are I..IV
+  const fiveArticlesPayload = {
+    configured: true,
+    databaseStatus: 'connected' as const,
+    siteSettings: null,
+    categories: flattenTaxonomyToCategoryRecords(),
+    articles: [
+      makeArticle('a1', 'Best Free Design Software', 'design-tools', 'graphic-design-software', '2026-12-05T00:00:00Z'),
+      makeArticle('a2', '20 Hand-Drawn Logo Ideas', 'inspiration', 'logo-design-ideas', '2026-12-04T00:00:00Z'),
+      makeArticle('a3', 'Designer Portfolio Guide', 'tutorials-guides', 'creative-business-guides', '2026-12-03T00:00:00Z'),
+      makeArticle('a4', 'How to Pair Fonts', 'tutorials-guides', 'graphic-design-tutorials', '2026-12-02T00:00:00Z'),
+      makeArticle('a5', '25 Free Fonts', 'free-resources', 'free-fonts', '2026-12-01T00:00:00Z'),
+    ],
+    resources: [],
+    approvedAffiliates: [],
+  };
 
+  const home5 = renderToStaticMarkup(
+    React.createElement(HomePage, {
+      site: DEFAULT_SITE_CONFIG,
+      payload: fiveArticlesPayload,
+      onNavigate: () => {},
+    }),
+  );
 
+  assert.ok(!home5.includes('Design Inspiration Highlights'));
+  assert.ok(!home5.includes('Design &amp; Creator Tool Recommendations'));
+  assert.ok(home5.includes('Department I ·'));
+  assert.ok(home5.includes('Department II ·'));
+  assert.ok(home5.includes('Department III ·'));
+  assert.ok(home5.includes('Department IV ·'));
+  assert.ok(!home5.includes('Department V ·'));
+  assert.ok(!home5.includes('Department VI ·'));
+  assert.ok(!/Pricing licensing rights|print pre-press|pen displays, cameras, audio/i.test(home5));
+  assert.ok(
+    home5.includes(
+      'Every typeface, software tool and resource we feature is chosen for practical use, with licensing notes where relevant and transparent affiliate disclosure.',
+    ),
+  );
 
+  const catDesignToolsHtml = renderToStaticMarkup(
+    React.createElement(CategoryPage, {
+      categorySlug: 'design-tools',
+      payload: fiveArticlesPayload,
+      onNavigate: () => {},
+    }),
+  );
+  assert.ok(catDesignToolsHtml.includes('Department III · Software &amp; Platforms'));
+
+  const catUnpopulatedHtml = renderToStaticMarkup(
+    React.createElement(CategoryPage, {
+      categorySlug: 'creator-tools',
+      payload: fiveArticlesPayload,
+      onNavigate: () => {},
+    }),
+  );
+  assert.ok(catUnpopulatedHtml.includes('Editorial Department · Studio Hardware &amp; Gear'));
+
+  // 4. When >= 2 non-duplicate articles remain in Inspiration and Design Tools beyond Featured + 6 Latest, Highlights sections appear
+  const elevenArticlesPayload = {
+    ...fiveArticlesPayload,
+    articles: [
+      makeArticle('top-1', 'Top Featured', 'tutorials-guides', 'graphic-design-tutorials', '2026-12-11T00:00:00Z'),
+      makeArticle('top-2', 'Latest 1', 'tutorials-guides', 'graphic-design-tutorials', '2026-12-10T00:00:00Z'),
+      makeArticle('top-3', 'Latest 2', 'tutorials-guides', 'graphic-design-tutorials', '2026-12-09T00:00:00Z'),
+      makeArticle('top-4', 'Latest 3', 'tutorials-guides', 'graphic-design-tutorials', '2026-12-08T00:00:00Z'),
+      makeArticle('top-5', 'Latest 4', 'tutorials-guides', 'graphic-design-tutorials', '2026-12-07T00:00:00Z'),
+      makeArticle('top-6', 'Latest 5', 'tutorials-guides', 'graphic-design-tutorials', '2026-12-06T00:00:00Z'),
+      makeArticle('top-7', 'Latest 6', 'tutorials-guides', 'graphic-design-tutorials', '2026-12-05T00:00:00Z'),
+      makeArticle('extra-insp-1', 'Extra Inspiration 1', 'inspiration', 'logo-design-ideas', '2026-12-04T00:00:00Z'),
+      makeArticle('extra-insp-2', 'Extra Inspiration 2', 'inspiration', 'logo-design-ideas', '2026-12-03T00:00:00Z'),
+      makeArticle('extra-tool-1', 'Extra Tool 1', 'design-tools', 'graphic-design-software', '2026-12-02T00:00:00Z'),
+      makeArticle('extra-tool-2', 'Extra Tool 2', 'design-tools', 'graphic-design-software', '2026-12-01T00:00:00Z'),
+    ],
+  };
+
+  const home11 = renderToStaticMarkup(
+    React.createElement(HomePage, {
+      site: DEFAULT_SITE_CONFIG,
+      payload: elevenArticlesPayload,
+      onNavigate: () => {},
+    }),
+  );
+  assert.ok(home11.includes('Design Inspiration Highlights'));
+  assert.ok(home11.includes('Design &amp; Creator Tool Recommendations'));
+});
 
