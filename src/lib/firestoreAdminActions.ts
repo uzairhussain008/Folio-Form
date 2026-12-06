@@ -468,10 +468,10 @@ export async function saveArticleToFirestore(input: UpsertArticleInput): Promise
   const cleanSourceRefs = (input.sourceReferences || [])
     .map((r) => ({
       label: sanitizePlainText(r.label, 200),
-      url: isSafeUrl(r.url) ? r.url.slice(0, 1000) : '',
+      url: isSafeUrl(r.url) ? r.url.trim().slice(0, 1000) : '',
       ...(r.publisher ? { publisher: sanitizePlainText(r.publisher, 120) } : {}),
     }))
-    .filter((r) => r.label && r.url)
+    .filter((r) => r.label && r.url && r.url.length >= 8)
     .slice(0, 10);
   const cleanSupporting = (input.supportingImages || [])
     .filter((s) => s.url && isSafeUrl(s.url))
@@ -502,10 +502,21 @@ export async function saveArticleToFirestore(input: UpsertArticleInput): Promise
     .filter(Boolean)
     .slice(0, 4);
 
+  const cleanExistingPublishedAt =
+    typeof input.existingPublishedAt === 'string'
+      ? input.existingPublishedAt.trim().slice(0, 40)
+      : '';
   const publishedAtValue =
     input.status === 'published'
-      ? input.existingPublishedAt || new Date().toISOString()
+      ? cleanExistingPublishedAt || new Date().toISOString()
       : null;
+
+  const cleanCategorySlug = sanitizeSlug(input.categorySlug || 'inspiration');
+  const cleanSubcategorySlug = input.subcategorySlug ? sanitizeSlug(input.subcategorySlug) : '';
+  const cleanAuthorName =
+    sanitizePlainText(input.authorName, 120) ||
+    sanitizePlainText(user.displayName || '', 120) ||
+    'Editorial Desk';
 
   const cleanCoverWidth =
     typeof input.coverImageWidth === 'number' && input.coverImageWidth > 0
@@ -550,18 +561,21 @@ export async function saveArticleToFirestore(input: UpsertArticleInput): Promise
     pinterestDescription: sanitizePlainText(input.pinterestDescription || '', 500),
     pinterestKeywords: cleanPinterestKeywords,
     pinterestOverlayText: sanitizePlainText(input.pinterestOverlayText || '', 160),
-    categorySlug: sanitizeSlug(input.categorySlug || 'inspiration'),
-    subcategorySlug: input.subcategorySlug ? sanitizeSlug(input.subcategorySlug) : null,
+    categorySlug: cleanCategorySlug.length >= 2 ? cleanCategorySlug : 'inspiration',
+    subcategorySlug: cleanSubcategorySlug.length >= 2 ? cleanSubcategorySlug : null,
     tags: cleanTags,
     focusKeyword: sanitizePlainText(input.focusKeyword || '', 140),
     secondaryKeywords: cleanSecondaryKeywords,
     relatedTopics: cleanRelatedTopics,
-    authorName: sanitizePlainText(input.authorName || user.displayName || 'Editorial Desk', 120),
+    authorName: cleanAuthorName,
     authorProfile: sanitizePlainText(input.authorProfile || '', 320),
     status: input.status,
     isFeatured: Boolean(input.isFeatured),
     isEditorPick: Boolean(input.isEditorPick),
-    readingTimeMinutes: estimateReadingTimeMinutes(`${input.introduction || ''} ${cleanBody}`),
+    readingTimeMinutes: Math.min(
+      180,
+      Math.max(1, estimateReadingTimeMinutes(`${input.introduction || ''} ${cleanBody}`)),
+    ),
     seoTitle: sanitizePlainText(input.seoTitle, 180),
     seoDescription: sanitizePlainText(input.seoDescription, 320),
     canonicalUrl: isSafeUrl(input.canonicalUrl || '') ? (input.canonicalUrl || '').slice(0, 500) : '',
@@ -632,12 +646,14 @@ export async function updateArticleStatusInFirestore(
   nextStatus: ArticleStatusValue,
 ): Promise<void> {
   const ref = doc(db, 'articles', article.id);
+  const existingPublishedAt =
+    typeof article.publishedAt === 'string' ? article.publishedAt.trim().slice(0, 40) : '';
   try {
     await updateDoc(ref, {
       status: nextStatus,
       publishedAt:
         nextStatus === 'published'
-          ? article.publishedAt || new Date().toISOString()
+          ? existingPublishedAt || new Date().toISOString()
           : null,
       updatedAt: serverTimestamp(),
     });

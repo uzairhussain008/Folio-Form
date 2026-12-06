@@ -146,4 +146,18 @@ test('firestore.rules allows public read and admin-only verified approved writes
   assert.ok(rulesContent.includes("get(/databases/$(database)/documents/affiliateLinks/$(linkId)).data.approvalStatus == 'approved'"));
 });
 
+test('firestore.rules permits bootstrapped verified owner updates on bulk-imported articles with status transitions and pending affiliateIds', () => {
+  assert.match(
+    rulesContent,
+    /function isBootstrappedOwner\(\)\s*\{\s*return isVerified\(\) && request\.auth\.token\.email == 'uzairmohammad051@gmail\.com';\s*\}/,
+  );
+  assert.match(
+    rulesContent,
+    /match \/articles\/\{articleId\}[\s\S]*?allow update: if isValidId\(articleId\)\s*&& isValidArticle\(incoming\(\)\)\s*&& isAdmin\(\)\s*&& incoming\(\)\.authorId == existing\(\)\.authorId\s*&& incoming\(\)\.createdAt == existing\(\)\.createdAt\s*&& incoming\(\)\.updatedAt == request\.time/,
+  );
+  assert.ok(rulesContent.includes("data.publishedAt == null || data.publishedAt is timestamp || (data.publishedAt is string && data.publishedAt.size() <= 40)"));
+  assert.ok(rulesContent.includes("data.readingTimeMinutes is number && data.readingTimeMinutes >= 1 && data.readingTimeMinutes <= 180"));
+  assert.ok(rulesContent.includes("isValidUnsplashSearchTerms(data.unsplashSearchTerms)"));
+});
+
 
