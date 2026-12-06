@@ -37,6 +37,8 @@ function EditorialBreadcrumb({
 }
 
 export function AboutPage({ site, onNavigate }: InfoPageProps) {
+  const contactEmail = site.editorialEmail?.trim() || '';
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
       <EditorialBreadcrumb currentLabel="About" onNavigate={onNavigate} />
@@ -68,6 +70,23 @@ export function AboutPage({ site, onNavigate }: InfoPageProps) {
             <p>
               Our publication is organized across six departments: Inspiration, Free Resources, Premium Resources, Design Tools, Creator Tools, and Tutorials &amp; Guides—giving working creatives both immediate studio utility and long-form perspective.
             </p>
+            {contactEmail && (
+              <>
+                <h2 className="font-serif text-2xl font-medium pt-4">
+                  Editorial Contact
+                </h2>
+                <p>
+                  For editorial inquiries, corrections, or studio correspondence, write to{' '}
+                  <a
+                    href={`mailto:${contactEmail}`}
+                    className="text-[#1B3B6F] underline underline-offset-4"
+                  >
+                    {contactEmail}
+                  </a>
+                  .
+                </p>
+              </>
+            )}
           </div>
 
           <div className="pt-6 border-t border-[#E3DDD3] flex flex-wrap gap-4">

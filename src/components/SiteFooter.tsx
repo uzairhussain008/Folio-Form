@@ -24,7 +24,8 @@ export function SiteFooter({ site, navSummary, onNavigate }: SiteFooterProps) {
     : SECTION_4_TAXONOMY;
   const showResourceLibraryLink = navSummary ? navSummary.hasPublishedResources : false;
 
-  const hasEmail = Boolean(site.editorialEmail && site.editorialEmail.trim());
+  const contactEmail = site.editorialEmail?.trim() || '';
+  const hasEmail = Boolean(contactEmail);
   const socialItems = [
     { label: 'Instagram', url: site.socialLinks.instagram },
     { label: 'Pinterest', url: site.socialLinks.pinterest },
@@ -151,10 +152,10 @@ export function SiteFooter({ site, navSummary, onNavigate }: SiteFooterProps) {
                 Independent editorial guides and curated creative resources. No paid placements disguised as journalism.
               </p>
               <a
-                href={`mailto:${site.editorialEmail}`}
+                href={`mailto:${contactEmail}`}
                 className="text-xs font-medium text-[#1B3B6F] hover:underline break-all"
               >
-                {site.editorialEmail}
+                {contactEmail}
               </a>
             </div>
           )}

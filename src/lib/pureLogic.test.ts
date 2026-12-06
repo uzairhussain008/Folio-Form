@@ -1845,3 +1845,61 @@ test('Public copy & deduplication fixes: AI-generated Plate labels, HomePage hig
   assert.ok(home11.includes('Design &amp; Creator Tool Recommendations'));
 });
 
+test('SiteFooter and AboutPage render editorialEmail as plain text with mailto link only when configured', async () => {
+  const React = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { SiteFooter } = await import('../components/SiteFooter.tsx');
+  const { AboutPage } = await import('../pages/EditorialInfoPages.tsx');
+
+  const withEmailSite = {
+    ...DEFAULT_SITE_CONFIG,
+    editorialEmail: 'support.folioform@gmail.com',
+  };
+
+  const footerWithEmail = renderToStaticMarkup(
+    React.createElement(SiteFooter, {
+      site: withEmailSite,
+      onNavigate: () => {},
+    }),
+  );
+  assert.ok(footerWithEmail.includes('href="mailto:support.folioform@gmail.com"'));
+  assert.ok(footerWithEmail.includes('>support.folioform@gmail.com</a>'));
+  assert.ok(footerWithEmail.includes('Correspondence'));
+
+  const aboutWithEmail = renderToStaticMarkup(
+    React.createElement(AboutPage, {
+      site: withEmailSite,
+      onNavigate: () => {},
+    }),
+  );
+  assert.ok(aboutWithEmail.includes('href="mailto:support.folioform@gmail.com"'));
+  assert.ok(aboutWithEmail.includes('>support.folioform@gmail.com</a>'));
+  assert.ok(aboutWithEmail.includes('Editorial Contact'));
+
+  for (const emptyEmail of ['', '   ']) {
+    const withoutEmailSite = {
+      ...DEFAULT_SITE_CONFIG,
+      editorialEmail: emptyEmail,
+    };
+
+    const footerEmpty = renderToStaticMarkup(
+      React.createElement(SiteFooter, {
+        site: withoutEmailSite,
+        onNavigate: () => {},
+      }),
+    );
+    assert.ok(!footerEmpty.includes('mailto:'));
+    assert.ok(!footerEmpty.includes('Correspondence'));
+
+    const aboutEmpty = renderToStaticMarkup(
+      React.createElement(AboutPage, {
+        site: withoutEmailSite,
+        onNavigate: () => {},
+      }),
+    );
+    assert.ok(!aboutEmpty.includes('mailto:'));
+    assert.ok(!aboutEmpty.includes('Editorial Contact'));
+  }
+});
+
+
