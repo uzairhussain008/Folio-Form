@@ -203,6 +203,20 @@ async function main() {
         );
       }
     }
+
+    const publicPinsDir = path.resolve(publicDir, 'pins');
+    if (fs.existsSync(publicPinsDir)) {
+      const distPinsDir = path.resolve(DIST_PUBLIC, 'pins');
+      fs.mkdirSync(distPinsDir, { recursive: true });
+      for (const entry of fs.readdirSync(publicPinsDir, { withFileTypes: true })) {
+        if (entry.isFile()) {
+          fs.copyFileSync(
+            path.resolve(publicPinsDir, entry.name),
+            path.resolve(distPinsDir, entry.name),
+          );
+        }
+      }
+    }
   }
 
   // Self-audit: verify no /admin route folder exists in dist-public
