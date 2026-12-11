@@ -1,0 +1,504 @@
+{
+  "schemaVersion": "1.0",
+  "note": "Bulk import file. Map fields by name to the existing article fields. Import every article with status 'review'. Never publish automatically.",
+  "articles": [
+    {
+      "title": "Canva vs Affinity vs Figma: Which Free Tool Fits Your Work?",
+      "slug": "canva-vs-affinity-vs-figma",
+      "mainCategorySlug": "design-tools",
+      "subcategorySlug": "graphic-design-software",
+      "shortDescription": "Canva, Affinity and Figma compared by job: what each free option gives you, where the limits are, and how to choose or combine them.",
+      "introduction": "Canva, Affinity and Figma are three of the most popular free design tools, but they solve different problems. This guide compares them by job, with the free-plan limits that matter.",
+      "quickAnswer": "Choose Canva for quick template-based graphics, Affinity for logos, illustration, photos and layouts in one professional-style app, and Figma for website and app design. All three have free access with limits, so check each maker’s current plan page, and test the same small project in each before deciding.",
+      "keyTakeaways": [
+        "Canva is template-first; Affinity is a full vector, photo and layout app; Figma is built for interface design.",
+        "Free plans have limits: Canva Free has no print-ready CMYK export, and Figma Starter limits files in the team folder.",
+        "Affinity needs a free Canva account to download.",
+        "You can combine tools: vector logo, Canva templates, Figma website."
+      ],
+      "contentHtml": "<h2 id=\"short-answer\">The short answer</h2>\n<p>Choose by the kind of work you do. Canva is built around templates and quick results, Affinity combines vector, photo and layout tools in one app, and Figma is built for website and app design and for working with other people. All three can be used for free, with limits. If you are comparing more tools, start with our guide to <a href=\"/blog/best-free-design-software-for-beginners/\">the best free design software for beginners</a>.</p>\n<h2 id=\"at-a-glance\">At a glance</h2>\n<ul><li><strong>Canva:</strong> best for social posts, presentations and quick marketing graphics from templates.</li><li><strong>Affinity:</strong> best for logos, illustrations, photo editing and layouts in one professional-style app.</li><li><strong>Figma:</strong> best for website and app layouts, prototypes and shared design files.</li></ul>\n<h2 id=\"canva\">Canva</h2>\n<p>Canva’s pricing page describes its Free plan as a drag-and-drop editor with a large template library and a large library of photos, graphics and audio. It lists one Brand Kit with three colours and 5 GB of storage on Free, and it lists export as PDF, JPG and PNG as included. Print-ready CMYK export is listed as unavailable on Free and included on Pro.</p>\n<ul><li><strong>Good for:</strong> social posts, presentations, simple flyers and anything where speed matters more than fine control.</li><li><strong>Watch out for:</strong> shared templates can make work look like everyone else’s, so customise colours, type and layout. Check the current plan page, because features move between plans.</li></ul>\n<h2 id=\"affinity\">Affinity</h2>\n<p>Canva’s announcement describes the all-new Affinity as a professional design app that brings vector, photo and layout tools together and is free. You need a free Canva account to download it, and the premium AI tools inside Affinity are not available to free users, according to Canva’s pricing page.</p>\n<ul><li><strong>Good for:</strong> logos, brand graphics, illustration, photo retouching and print-style layouts.</li><li><strong>Watch out for:</strong> it is a full app, so expect a learning curve. Read the current terms before using it for business work in a company or team.</li></ul>\n<h2 id=\"figma\">Figma</h2>\n<p>Figma’s help centre describes the Starter plan as free, with unlimited drafts. In the team folder, Starter is limited to three Figma Design and Figma Sites files, and Dev Mode is not available on Starter.</p>\n<ul><li><strong>Good for:</strong> website and app layouts, interactive prototypes and collaborative design.</li><li><strong>Watch out for:</strong> the file limit in the team folder. Keep final work organised and move finished files out of the limited folder when you can.</li></ul>\n<h2 id=\"which-for-which-job\">Which one for which job?</h2>\n<ul><li><strong>Instagram or Pinterest graphics:</strong> Canva.</li><li><strong>A logo or brand mark:</strong> Affinity, or a free vector editor such as Inkscape (see our <a href=\"/blog/how-to-design-a-logo-step-by-step/\">logo guide</a>).</li><li><strong>A printed poster or brochure:</strong> start with Affinity, and check your printer’s requirements first. Canva’s Free plan does not list print-ready CMYK export.</li><li><strong>A website or app layout:</strong> Figma.</li><li><strong>A presentation for a client:</strong> Canva for speed, or Figma if the deck is part of a larger design system.</li></ul>\n<h2 id=\"use-them-together\">Using them together</h2>\n<p>You do not have to pick one. A common workflow is to draw the logo in a vector tool, build the social templates in Canva and design the website in Figma. Keep your logo in vector form so that it works in all three. Our guide to <a href=\"/blog/free-vs-paid-design-software/\">free vs paid design software</a> explains when it is worth paying for more.</p>\n<h2 id=\"one-hour-test\">A one-hour test</h2>\n<ol><li>Pick one small project, such as a one-page flyer with your logo and a headline.</li><li>Build it in each tool for 20 minutes.</li><li>Note which one let you finish fastest, and which one gave you the control you wanted.</li><li>Keep that one as your main tool for the next month, and revisit the decision after.</li></ol>",
+      "authorName": "Folio & Form Editorial",
+      "authorProfile": "Folio & Form is an independent publication for graphic designers, freelancers and creators, publishing design inspiration, free and premium resources, tool recommendations and tutorials.",
+      "publicationDate": null,
+      "lastUpdatedDate": "2026-12-07",
+      "estimatedReadingTimeMinutes": 3,
+      "focusKeyword": "canva vs affinity vs figma",
+      "secondaryKeywords": [
+        "canva vs figma",
+        "affinity vs canva",
+        "free design tools comparison",
+        "best free design tool for beginners",
+        "figma free plan limits"
+      ],
+      "relatedTopics": [
+        "design software",
+        "free tools",
+        "design workflow"
+      ],
+      "tags": [
+        "canva",
+        "affinity",
+        "figma",
+        "design tools",
+        "comparison"
+      ],
+      "seoTitle": "Canva vs Affinity vs Figma: Which Free Tool?",
+      "metaDescription": "Canva, Affinity or Figma? Compare the three by job, see the free-plan limits and learn how to choose or combine them.",
+      "canonicalUrl": "",
+      "openGraphTitle": "Canva vs Affinity vs Figma: Which Free Tool Fits Your Work?",
+      "openGraphDescription": "Three popular free design tools compared by job, with the limits that matter.",
+      "pinterest": {
+        "title": "Canva vs Affinity vs Figma: Which to Use?",
+        "description": "Not sure which free design tool to pick? Canva, Affinity and Figma compared by job, with the free-plan limits and a one-hour test to decide.",
+        "keywords": [
+          "canva vs figma",
+          "affinity vs canva",
+          "free design tools",
+          "design software",
+          "figma free plan",
+          "beginner design"
+        ],
+        "overlayText": "Canva vs Affinity vs Figma"
+      },
+      "faq": [
+        {
+          "question": "Which is best for a beginner?",
+          "answer": "Canva is the quickest to start because it is template-based. Affinity gives more control for logos and print-style layouts, and Figma suits website and app layouts. Pick by the work you do and test the same small project in each."
+        },
+        {
+          "question": "Is Affinity really free?",
+          "answer": "Canva’s announcement describes the all-new Affinity as free, and a free Canva account is needed to download it. Some premium AI tools are not available to free users. Read the current terms before using it for business work."
+        },
+        {
+          "question": "What are the limits of Figma’s free plan?",
+          "answer": "Figma’s help centre says the Starter plan is limited to three Figma Design and Figma Sites files in the team folder and does not include Dev Mode. Drafts are unlimited."
+        },
+        {
+          "question": "Can I make print files in Canva’s free plan?",
+          "answer": "Canva’s pricing page lists PDF, JPG and PNG export as included on Free, and print-ready CMYK export as available on Pro. Check your printer’s requirements before you start."
+        }
+      ],
+      "sourceReferences": [
+        {
+          "title": "Canva plans and pricing",
+          "publisher": "Canva",
+          "url": "https://www.canva.com/pricing/"
+        },
+        {
+          "title": "Introducing the all-new Affinity",
+          "publisher": "Canva",
+          "url": "https://canva.com/newsroom/news/all-new-affinity"
+        },
+        {
+          "title": "Starter plan overview",
+          "publisher": "Figma Help Center",
+          "url": "https://help.figma.com/hc/en-us/articles/13838684089751-Starter-plan-overview"
+        }
+      ],
+      "relatedArticleSlugs": [
+        "best-free-design-software-for-beginners",
+        "free-vs-paid-design-software",
+        "how-to-design-a-logo-step-by-step"
+      ],
+      "affiliateRecommendations": [],
+      "unsplashSearchTerms": {
+        "hero": [
+          "designer laptop desk workspace",
+          "creative studio computer"
+        ],
+        "supporting": [
+          "designer working on laptop",
+          "notebook sketch laptop",
+          "creative desk monitor",
+          "freelancer planning desk",
+          "design studio workspace"
+        ],
+        "pinterest": [
+          "designer desk portrait",
+          "creative workspace portrait"
+        ]
+      },
+      "imageNotes": "Stock photos only show general design workspaces and materials. Do not caption any photo as showing a specific product, brand or font.",
+      "schemaType": "BlogPosting",
+      "featured": false,
+      "status": "review",
+      "adminNotes": [
+        "Free plans and limits change often. Re-check Canva pricing, Affinity terms and Figma Starter limits before publishing and every few months.",
+        "Canva pricing and Canva newsroom may return 403 to automated checks. Use Mark URL as manually verified if they open in a browser.",
+        "No affiliate card on purpose: none of the three tools has a verified affiliate link in this site."
+      ]
+    },
+    {
+      "title": "Logo File Formats Explained: SVG, PNG, PDF, EPS and When to Use Each",
+      "slug": "logo-file-formats-explained",
+      "mainCategorySlug": "tutorials-guides",
+      "subcategorySlug": "graphic-design-tutorials",
+      "shortDescription": "Which logo file format to use where: SVG, PNG, PDF, EPS, AI and JPG explained, with a simple logo file kit and a way to check that a file is truly vector.",
+      "introduction": "Logo files are confusing because different jobs need different formats. This guide explains vector and raster, which format to use where, and the small set of files every brand should keep.",
+      "quickAnswer": "Use SVG for websites, PNG when you need a transparent image, and a vector PDF for print. Keep the editable source file as your master, keep EPS only for vendors who ask for it, and use JPG mostly for previews. Choose by where the logo will be used.",
+      "keyTakeaways": [
+        "Vector files scale cleanly; raster files (PNG, JPG) do not.",
+        "SVG for websites, PNG for transparency, vector PDF for print.",
+        "Keep the editable source file as your master.",
+        "Check that a vector file is really vector by zooming in."
+      ],
+      "contentHtml": "<h2 id=\"short-answer\">The short answer</h2>\n<p>Use SVG for websites, PNG when you need a transparent image, a vector PDF for print, and keep the editable source file as your master. Keep EPS only for printers or vendors who ask for it. This is the same advice you will find in several logo-format guides, and it follows one idea: choose the format by where the logo will be used.</p>\n<h2 id=\"vector-vs-raster\">Vector vs raster</h2>\n<p>Vector files store shapes and curves, so they can be enlarged without losing sharpness. Raster files store pixels, so they become blurry when enlarged. SVG, EPS, PDF and AI are usually vector, while PNG and JPG are always raster. Clemson University’s brand guide puts it plainly: raster images may be made smaller but should not be enlarged.</p>\n<h2 id=\"formats\">The formats you need to know</h2>\n<ul><li><strong>SVG (vector):</strong> best for websites and apps. It scales cleanly and is lightweight.</li><li><strong>PNG (raster):</strong> the everyday file for uploads, social media and presentations. It supports a transparent background.</li><li><strong>PDF (vector or raster):</strong> a versatile file for sharing and printing. A PDF can contain both vector and raster graphics, so check what is inside.</li><li><strong>EPS (vector):</strong> an older print format. Keep one on hand for vendors who ask for it, but send a vector PDF or SVG by default.</li><li><strong>AI or another source file:</strong> your editable master, for example from Illustrator, Affinity or Figma. Keep it safe and share exported files instead.</li><li><strong>JPG (raster):</strong> mostly useful for previews. It cannot keep a transparent background.</li></ul>\n<h2 id=\"which-file-for-which-job\">Which file for which job?</h2>\n<ul><li><strong>Website header or app:</strong> SVG, with a PNG as a backup.</li><li><strong>Social media profile picture:</strong> PNG, using a simplified square icon version of the logo.</li><li><strong>Documents and slides:</strong> PNG.</li><li><strong>Business cards, brochures and signs:</strong> vector PDF, or EPS if the printer asks.</li><li><strong>Merchandise:</strong> a vector file, because vendors usually need production-ready artwork.</li><li><strong>Quick email preview:</strong> JPG or PDF.</li></ul>\n<h2 id=\"colour-modes\">RGB and CMYK</h2>\n<p>Screens use RGB colour, and printing commonly uses CMYK. Some brand guides supply separate files for each, using CMYK files only for print and promotional items and RGB files for websites and email. Ask your printer which colour mode they want before you send artwork.</p>\n<h2 id=\"is-it-really-vector\">How to check that a file is really vector</h2>\n<p>A file ending in .svg, .pdf or .eps can still contain a pixel image inside it. To check, open the file and zoom in to a very high level. A true vector logo stays sharp at any zoom. A raster logo shows pixel blocks. If it is blurry, ask for the original source file or redraw the logo as vector, as described in our <a href=\"/blog/how-to-design-a-logo-step-by-step/\">logo design guide</a>.</p>\n<h2 id=\"logo-kit\">A simple logo file kit to keep</h2>\n<ol><li>Source file (AI, Affinity or Figma).</li><li>SVG, full colour.</li><li>PNG, full colour, transparent background.</li><li>One-colour version in black and white as SVG and PNG.</li><li>Version for dark backgrounds.</li><li>Square icon version for favicons and social profile pictures.</li><li>Vector PDF for print.</li></ol>\n<h2 id=\"mistakes\">Common mistakes</h2>\n<ul><li><strong>Sending only a JPG.</strong> It has no transparency and is hard to reuse.</li><li><strong>Enlarging a small PNG.</strong> It will look blurry in print.</li><li><strong>Exporting a vector PDF from a raster image.</strong> The file extension does not make the artwork vector.</li><li><strong>Squeezing the full wordmark into a tiny square.</strong> Use a simplified icon instead.</li></ul>",
+      "authorName": "Folio & Form Editorial",
+      "authorProfile": "Folio & Form is an independent publication for graphic designers, freelancers and creators, publishing design inspiration, free and premium resources, tool recommendations and tutorials.",
+      "publicationDate": null,
+      "lastUpdatedDate": "2026-12-07",
+      "estimatedReadingTimeMinutes": 2,
+      "focusKeyword": "logo file formats",
+      "secondaryKeywords": [
+        "svg vs png logo",
+        "logo file types",
+        "which logo format to use",
+        "vector vs raster logo",
+        "logo files for printing"
+      ],
+      "relatedTopics": [
+        "vector graphics",
+        "logo design",
+        "branding"
+      ],
+      "tags": [
+        "logo design",
+        "file formats",
+        "svg",
+        "branding",
+        "tutorial"
+      ],
+      "seoTitle": "Logo File Formats Explained: SVG, PNG, PDF, EPS",
+      "metaDescription": "Learn which logo file format to use where: SVG, PNG, PDF, EPS, AI and JPG, plus a simple logo file kit and how to check a file is truly vector.",
+      "canonicalUrl": "",
+      "openGraphTitle": "Logo File Formats Explained: SVG, PNG, PDF, EPS and When to Use Each",
+      "openGraphDescription": "Which logo file to use where, and the small file kit every brand should keep.",
+      "pinterest": {
+        "title": "Logo File Formats: SVG, PNG, PDF, EPS Explained",
+        "description": "Save this guide to logo file formats. Which to use for websites, print and social media, how to check a file is vector and the logo kit to keep.",
+        "keywords": [
+          "logo file formats",
+          "svg vs png",
+          "vector logo",
+          "logo for print",
+          "branding basics",
+          "design tutorial"
+        ],
+        "overlayText": "Logo file formats explained"
+      },
+      "faq": [
+        {
+          "question": "Which logo format is best for a website?",
+          "answer": "SVG is a common choice for websites because it is a vector format that scales cleanly and is lightweight. Keep a PNG as a backup where SVG is not accepted."
+        },
+        {
+          "question": "What is the difference between PNG and JPG for a logo?",
+          "answer": "Both are raster formats. PNG supports a transparent background, while JPG does not, so PNG is usually better for logos."
+        },
+        {
+          "question": "Do I need an EPS file?",
+          "answer": "Mostly only if a printer or vendor asks for it. A vector PDF or SVG is usually enough, and you should keep the editable source file as your master."
+        },
+        {
+          "question": "How do I know if my logo is really vector?",
+          "answer": "Zoom in to a very high level. A true vector logo stays sharp, while a raster logo shows pixel blocks. A file with an .svg, .pdf or .eps extension can still contain a pixel image, so always check."
+        }
+      ],
+      "sourceReferences": [
+        {
+          "title": "Logo file formats explained: SVG, PNG, EPS, PDF and when to use each",
+          "publisher": "ManyPixels",
+          "url": "https://www.manypixels.co/blog/brand-design/logo-file-formats"
+        },
+        {
+          "title": "Logo file format",
+          "publisher": "Shopify",
+          "url": "https://www.shopify.com/blog/logo-file-format"
+        },
+        {
+          "title": "File types",
+          "publisher": "Clemson University",
+          "url": "https://www.clemson.edu/cafls/branding/logos/file-types.html"
+        }
+      ],
+      "relatedArticleSlugs": [
+        "how-to-design-a-logo-step-by-step",
+        "20-hand-drawn-logo-design-ideas-that-make-brands-feel-human",
+        "canva-vs-affinity-vs-figma"
+      ],
+      "affiliateRecommendations": [],
+      "unsplashSearchTerms": {
+        "hero": [
+          "designer laptop vector design",
+          "graphic design workspace screen"
+        ],
+        "supporting": [
+          "logo design desk laptop",
+          "designer sketch notebook",
+          "printed brand stationery desk",
+          "creative studio monitor",
+          "design planning notes"
+        ],
+        "pinterest": [
+          "designer workspace portrait",
+          "stationery desk portrait"
+        ]
+      },
+      "imageNotes": "Stock photos only show general design workspaces and materials. Do not caption any photo as showing a specific product, brand or font.",
+      "schemaType": "BlogPosting",
+      "featured": false,
+      "status": "review",
+      "adminNotes": [
+        "The guidance is a consensus of several sources. Format advice for printing varies by vendor; the article tells readers to ask their printer.",
+        "Verify all three source URLs return HTTP 200; some may return 403 to automated checks. Use Mark URL as manually verified if they open in a browser.",
+        "No affiliate card on purpose."
+      ]
+    },
+    {
+      "title": "How to Choose Brand Colors for a Small Business",
+      "slug": "how-to-choose-brand-colors",
+      "mainCategorySlug": "tutorials-guides",
+      "subcategorySlug": "branding-guides",
+      "shortDescription": "A practical guide to choosing brand colours: start with personality, build a small palette, check contrast, test in real use and write the values down.",
+      "introduction": "Choosing brand colours feels like a matter of taste, but a clear process makes it easier. This guide shows how to start from personality, build a small palette, check contrast and document the result.",
+      "quickAnswer": "Start with three words that describe the brand, then build a small palette: one main colour, one or two supporting colours and neutrals. Check that text meets WCAG contrast (4.5:1 for normal text, 3:1 for large text), test the palette on light and dark backgrounds and in print, and write the HEX, RGB and CMYK values down.",
+      "keyTakeaways": [
+        "Start with brand personality, not a favourite colour.",
+        "Use a small palette of three to five colours.",
+        "WCAG asks for 4.5:1 contrast for normal text and 3:1 for large text.",
+        "Write the HEX, RGB and CMYK values in a one-page colour sheet."
+      ],
+      "contentHtml": "<h2 id=\"short-answer\">The short answer</h2>\n<p>Start with the personality of the brand, not with a colour. Pick one main colour, one or two supporting colours and a set of neutrals, then check contrast, test the palette on real surfaces and write the exact values down. Our <a href=\"/blog/how-to-design-a-logo-step-by-step/\">logo design guide</a> uses the same order: brief first, decisions second.</p>\n<h2 id=\"personality-first\">Start with personality</h2>\n<p>Write three words that describe how the brand should feel, such as warm, precise or playful. Then collect examples of colours that match those words: a photo, a package, a piece of fabric. Colour associations are subjective and differ between cultures, so treat them as a starting point and test them with your own audience.</p>\n<h2 id=\"palette-structure\">Build a small palette</h2>\n<ul><li><strong>One main colour:</strong> the colour people should remember.</li><li><strong>One or two supporting colours:</strong> for accents, buttons and highlights.</li><li><strong>Neutrals:</strong> a dark colour for text, a light colour for backgrounds and one or two greys.</li></ul>\n<p>A palette of three to five colours is easier to use consistently than a long list. If the logo already exists, take the main colour from it.</p>\n<h2 id=\"check-contrast\">Check contrast</h2>\n<p>Colours have to be readable, not just attractive. The W3C’s accessibility guidelines (WCAG) set a minimum contrast ratio of 4.5:1 for normal text, and 3:1 for large text, which is 18 point or 14 point bold. MDN also lists a 3:1 ratio for user interface components and graphical objects such as icons. WCAG exempts text that is part of a logo or brand name from the minimum, but readable text elsewhere still matters.</p>\n<p>Test your text colour against your background colour with a free contrast checker before you finalise the palette. A light grey on white may look elegant on your screen and still be unreadable for many people.</p>\n<h2 id=\"test-on-surfaces\">Test the palette in real use</h2>\n<ul><li><strong>On light and dark backgrounds</strong> for the logo and buttons.</li><li><strong>On a phone</strong> in bright light.</li><li><strong>In black and white,</strong> to check that the design still works without colour.</li><li><strong>In print.</strong> Screens use RGB and printing commonly uses CMYK, so printed colours can look different. Ask your printer for a proof if colour matters.</li></ul>\n<h2 id=\"write-it-down\">Write the values down</h2>\n<p>Make a small colour sheet with the name of each colour and its values: HEX and RGB for screens, and CMYK for print. Add a note about where each colour is used. Together with your fonts (see <a href=\"/blog/how-to-pair-fonts-beginner-guide/\">how to pair fonts</a>) and your logo files (see <a href=\"/blog/logo-file-formats-explained/\">logo file formats explained</a>), this becomes a one-page brand guide.</p>\n<h2 id=\"mistakes\">Common mistakes</h2>\n<ul><li><strong>Too many colours.</strong> Every extra colour makes consistency harder.</li><li><strong>Low contrast text.</strong> Light grey text on a white background is a common problem.</li><li><strong>Using colour as the only signal.</strong> Do not rely on colour alone to show errors or status.</li><li><strong>Choosing on one screen.</strong> Screens differ, so check on more than one device.</li><li><strong>Copying a competitor’s palette.</strong> Look at competitors to avoid their colours, not to copy them.</li></ul>",
+      "authorName": "Folio & Form Editorial",
+      "authorProfile": "Folio & Form is an independent publication for graphic designers, freelancers and creators, publishing design inspiration, free and premium resources, tool recommendations and tutorials.",
+      "publicationDate": null,
+      "lastUpdatedDate": "2026-12-07",
+      "estimatedReadingTimeMinutes": 2,
+      "focusKeyword": "how to choose brand colors",
+      "secondaryKeywords": [
+        "brand color palette",
+        "choosing colors for a logo",
+        "brand colours for small business",
+        "color contrast accessibility",
+        "hex rgb cmyk brand"
+      ],
+      "relatedTopics": [
+        "color theory",
+        "branding",
+        "accessibility"
+      ],
+      "tags": [
+        "branding",
+        "color palette",
+        "accessibility",
+        "small business",
+        "tutorial"
+      ],
+      "seoTitle": "How to Choose Brand Colors for a Small Business",
+      "metaDescription": "Learn how to choose brand colors: start with personality, build a small palette, check WCAG contrast, test in print and write down HEX, RGB and CMYK.",
+      "canonicalUrl": "",
+      "openGraphTitle": "How to Choose Brand Colors for a Small Business",
+      "openGraphDescription": "A practical process for picking, testing and documenting brand colours.",
+      "pinterest": {
+        "title": "How to Choose Brand Colors: A Simple Process",
+        "description": "Save this guide to choosing brand colors. Start with personality, build a small palette, check contrast and write down HEX, RGB and CMYK values.",
+        "keywords": [
+          "brand colors",
+          "color palette",
+          "branding for small business",
+          "color contrast",
+          "logo colors",
+          "design tutorial"
+        ],
+        "overlayText": "How to choose brand colors"
+      },
+      "faq": [
+        {
+          "question": "How many colors should a brand palette have?",
+          "answer": "Three to five is easier to use consistently: one main colour, one or two supporting colours and neutrals. A longer list makes consistency harder."
+        },
+        {
+          "question": "What contrast ratio should text colours have?",
+          "answer": "The W3C’s WCAG guidelines ask for at least 4.5:1 for normal text and 3:1 for large text (18 point or 14 point bold). Check your text colour against its background with a free contrast checker."
+        },
+        {
+          "question": "Do logos need to meet the contrast requirement?",
+          "answer": "WCAG exempts text that is part of a logo or brand name from the minimum contrast requirement. Readable text elsewhere on your site still needs to meet it."
+        },
+        {
+          "question": "Why do my printed colors look different from my screen?",
+          "answer": "Screens use RGB and printing commonly uses CMYK, so the same colour can look different. Ask your printer for a proof if colour accuracy matters."
+        }
+      ],
+      "sourceReferences": [
+        {
+          "title": "Understanding SC 1.4.3: Contrast (Minimum)",
+          "publisher": "W3C",
+          "url": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"
+        },
+        {
+          "title": "Color contrast",
+          "publisher": "MDN Web Docs",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/Accessibility/Understanding_WCAG/Perceivable/Color_Contrast"
+        }
+      ],
+      "relatedArticleSlugs": [
+        "how-to-design-a-logo-step-by-step",
+        "how-to-pair-fonts-beginner-guide",
+        "logo-file-formats-explained"
+      ],
+      "affiliateRecommendations": [],
+      "unsplashSearchTerms": {
+        "hero": [
+          "color palette swatches desk",
+          "paint swatches design studio"
+        ],
+        "supporting": [
+          "color swatches paper",
+          "designer desk color samples",
+          "brand stationery colors",
+          "paint palette closeup",
+          "design notebook color"
+        ],
+        "pinterest": [
+          "color swatches portrait",
+          "paint palette portrait"
+        ]
+      },
+      "imageNotes": "Stock photos only show general design workspaces and materials. Do not caption any photo as showing a specific product, brand or font.",
+      "schemaType": "BlogPosting",
+      "featured": false,
+      "status": "review",
+      "adminNotes": [
+        "The article does not make colour psychology claims; associations are described as subjective.",
+        "Verify the two source URLs return HTTP 200; the W3C URL form was taken from a search result.",
+        "No affiliate card on purpose."
+      ]
+    },
+    {
+      "title": "How to Write a Design Case Study (With a Simple Template)",
+      "slug": "how-to-write-a-design-case-study",
+      "mainCategorySlug": "tutorials-guides",
+      "subcategorySlug": "creative-business-guides",
+      "shortDescription": "A practical guide to writing a design case study: a simple structure, a fill-in template, what to do without metrics and how to handle permission.",
+      "introduction": "A good case study shows how you think, not just what you made. This guide gives you a simple structure, a fill-in template and advice for projects without numbers or with confidentiality limits.",
+      "quickAnswer": "A design case study explains one project in clear parts: the brief, your role, the process, the result and what you learned. Show your sketches and decisions, only claim results you can support, say honestly what your part was, and get permission before you publish client work.",
+      "keyTakeaways": [
+        "Structure: brief, role, process, result, reflection.",
+        "Show your thinking with sketches and rejected options.",
+        "Never invent numbers, quotes or credit.",
+        "Check your contract and ask permission before publishing client work."
+      ],
+      "contentHtml": "<h2 id=\"short-answer\">The short answer</h2>\n<p>A design case study explains one project in a few clear parts: the brief, your role, the process and the result. It shows how you think, not just what you made. Adobe’s portfolio guidance says case studies help show your thinking, and our <a href=\"/blog/how-to-build-a-designer-portfolio-website/\">portfolio website guide</a> shows where they fit on your site.</p>\n<h2 id=\"why-it-matters\">Why case studies matter</h2>\n<p>Clients and employers see a lot of finished images. A case study shows what problem you were solving, what choices you made and why. That context is often what separates two designers whose final visuals look equally good.</p>\n<h2 id=\"structure\">A simple structure</h2>\n<ol><li><strong>Title and one-line summary:</strong> what the project was, in one sentence.</li><li><strong>The brief:</strong> what the client or project needed, and any limits (time, budget, platform).</li><li><strong>Your role:</strong> what you did, and who else was involved.</li><li><strong>The process:</strong> research, sketches, options you rejected and key decisions.</li><li><strong>The result:</strong> the final work, and what changed, if you have honest evidence.</li><li><strong>What you learned:</strong> one or two lines on what you would do differently.</li></ol>\n<h2 id=\"template\">A fill-in template</h2>\n<p>Copy these prompts into a document and answer each in one or two short paragraphs.</p>\n<ul><li><strong>Summary:</strong> I designed ___ for ___ to help them ___.</li><li><strong>The problem:</strong> The client needed ___, but ___ was making that hard.</li><li><strong>My role:</strong> I was responsible for ___. I worked with ___.</li><li><strong>Research:</strong> I looked at ___ and found ___.</li><li><strong>Ideas explored:</strong> I tried ___ and ___. I chose ___ because ___.</li><li><strong>Final design:</strong> The final result includes ___.</li><li><strong>Outcome:</strong> After launch, ___ (only include results you can support).</li><li><strong>Reflection:</strong> Next time I would ___.</li></ul>\n<h2 id=\"no-metrics\">What if you have no numbers?</h2>\n<p>You do not need statistics. If you do not have measurable results, describe what changed in plain words, such as a client using the new logo on their packaging or a team adopting your template. Never invent numbers or quotes. If you want to use a client’s feedback, ask for permission and quote it exactly.</p>\n<h2 id=\"personal-projects\">Using personal projects</h2>\n<p>If you are starting out and have little client work, a self-initiated project is a valid way to show how you work. State clearly that it is a personal project, write a realistic brief for yourself and show your process in the same way as for client work.</p>\n<h2 id=\"permission\">Permission and confidentiality</h2>\n<p>Before you publish a client project, check your contract and ask for permission. Some work is confidential or under a non-disclosure agreement. If you cannot show everything, show a version with sensitive details removed, or explain the process without sharing the final files.</p>\n<h2 id=\"length-and-format\">Length and format</h2>\n<ul><li><strong>Keep it scannable:</strong> short paragraphs, clear headings and images that match the text.</li><li><strong>Lead with the final work:</strong> show the best image first, then explain how you got there.</li><li><strong>Show process visuals:</strong> sketches, mood boards and rejected options make the story believable.</li><li><strong>Keep it as long as it needs to be:</strong> a small project may need only a few paragraphs.</li></ul>\n<h2 id=\"mistakes\">Common mistakes</h2>\n<ul><li><strong>Only showing the final image.</strong> Without context, the viewer does not know what you did.</li><li><strong>Using vague claims</strong> such as “increased engagement” without evidence.</li><li><strong>Taking credit for the whole team’s work.</strong> Say clearly what your part was.</li><li><strong>Writing too much.</strong> Most visitors skim, so use headings and pictures.</li></ul>",
+      "authorName": "Folio & Form Editorial",
+      "authorProfile": "Folio & Form is an independent publication for graphic designers, freelancers and creators, publishing design inspiration, free and premium resources, tool recommendations and tutorials.",
+      "publicationDate": null,
+      "lastUpdatedDate": "2026-12-07",
+      "estimatedReadingTimeMinutes": 2,
+      "focusKeyword": "design case study",
+      "secondaryKeywords": [
+        "how to write a case study",
+        "design case study template",
+        "portfolio case study",
+        "ux case study structure",
+        "case study for designers"
+      ],
+      "relatedTopics": [
+        "portfolio",
+        "freelancing",
+        "design process"
+      ],
+      "tags": [
+        "case study",
+        "portfolio",
+        "freelancing",
+        "creative business",
+        "template"
+      ],
+      "seoTitle": "How to Write a Design Case Study (With Template)",
+      "metaDescription": "Learn how to write a design case study: a simple structure, a fill-in template, tips for projects without metrics and how to handle permission.",
+      "canonicalUrl": "",
+      "openGraphTitle": "How to Write a Design Case Study (With a Simple Template)",
+      "openGraphDescription": "A simple structure and template for showing how you think as a designer.",
+      "pinterest": {
+        "title": "How to Write a Design Case Study + Template",
+        "description": "Save this guide to writing a design case study. A simple structure, a fill-in template and tips for projects without metrics or with confidentiality limits.",
+        "keywords": [
+          "design case study",
+          "portfolio",
+          "case study template",
+          "freelance designer",
+          "creative business",
+          "design process"
+        ],
+        "overlayText": "How to write a design case study"
+      },
+      "faq": [
+        {
+          "question": "How long should a design case study be?",
+          "answer": "As long as it needs to be. A small project may need only a few short paragraphs and images, while a larger one needs more. Keep it scannable with headings and pictures."
+        },
+        {
+          "question": "What if I do not have results or metrics?",
+          "answer": "Describe what changed in plain words, such as how the client used your work. Do not invent numbers or quotes, and only include results you can support."
+        },
+        {
+          "question": "Can I use a personal project as a case study?",
+          "answer": "Yes. State clearly that it is a personal project, write a realistic brief for yourself and show your process the same way you would for client work."
+        },
+        {
+          "question": "Do I need permission to show client work?",
+          "answer": "Often yes. Check your contract and any confidentiality agreement, and ask the client. If you cannot show everything, remove sensitive details or explain the process without the final files."
+        }
+      ],
+      "sourceReferences": [
+        {
+          "title": "Graphic design portfolio guide",
+          "publisher": "Adobe",
+          "url": "https://www.adobe.com/in/creativecloud/roc/blog/design/graphic-design-portfolio-guide.html"
+        },
+        {
+          "title": "Create a Freelance Graphic Design Portfolio",
+          "publisher": "Dribbble",
+          "url": "https://dribbble.com/resources/freelance/freelance-graphic-designer-portfolio"
+        },
+        {
+          "title": "Tips for Creating an Impressive Graphic Design Portfolio",
+          "publisher": "Coursera",
+          "url": "https://coursera.org/articles/graphic-design-portfolios"
+        }
+      ],
+      "relatedArticleSlugs": [
+        "how-to-build-a-designer-portfolio-website",
+        "how-to-design-a-logo-step-by-step"
+      ],
+      "affiliateRecommendations": [],
+      "unsplashSearchTerms": {
+        "hero": [
+          "designer notebook portfolio desk",
+          "creative workspace sketches laptop"
+        ],
+        "supporting": [
+          "design sketches notebook",
+          "mood board desk",
+          "designer presenting laptop",
+          "workspace planning notes",
+          "creative studio table"
+        ],
+        "pinterest": [
+          "designer notebook portrait",
+          "sketchbook desk portrait"
+        ]
+      },
+      "imageNotes": "Stock photos only show general design workspaces and materials. Do not caption any photo as showing a specific product, brand or font.",
+      "schemaType": "BlogPosting",
+      "featured": false,
+      "status": "review",
+      "adminNotes": [
+        "The structure is a general format drawn from portfolio guides; no real client project is described.",
+        "Verify the three source URLs return HTTP 200 (they are the same sources as the portfolio article).",
+        "No affiliate card on purpose."
+      ]
+    }
+  ]
+}

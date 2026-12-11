@@ -36,6 +36,7 @@ export interface PageSeoMeta {
   ogType: 'website' | 'article';
   siteName: string;
   googleSiteVerification?: string;
+  pinterestDomainVerify?: string;
   preloadHero?: HeroPreloadMeta;
   httpStatus: 200 | 404;
 }
@@ -59,6 +60,7 @@ export function resolvePageSeoMeta(
   const fallbackOgHeight = DEFAULT_OG_IMAGE_HEIGHT;
   const fallbackOgAlt = `${site.brandName} — ${site.tagline}`;
   const gscToken = siteSettings?.googleSiteVerification?.trim() || undefined;
+  const pinterestToken = siteSettings?.pinterestDomainVerify?.trim() || undefined;
   const pageSuffix = pageNumber > 1 ? ` — Page ${pageNumber}` : '';
   const paginatedPathSuffix =
     pageNumber > 1
@@ -83,6 +85,7 @@ export function resolvePageSeoMeta(
         ogType: 'website',
         siteName: site.brandName,
         googleSiteVerification: gscToken,
+        pinterestDomainVerify: pinterestToken,
         preloadHero: heroSrc
           ? {
               href: heroSrc,
@@ -477,6 +480,12 @@ export function renderSeoHeadTags(
   if (meta.googleSiteVerification) {
     tags.push(
       `<meta name="google-site-verification" content="${escapeAttr(meta.googleSiteVerification)}" />`,
+    );
+  }
+
+  if (meta.pinterestDomainVerify) {
+    tags.push(
+      `<meta name="p:domain_verify" content="${escapeAttr(meta.pinterestDomainVerify)}"/>`,
     );
   }
 

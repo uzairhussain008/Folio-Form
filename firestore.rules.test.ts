@@ -160,4 +160,19 @@ test('firestore.rules permits bootstrapped verified owner updates on bulk-import
   assert.ok(rulesContent.includes("isValidUnsplashSearchTerms(data.unsplashSearchTerms)"));
 });
 
+test('firestore.rules validates optional pinterestDomainVerify on siteSettings in blueprint and update allowlist', () => {
+  assert.ok(blueprint.entities.SiteSettings.properties.pinterestDomainVerify);
+  assert.equal(blueprint.entities.SiteSettings.properties.pinterestDomainVerify.maxLength, 160);
+
+  assert.match(
+    rulesContent,
+    /function isValidSiteSettings\(data\)[\s\S]*?'pinterestDomainVerify'[\s\S]*?!\('pinterestDomainVerify' in data\) \|\| \(data\.pinterestDomainVerify is string && data\.pinterestDomainVerify\.size\(\) <= 160\)/,
+  );
+  assert.match(
+    rulesContent,
+    /match \/siteSettings\/\{settingId\}[\s\S]*?affectedKeys\(\)\.hasOnly\([\s\S]*?'pinterestDomainVerify'[\s\S]*?\)/,
+  );
+});
+
+
 

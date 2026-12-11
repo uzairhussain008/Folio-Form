@@ -362,7 +362,7 @@ service cloud.firestore {
           'adLowerArticleEnabled', 'adDesktopRailEnabled', 'adgetPromoEnabled',
           'adgetPromoUrl', 'adgetPromoHeadline', 'adgetPromoDescription',
           'adNetworkLabel', 'canonicalBaseUrl', 'seoTitleSuffix', 'defaultOgImageUrl',
-          'googleSiteVerification', 'gaMeasurementId', 'analyticsConsentRequired',
+          'googleSiteVerification', 'pinterestDomainVerify', 'gaMeasurementId', 'analyticsConsentRequired',
           'robotsExtraRules', 'updatedAt'
         ])
         && data.brandName is string && data.brandName.size() >= 2 && data.brandName.size() <= 120
@@ -385,6 +385,7 @@ service cloud.firestore {
         && (!('seoTitleSuffix' in data) || (data.seoTitleSuffix is string && data.seoTitleSuffix.size() <= 120))
         && (!('defaultOgImageUrl' in data) || (data.defaultOgImageUrl is string && data.defaultOgImageUrl.size() <= 1000))
         && (!('googleSiteVerification' in data) || (data.googleSiteVerification is string && data.googleSiteVerification.size() <= 160))
+        && (!('pinterestDomainVerify' in data) || (data.pinterestDomainVerify is string && data.pinterestDomainVerify.size() <= 160))
         && (!('gaMeasurementId' in data) || (data.gaMeasurementId is string && data.gaMeasurementId.size() <= 40 && (data.gaMeasurementId == '' || data.gaMeasurementId.matches('^G-[A-Z0-9]{4,20}$'))))
         && (!('analyticsConsentRequired' in data) || data.analyticsConsentRequired is bool)
         && (!('robotsExtraRules' in data) || (data.robotsExtraRules is string && data.robotsExtraRules.size() <= 1000))
@@ -620,7 +621,7 @@ service cloud.firestore {
           'adLowerArticleEnabled', 'adDesktopRailEnabled', 'adgetPromoEnabled',
           'adgetPromoUrl', 'adgetPromoHeadline', 'adgetPromoDescription',
           'adNetworkLabel', 'canonicalBaseUrl', 'seoTitleSuffix', 'defaultOgImageUrl',
-          'googleSiteVerification', 'gaMeasurementId', 'analyticsConsentRequired',
+          'googleSiteVerification', 'pinterestDomainVerify', 'gaMeasurementId', 'analyticsConsentRequired',
           'robotsExtraRules', 'updatedAt'
         ]);
       allow delete: if isValidId(settingId) && isAdmin();

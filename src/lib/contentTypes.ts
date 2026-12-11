@@ -261,6 +261,7 @@ export interface SiteSettingsRecord {
   seoTitleSuffix?: string;
   defaultOgImageUrl?: string;
   googleSiteVerification?: string;
+  pinterestDomainVerify?: string;
   gaMeasurementId?: string;
   analyticsConsentRequired?: boolean;
   robotsExtraRules?: string;

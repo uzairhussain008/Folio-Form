@@ -128,6 +128,7 @@ export function mapSiteSettingsDoc(id: string, s: DocumentData): SiteSettingsRec
     seoTitleSuffix: String(s.seoTitleSuffix || ''),
     defaultOgImageUrl: String(s.defaultOgImageUrl || ''),
     googleSiteVerification: String(s.googleSiteVerification || ''),
+    pinterestDomainVerify: String(s.pinterestDomainVerify || ''),
     gaMeasurementId: String(s.gaMeasurementId || ''),
     analyticsConsentRequired: s.analyticsConsentRequired !== false,
     robotsExtraRules: String(s.robotsExtraRules || ''),

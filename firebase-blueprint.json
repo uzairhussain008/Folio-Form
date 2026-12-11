@@ -235,6 +235,7 @@
         "seoTitleSuffix": { "type": "string", "maxLength": 120 },
         "defaultOgImageUrl": { "type": "string", "maxLength": 1000 },
         "googleSiteVerification": { "type": "string", "maxLength": 160 },
+        "pinterestDomainVerify": { "type": "string", "maxLength": 160 },
         "gaMeasurementId": { "type": "string", "maxLength": 40 },
         "analyticsConsentRequired": { "type": "boolean" },
         "robotsExtraRules": { "type": "string", "maxLength": 1000 },

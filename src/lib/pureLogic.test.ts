@@ -1902,4 +1902,57 @@ test('SiteFooter and AboutPage render editorialEmail as plain text with mailto l
   }
 });
 
+test('SEO head emits exact Pinterest p:domain_verify meta tag on home page only when token is saved', async () => {
+  const { renderSeoHeadTags } = await import('./seo.ts');
+  const { mapSiteSettingsDoc } = await import('./firestorePublic.ts');
+
+  const mappedSettings = mapSiteSettingsDoc('global', {
+    brandName: 'Folio & Form',
+    tagline: 'Independent Publication',
+    description: 'Desc',
+    accentColor: '#1B3B6F',
+    editorialEmail: '',
+    heroHeadline: 'Hero',
+    heroSubheadline: 'Sub',
+    pinterestDomainVerify: 'f7f661f246a753114ef1aa8632722bed',
+  });
+  assert.equal(mappedSettings.pinterestDomainVerify, 'f7f661f246a753114ef1aa8632722bed');
+
+  const homeMeta = resolvePageSeoMeta(
+    { kind: 'home' },
+    DEFAULT_SITE_CONFIG,
+    [],
+    [],
+    [],
+    mappedSettings,
+  );
+  const homeHead = renderSeoHeadTags(homeMeta, 'https://folio-form.pages.dev', null);
+  assert.ok(homeHead.includes('<meta name="p:domain_verify" content="f7f661f246a753114ef1aa8632722bed"/>'));
+
+  const blogMeta = resolvePageSeoMeta(
+    { kind: 'blog' },
+    DEFAULT_SITE_CONFIG,
+    [],
+    [],
+    [],
+    mappedSettings,
+  );
+  const blogHead = renderSeoHeadTags(blogMeta, 'https://folio-form.pages.dev', null);
+  assert.ok(!blogHead.includes('p:domain_verify'));
+
+  for (const blankVal of ['', '   ']) {
+    const emptyMeta = resolvePageSeoMeta(
+      { kind: 'home' },
+      DEFAULT_SITE_CONFIG,
+      [],
+      [],
+      [],
+      { ...mappedSettings, pinterestDomainVerify: blankVal },
+    );
+    const emptyHead = renderSeoHeadTags(emptyMeta, 'https://folio-form.pages.dev', null);
+    assert.ok(!emptyHead.includes('p:domain_verify'));
+  }
+});
+
+
 

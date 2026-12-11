@@ -1177,6 +1177,7 @@ export async function fetchSiteSettingsForAdmin(): Promise<SiteSettingsRecord> {
     seoTitleSuffix: DEFAULT_SITE_CONFIG.brandName,
     defaultOgImageUrl: '',
     googleSiteVerification: '',
+    pinterestDomainVerify: '',
     gaMeasurementId: '',
     analyticsConsentRequired: true,
     robotsExtraRules: '',
@@ -1220,6 +1221,7 @@ export async function saveSiteSettingsToFirestore(
         ? (input.defaultOgImageUrl || '').slice(0, 1000)
         : '',
       googleSiteVerification: sanitizePlainText(input.googleSiteVerification || '', 160),
+      pinterestDomainVerify: sanitizePlainText(input.pinterestDomainVerify || '', 160),
       gaMeasurementId: rawGaId,
       analyticsConsentRequired: input.analyticsConsentRequired !== false,
       robotsExtraRules: sanitizePlainText(input.robotsExtraRules || '', 1000),

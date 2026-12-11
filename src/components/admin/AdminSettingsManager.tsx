@@ -37,6 +37,7 @@ export function AdminSettingsManager({ mode, onSaved }: AdminSettingsManagerProp
   const [seoTitleSuffix, setSeoTitleSuffix] = useState('');
   const [defaultOgImageUrl, setDefaultOgImageUrl] = useState('');
   const [googleSiteVerification, setGoogleSiteVerification] = useState('');
+  const [pinterestDomainVerify, setPinterestDomainVerify] = useState('');
   const [gaMeasurementId, setGaMeasurementId] = useState('');
   const [analyticsConsentRequired, setAnalyticsConsentRequired] = useState(true);
   const [robotsExtraRules, setRobotsExtraRules] = useState('');
@@ -76,6 +77,7 @@ export function AdminSettingsManager({ mode, onSaved }: AdminSettingsManagerProp
         setSeoTitleSuffix(settings.seoTitleSuffix || '');
         setDefaultOgImageUrl(settings.defaultOgImageUrl || '');
         setGoogleSiteVerification(settings.googleSiteVerification || '');
+        setPinterestDomainVerify(settings.pinterestDomainVerify || '');
         setGaMeasurementId(settings.gaMeasurementId || '');
         setAnalyticsConsentRequired(settings.analyticsConsentRequired !== false);
         setRobotsExtraRules(settings.robotsExtraRules || '');
@@ -119,6 +121,7 @@ export function AdminSettingsManager({ mode, onSaved }: AdminSettingsManagerProp
         seoTitleSuffix,
         defaultOgImageUrl,
         googleSiteVerification,
+        pinterestDomainVerify,
         gaMeasurementId,
         analyticsConsentRequired,
         robotsExtraRules,
@@ -502,6 +505,20 @@ export function AdminSettingsManager({ mode, onSaved }: AdminSettingsManagerProp
                   className="w-full px-3 py-2 text-xs font-mono border border-[#E3DDD3] bg-[#FBF9F5]"
                 />
               </div>
+            </div>
+
+            <div>
+              <label htmlFor="seo-pinterest-token" className="block text-xs font-medium text-[#1A1917] mb-1">
+                Pinterest verification token
+              </label>
+              <input
+                id="seo-pinterest-token"
+                type="text"
+                value={pinterestDomainVerify}
+                onChange={(e) => setPinterestDomainVerify(e.target.value)}
+                placeholder="Verification content value (not full HTML tag)"
+                className="w-full px-3 py-2 text-xs font-mono border border-[#E3DDD3] bg-[#FBF9F5]"
+              />
             </div>
 
             <div className="border border-[#E3DDD3] bg-[#FBF9F5] p-4 space-y-3">
