@@ -489,6 +489,12 @@ export function renderSeoHeadTags(
     );
   }
 
+  if (meta.canonicalPath === '/') {
+    tags.push(
+      `<meta name='impact-site-verification' value='05a33574-a350-4b5f-92e2-77f9f068ed29'>`,
+    );
+  }
+
   if (structuredDataJson) {
     const safeJson = JSON.stringify(structuredDataJson).replace(/</g, '\\u003c');
     tags.push(
